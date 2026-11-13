@@ -1,6 +1,6 @@
 ---
 name: settle-blockers
-description: "Decide whether each blocked-by link or claimed blocker between GitHub issues is real, and record the verdict on the issue. Use before calling work blocked, waiting on another issue, or sequencing issues; when picking what can run in parallel; when reviewing or creating blocked-by edges; and when an agent reports 'blocked on #N'. A blocker is real only when the work cannot be done now or doing it now means redoing it; shared files, merge conflicts and relatedness never are. Sends cheap subagents to settle unclear links, then keeps each real link paired with its reason and removes the rest."
+description: "Decide whether each blocked-by link or claimed blocker between GitHub issues is real, and record the verdict on the issue. Use before offering to start an issue or asking whether to start it, before calling work blocked, waiting on another issue, or sequencing issues; when picking what can run in parallel; when reviewing or creating blocked-by edges; and when an agent reports 'blocked on #N'. A blocker is real only when the work cannot be done now or doing it now means redoing it; shared files, merge conflicts and relatedness never are. Sends cheap subagents to settle unclear links, then keeps each real link paired with its reason and removes the rest."
 short_description: "Settle which issue blockers are real, and record why."
 allow_implicit_invocation: true
 metadata:
@@ -25,6 +25,13 @@ minutes at merge time; waiting costs the whole blocker.
 
 This skill settles and records. Starting the work it finds ready is a separate
 step the owner calls for.
+
+Settle an issue's blockers before offering to start it or asking the owner
+whether to start it. Offer only work that can begin now; for a blocked issue,
+say what it waits on and who delivers it instead. A message saying a blocker
+was cleared ("unblocked by abc123") is a claim: open the thing the issue needs
+(the function, the generated file, the closed issue) and confirm it is there
+before repeating the claim.
 
 ## 1. List what needs a verdict
 
