@@ -167,17 +167,28 @@ Draft in this order:
 
 1. # Agent Goal: <plain-language outcome title>
 2. One short current-state paragraph.
-3. The full task in imperative voice.
-4. Verified by: <concrete, AND-joined evidence>.
-5. ## Issues in scope, containing repository and issue references only.
-6. ## Verification, with one bullet per command or interaction and the output
+3. ## Before the first edit: the skills the executing agent loads before its
+   first edit, by name. These are the coding, type-design and review skills
+   that the target repository's instructions and the user's own instructions
+   require for its languages. The section also orders every subagent brief to
+   open with the same load list and to pass on the repository's coding rules,
+   so code is right when it is first written rather than fixed in review.
+4. ## Work in parallel, when the work splits across files. It says to run as
+   many workers at once as the work splits into, each in its own worktree
+   with its own non-overlapping files. It says to run the review skills the
+   instructions name on every diff before it lands, and on landed code the
+   goal's work touches, fixing every correct finding.
+5. The full task in imperative voice.
+6. Verified by: <concrete, AND-joined evidence>.
+7. ## Issues in scope, containing repository and issue references only.
+8. ## Verification, with one bullet per command or interaction and the output
    that counts.
-7. ## Constraints.
-8. ## Boundaries, including the natural surface and an escape hatch for a
+9. ## Constraints.
+10. ## Boundaries, including the natural surface and an escape hatch for a
    shared dependency that needs to change.
-9. ## Between iterations.
-10. The behavioral contract below.
-11. The hard-blocker list below.
+11. ## Between iterations.
+12. The behavioral contract below.
+13. The hard-blocker list below.
 
 The title and paragraph stay in plain product language. The task carries the
 implementation detail. The issue section points at live ownership. The
