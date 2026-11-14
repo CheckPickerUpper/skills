@@ -102,6 +102,7 @@ Survivors are ranked by blast radius and partitioned into *Blocks merge* and *Su
 - **Cohesion** — whether a unit has more than one reason to change. Measured in responsibilities, not lines.
 - **Abstraction quality** — whether a simpler reframing eliminates a category of complexity, or whether a thin wrapper or identity abstraction adds indirection without clarity.
 - **Control flow** — whether branching has grown where a model belongs. Repeated conditionals over the same shape indicate a missing type.
+- **Implicit state machines** — whether the change adds to a lifecycle the code never names: stages spelled as booleans, nullable fields, timestamps or a free-text status, several writers that each set the next stage, a call order kept by convention, or readers repeating checks such as `sent && !paid`. Evidence: the stages, every writer that moves between them, and a forbidden move the code still permits. After: one closed type of states, each carrying only its own data, with one transition function per allowed move as the only writer.
 - **Types and boundaries** — unnecessary optionality, `any` / `unknown`, cast-heavy code, and loosely-shaped objects standing in for explicit typed models. Trace each new dependency through the resolved dependency graph of every target that ships: code and dependencies used only by tests belong in test or test-host targets, never in what a shipped target carries at runtime (its classpath, bundle or binary). Evidence: the dependency, the shipped target that resolves it, and the test-only caller. After: the dependency and the code that uses it moved into the test target.
 - **Duplication and ownership** — feature-specific logic leaking into shared utilities, re-implemented canonical helpers, and architectural-boundary drift.
 - **Predictability** — whether equivalent requirements follow a coherent implementation pattern, and whether necessary differences are explicit. Compare behavior across the codebase, including different-looking implementations. Report unexplained divergence only with the concrete competing paths, maintenance or correctness defect, and proposed shared shape.
@@ -119,6 +120,7 @@ Use these as search prompts only. They are never findings by themselves, and eac
 - **Cohesion:** divergent change, shotgun surgery.
 - **Abstraction quality:** speculative generality, middle man.
 - **Control flow:** repeated switches or equivalent repeated `if` cascades.
+- **Implicit state machines:** a `status` string, `isX`/`hasY` flags or `xAt` timestamps that together say which stage a value is in; a method that is only valid after another one ran.
 - **Types and boundaries:** data clumps, primitive obsession, refused inheritance contracts.
 - **Duplication and ownership:** duplicated code, feature envy, message chains.
 - **Predictability:** a feature-local replacement for a sound existing capability; equivalent state transitions or failure handling implemented differently; an existing pattern copied despite a known defect.

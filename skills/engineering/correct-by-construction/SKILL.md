@@ -64,6 +64,24 @@ factory that checks a value does not change that limit.
   writer that makes the case possible. Keep a defensive boundary only at a real
   external or hostile boundary whose input cannot be removed at the source.
 
+## Search for implicit state machines
+
+<what-to-do>
+Whatever the target, search it for a lifecycle the code runs without naming
+it. A value moves through stages, such as an order going from draft to sent to
+paid, but the stages are spelled as booleans, nullable fields, timestamps or a
+free-text status; several writers each set the next stage; the order of calls
+is kept by convention (`connect` before `send`); and readers repeat checks such
+as `sent && !paid`. Each of these is a state machine with no owner, and it
+permits every move the domain forbids.
+
+The fix is one closed type of states, each state carrying only its own data,
+and one transition function per allowed move as the only writer, so a
+forbidden move does not compile or cannot be called. Report every one found
+with its states, the moves the code performs, and the forbidden moves it
+still permits.
+</what-to-do>
+
 ## Derive before asking
 
 <what-to-do>
