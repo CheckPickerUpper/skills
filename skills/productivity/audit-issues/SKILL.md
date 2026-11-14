@@ -61,7 +61,11 @@ closed issue, whatever its body still says.
      issue that owns that fix.
    - **Out of date:** the code or release it describes has moved on ("Release
      0.1.166" after 0.1.170 shipped). Name the evidence; this is not a scope
-     decision and does not wait on the owner.
+     decision and does not wait on the owner. Replaced code is not missing
+     behaviour: when the code an issue names was ported to another language
+     or framework but what it asks for still does not happen, it is a slice
+     of the issue that owns the replacement, and its requirement becomes a
+     `## Done when` line there, stated without the old code's names.
    - A **done** or **out-of-date** issue with open checklist lines gives each
      line a fate in its verdict's `lines`: moved to a cause that stays open,
      with a line id new there, or dropped with the reason. The page shows
