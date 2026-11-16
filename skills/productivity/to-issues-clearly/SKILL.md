@@ -434,6 +434,7 @@ Apply this pass to every issue, and apply it especially when the source is a tec
 3. Remove YAML keys, route-map scaffolding, and implementation guesses from the main prose. Keep a machine-readable key only when known repository automation requires it.
 4. Preserve issue links and established terms when they carry useful context; explain an unavoidable term the first time it appears.
    Never copy a fact another issue owns, such as its decision, scope or status; link to that issue instead, so the fact has one place to change.
+   Link only to issues and pull requests in the issue's own repository. A link or an `OWNER/REPO#N` reference to another repository's issue or pull request adds a "mentioned this" entry to that issue's timeline, naming this repository and this issue for everyone who reads it there, and editing the link out later leaves the entry in place. State what the other repository's issue taught you in words instead.
 5. Translate competitor, reference-product, or screenshot analysis into behavior and constraints. Omit the reference brand, palette, and route-map detail unless it affects the decision or belongs in Evidence.
 6. Turn unresolved choices into explicit options and questions. Never hide a decision inside the outcome or resolve it by implication.
 7. Add only facts grounded in the source or evidence. A useful new boundary question is allowed; an invented rule is not.
