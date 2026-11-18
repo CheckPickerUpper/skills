@@ -42,6 +42,15 @@ A fresh collection, closure, or copy is free once and expensive on a path that r
 
 Name what the allocation is per: per call, per element, per frame. An allocation with no repeating path is not a finding.
 
+## Direction four — the path waits on another machine once per item
+
+A loop that sends one database statement, HTTP request or subprocess per item pays a round trip per item. A remote round trip costs more than any in-memory work around it, so the item count times the round trip is the path's time. Two shapes recur:
+
+- **One statement per row.** Inserting, updating or looking up rows one at a time in a loop. The `after` is one set-based statement per batch: a multi-row insert, `json_each`, `unnest` or `IN` over the whole batch, with `RETURNING` when the code needs to know which rows were new. The statement count per run becomes fixed, whatever the row count.
+- **Independent waits taken one after another.** Fetching several pages, boards or files whose requests do not depend on each other, in sequence. The `after` runs them concurrently under a bound, then handles the results in their original order, so the run waits for the slowest request instead of the sum of all of them.
+
+The growing quantity is the item count, and the path runs per request or per job. State the measured or estimated round trips per run before and after.
+
 ## Behavior-preservation
 
 Usually easy, and say so explicitly: the operation returns the same answer by a different route. Two cases where it does not, and both must be stated rather than assumed:
