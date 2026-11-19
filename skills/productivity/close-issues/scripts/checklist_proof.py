@@ -18,7 +18,11 @@ wording, a new line id and `(was #N)`) or `- <id or text>: dropped, <reason>`.
 
 import difflib
 import re
+from bisect import bisect_left
+from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import cache, cached_property
+from types import MappingProxyType
 
 FENCE = re.compile(r"^\s*(```|~~~)\s*(?P<lang>\S*)")
 HEADING = re.compile(r"^#{1,6} ")
@@ -29,8 +33,12 @@ ID_PREFIX = re.compile(rf"^{ID}:\s+")
 LINE_SHA = re.compile(r"\((?P<sha>[0-9a-f]{7,40})\)\s*$")
 CHANGE = re.compile(r"^\s*[-*+] (?P<key>.+?): (?:moved to #(?P<to>\d+)|dropped[,:]?\s*(?P<why>.*))\s*$")
 PROOF_LINE = re.compile(rf"^\s*[-*+] (?P<id>{ID}):\s*(?P<evidence>.*https?://\S+.*)$")
-CLOSING = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?P<ref>(?:[\w.-]+/[\w.-]+)?#\d+)",
-                     re.IGNORECASE)
+CLOSING_PREFIX = r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+"
+PROGRESS_PREFIX = r"\bPart of\s+"
+REFERENCE = r"(?P<ref>(?:[\w.-]+/[\w.-]+)?#\d+)"
+COMMIT_REFERENCE = re.compile(rf"(?:(?P<closing>{CLOSING_PREFIX})|{PROGRESS_PREFIX}){REFERENCE}"
+                              rf"(?::\s*(?P<ids>{ID}(?:\s*,\s*{ID})*))?", re.IGNORECASE)
+MENTION = re.compile(r"(?:(?<=\s)|(?<=\()|^)(?P<ref>(?:[\w.-]+/[\w.-]+)?#\d+)", re.MULTILINE)
 REWORD_SIMILARITY = 0.6
 
 
@@ -51,6 +59,7 @@ class Line:
         return ID_PREFIX.sub("", self.text, count=1) if self.line_id else self.text
 
 
+@cache
 def checklist(body):
     """The '- [ ]' and '- [x]' lines outside code fences."""
     found, fenced = [], False
@@ -63,7 +72,7 @@ def checklist(body):
             text = match["text"].strip()
             line_id, sha = LINE_ID.match(text), LINE_SHA.search(text)
             found.append(Line(match["mark"] != " ", text, line_id and line_id["id"], sha and sha["sha"]))
-    return found
+    return tuple(found)
 
 
 def section_lines(body, heading):
@@ -77,65 +86,89 @@ def section_lines(body, heading):
     return lines
 
 
-def issue_ref(number, repo):
-    return rf"(?:(?<=\s)|(?<=\()|^)(?:{re.escape(repo)})?#{number}(?!\d)"
+def reference_number(reference, repo):
+    prefix, _, number = reference.partition("#")
+    if not prefix or prefix.casefold() == repo.casefold():
+        return int(number)
+    return None
 
 
-def mentions(message, number, repo):
-    return re.search(issue_ref(number, repo), message, re.IGNORECASE | re.MULTILINE) is not None
+@dataclass(frozen=True, kw_only=True)
+class CommitProofs:
+    """One parsed history shared by every issue and checklist line in an assessment."""
+
+    claims: Mapping[int, Mapping[str, str]]
+    mentioned: Mapping[int, tuple[str, ...]]
+    referenced: frozenset[int]
+    closing: frozenset[int]
 
 
-def claimed_ids(message, number, repo):
-    """The line ids a commit message names for issue #number."""
-    found = set()
-    pattern = issue_ref(number, repo) + rf":\s*(?P<ids>{ID}(?:\s*,\s*{ID})*)"
-    for match in re.finditer(pattern, message, re.IGNORECASE | re.MULTILINE):
-        found.update(part.strip() for part in match["ids"].split(","))
-    return found
+def commit_proofs(repo, commits):
+    claims, mentioned, referenced, closing = {}, {}, set(), set()
+    for sha, message in commits:
+        for match in COMMIT_REFERENCE.finditer(message):
+            number = reference_number(match["ref"], repo)
+            if number is None:
+                continue
+            referenced.add(number)
+            if match["closing"]:
+                closing.add(number)
+            if match["ids"]:
+                proved = claims.setdefault(number, {})
+                for key in match["ids"].split(","):
+                    proved.setdefault(key.strip(), sha)
+        for match in MENTION.finditer(message):
+            number = reference_number(match["ref"], repo)
+            if number is not None:
+                mentioned.setdefault(number, set()).add(sha)
+    return CommitProofs(claims=MappingProxyType({number: MappingProxyType(lines) for number, lines in claims.items()}),
+                        mentioned=MappingProxyType({number: tuple(sorted(shas)) for number, shas in mentioned.items()}),
+                        referenced=frozenset(referenced), closing=frozenset(closing))
 
 
-def closed_issues(message, repo):
-    """The issue numbers of this repository that a commit message closes on push."""
-    numbers = set()
-    for match in CLOSING.finditer(message):
-        ref = match["ref"]
-        prefix, _, number = ref.partition("#")
-        if not prefix or prefix.lower() == repo.lower():
-            numbers.add(int(number))
-    return numbers
-
-
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Evidence:
     """What can prove the lines of issue #number."""
     number: int
     repo: str
-    commits: tuple  # (sha, message) pairs on the landing branch or being pushed
+    commits: CommitProofs
     body: str
     decided: bool
+
+    @cached_property
+    def lines(self):
+        return tuple(checklist(self.body))
+
+    @cached_property
+    def links(self):
+        found = {}
+        for raw in section_lines(self.body, "## Proof"):
+            match = PROOF_LINE.match(raw)
+            if match:
+                found.setdefault(match["id"], match["evidence"].strip())
+        return MappingProxyType(found)
 
     def proof_of(self, line):
         """How the line is proved, or None."""
         if self.decided:
             return "the ## Decision section"
-        for sha, message in self.commits:
-            if line.line_id and line.line_id in claimed_ids(message, self.number, self.repo):
-                return f"commit {sha[:10]}"
+        sha = self.commits.claims.get(self.number, {}).get(line.line_id)
+        if sha:
+            return f"commit {sha[:10]}"
         if line.sha:
-            for sha, message in self.commits:
-                if sha.startswith(line.sha) and mentions(message, self.number, self.repo):
-                    return f"commit {sha[:10]}"
-        if line.line_id:
-            for raw in section_lines(self.body, "## Proof"):
-                match = PROOF_LINE.match(raw)
-                if match and match["id"] == line.line_id:
-                    return f"the ## Proof link {match['evidence'].strip()}"
+            named = self.commits.mentioned.get(self.number, ())
+            index = bisect_left(named, line.sha)
+            if index < len(named) and named[index].startswith(line.sha):
+                return f"commit {named[index][:10]}"
+        link = self.links.get(line.line_id)
+        if link:
+            return f"the ## Proof link {link}"
         return None
 
 
 def unproved_lines(evidence):
     """Every checklist line nothing proves: each one stops the issue closing."""
-    return [line for line in checklist(evidence.body) if not evidence.proof_of(line)]
+    return [line for line in evidence.lines if not evidence.proof_of(line)]
 
 
 def line_findings(evidence):
@@ -217,7 +250,7 @@ def removed_findings(evidence, revisions, read_body):
     """(kind, message) for every line an earlier revision had that the body lost
     without proof or a record. read_body(number) returns another issue's body."""
     me = f"#{evidence.number}"
-    current = checklist(evidence.body)
+    current = evidence.lines
     keys = {line.key for line in current}
     recorded = changes(evidence.body)
     seen, found = set(), []

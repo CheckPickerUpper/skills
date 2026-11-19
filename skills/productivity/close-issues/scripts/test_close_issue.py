@@ -11,10 +11,11 @@ from unittest import mock
 
 import os
 import subprocess
+import sys
 import tempfile
 
 import close_issue
-from checklist_proof import Evidence, closed_issues, without_lines, line_findings, removed_findings, with_derived_ticks
+from checklist_proof import Evidence, commit_proofs, without_lines, line_findings, removed_findings, with_derived_ticks
 from close_issue import (
     commits_of,
     evidence_for,
@@ -32,13 +33,17 @@ from close_issue import (
 def issue(number=7, state="OPEN", reason=None, body="", labels=(), parent=None,
           children=(), duplicate_of=None):
     return {
-        "number": number, "title": f"Issue {number}", "url": "", "state": state,
+        "id": f"I_{number}", "number": number, "title": f"Issue {number}",
+        "url": f"https://github.com/{REPO}/issues/{number}", "state": state,
         "stateReason": reason, "body": body,
         "labels": {"nodes": [{"name": name} for name in labels]},
         "parent": parent,
         "subIssues": {"nodes": [
-            {"number": n, "title": f"Child {n}", "url": "", "state": s} for n, s in children]},
+            {"id": f"I_{n}", "number": n, "title": f"Child {n}",
+             "url": f"https://github.com/{REPO}/issues/{n}", "state": s} for n, s in children],
+            "pageInfo": {"hasNextPage": False, "endCursor": None}},
         "duplicateOf": duplicate_of,
+        "userContentEdits": {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}},
     }
 
 
@@ -46,7 +51,7 @@ REPO = "example/app"
 
 
 def ev(item, commits=()):
-    return evidence_for(item, REPO, commits)
+    return evidence_for(item, REPO, commit_proofs(REPO, commits))
 
 
 def ready(item, commits=()):
@@ -82,6 +87,7 @@ class Ready(unittest.TestCase):
 
     def test_decision_without_its_answer_cannot_close(self):
         self.assertEqual(kinds(ready(issue(labels=["needs-decision"]))), ["no-decision"])
+        self.assertEqual(kinds(ready(issue(labels=["needs-decision"], body="## Decision\n\n"))), ["no-decision"])
         self.assertEqual(ready(issue(labels=["needs-decision"], body="## Decision\n\nYes.")), [])
 
 
@@ -131,41 +137,99 @@ class Reproduction(unittest.TestCase):
         self.assertEqual(ready(issue(body=body + rerun("pressed Save twice", "fixed")), IMPORT_FIX), [])
 
     def test_an_issue_without_a_reproduction_needs_no_rerun(self):
-        self.assertEqual(ready(issue(body="## Outcome\n\nFaster import.\n")), [])
+        self.assertEqual(ready(issue(body="## Outcome\n\nFaster import.\n- [ ] imports: import the input\n"), IMPORT_FIX), [])
 
 
 class StandInGitHub:
-    """Answers the gh calls `completed` makes for one issue with no checklist."""
+    """The GitHub boundary stores issue writes and returns detached read snapshots."""
 
-    def __init__(self, item):
+    def __init__(self, item, *others):
         self.item = item
+        self.issues = {entry["number"]: entry for entry in (item, *others)}
 
-    def __call__(self, *args, stdin=None):
+    def snapshot(self, number):
+        observed = json.loads(json.dumps(self.issues[number]))
+        by_id = {entry["id"]: entry for entry in self.issues.values()}
+        for child in observed["subIssues"]["nodes"]:
+            if child["id"] in by_id:
+                child["state"] = by_id[child["id"]]["state"]
+        return observed
+
+    def __call__(self, *args, stdin=None, closing=False):
         match args[:2]:
             case ("api", "graphql"):
-                if "userContentEdits" in args[3]:
+                if "userContentEdits" in args[3] and "stateReason" not in args[3]:
                     edits = {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
                     return json.dumps({"data": {"repository": {"issue": {"userContentEdits": edits}}}})
-                return json.dumps({"data": {"repository": {"issue": self.item}}})
+                numbers = dict(argument.split("=", 1) for argument in args[4:] if argument.startswith("number_"))
+                return json.dumps({"data": {"repository": {
+                    name.replace("number_", "issue_", 1): self.snapshot(int(number))
+                    for name, number in numbers.items()}}})
             case ("issue", "edit"):
                 self.item["body"] = stdin
             case ("issue", "close"):
                 self.item.update(state="CLOSED", stateReason="COMPLETED")
+            case ("api", endpoint) if endpoint.startswith("repos/"):
+                changes = json.loads(stdin)
+                item = self.issues[int(endpoint.rsplit("/", 1)[1])]
+                item["body"] = changes["body"]
+                if changes.get("state") == "closed":
+                    item.update(state="CLOSED", stateReason=changes["state_reason"].upper())
         return ""
 
 
 class CompletedProof(unittest.TestCase):
+    def test_unreadable_edit_history_cannot_establish_completion(self):
+        item = issue(labels=["needs-decision"], body="## Decision\n\nUse the documented input.\n")
+        item["userContentEdits"] = {"nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": None}}
+        github = StandInGitHub(item)
+        argv = ["completed", "--repo", REPO, "--issue", "7", "--proof", "https://example.invalid/decision"]
+        error = io.StringIO()
+        with mock.patch.object(close_issue, "gh", github), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error):
+            self.assertNotEqual(close_issue.main(argv), 0)
+        self.assertIn("unreadable pagination", error.getvalue())
+        self.assertEqual(github.item["state"], "OPEN")
+
+    def test_an_issue_without_completion_criteria_stays_open(self):
+        github = StandInGitHub(issue(body="The change might be complete."))
+        argv = ["completed", "--repo", REPO, "--issue", "7", "--proof", "https://example.invalid/commit/abc1234"]
+        error = io.StringIO()
+        with mock.patch.object(close_issue, "gh", github), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error):
+            self.assertNotEqual(close_issue.main(argv), 0)
+        self.assertIn("no checklist proof", error.getvalue())
+        self.assertEqual(github.item["state"], "OPEN")
+
     def complete(self, github, proof):
         argv = ["completed", "--repo", REPO, "--issue", "7", "--proof", proof]
         with mock.patch.object(close_issue, "gh", github), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(close_issue.main(argv), 0)
 
     def test_closing_again_keeps_earlier_proof_and_adds_no_duplicate(self):
-        github = StandInGitHub(issue(body="Fix it.\n\n## Proof\n\n- first close: c0ffee1\n"))
+        github = StandInGitHub(issue(labels=["needs-decision"],
+                                    body="## Decision\n\nUse the documented input.\n\n## Proof\n\n- first close: c0ffee1\n"))
         self.complete(github, "second close: deadbee")
         self.complete(github, "second close: deadbee")
         self.assertEqual(close_issue.section_lines(github.item["body"], "## Proof"),
                          ["", "- first close: c0ffee1", "- second close: deadbee"])
+
+
+class ReproductionWrite(unittest.TestCase):
+    def test_an_earlier_rerun_does_not_prove_github_saved_the_new_one(self):
+        item = issue(body=REPRO + rerun("example-app import fixtures/empty.csv", "still fails", saw="KeyError"))
+        github = StandInGitHub(item)
+
+        def ignore_write(*args, stdin=None, closing=False):
+            if args[:1] == ("api",) and args[1].startswith("repos/"):
+                return "{}"
+            return github(*args, stdin=stdin, closing=closing)
+
+        argv = ["reran", "--repo", REPO, "--issue", "7", "--ran", "example-app import fixtures/empty.csv",
+                "--saw", "imports successfully", "--result", "fixed"]
+        error = io.StringIO()
+        with mock.patch.object(close_issue, "gh", ignore_write), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error):
+            self.assertNotEqual(close_issue.main(argv), 0)
+        self.assertIn("did not retain", error.getvalue())
+        self.assertIn("KeyError", error.getvalue())
 
 
 class Duplicate(unittest.TestCase):
@@ -311,20 +375,58 @@ class LineRemoval(unittest.TestCase):
 class ClosingKeywords(unittest.TestCase):
     def test_only_closing_keywords_for_this_repository_count(self):
         message = "Closes #7\nfixes example/app#8\nResolves other/repo#9\nPart of #10: x\nfix: tidy #11"
-        self.assertEqual(closed_issues(message, REPO), {7, 8})
+        self.assertEqual(commit_proofs(REPO, (("a" * 40, message),)).closing, {7, 8})
 
 
 class Commits(unittest.TestCase):
-    def test_commit_messages_are_read_whole_from_git(self):
+    @classmethod
+    def setUpClass(cls):
         root = os.environ.get("TEST_SCRATCH") or tempfile.gettempdir()
-        with tempfile.TemporaryDirectory(dir=root) as checkout:
-            run = lambda *a: subprocess.run(["git", "-C", checkout, *a], check=True, capture_output=True,
-                                            text=True).stdout.strip()
-            run("init", "-q")
-            # Plumbing makes the commit without running any commit hooks a machine adds.
-            commit = run("-c", "user.name=t", "-c", "user.email=t@example.com", "commit-tree", run("write-tree"),
-                         "-m", "Cleanse effects", "-m", "Part of #1962: cleanse\nPart of #1962: heal")
-            run("update-ref", "HEAD", commit)
-            [(sha, message)] = commits_of(checkout, "HEAD")
-            self.assertEqual(len(sha), 40)
-            self.assertEqual(message.strip(), "Cleanse effects\n\nPart of #1962: cleanse\nPart of #1962: heal")
+        scratch = tempfile.TemporaryDirectory(dir=root)
+        cls.addClassCleanup(scratch.cleanup)
+        cls.checkout = scratch.name
+        cls.git = staticmethod(lambda *a: subprocess.run(
+            ["git", "-C", cls.checkout, *a], check=True, capture_output=True, text=True).stdout.strip())
+        cls.git("init", "-q", "--initial-branch=master")
+        cls.git("config", f"url.file://{cls.checkout}.insteadOf", f"https://github.com/{REPO}")
+        # Plumbing makes the commit without running any commit hooks a machine adds.
+        cls.message = "Complete parent and child\n\nPart of #7: parent\nCloses #8: child"
+        cls.tip = cls.git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit-tree",
+                          cls.git("write-tree"), "-m", cls.message)
+        cls.git("update-ref", "HEAD", cls.tip)
+
+    def test_commit_messages_are_read_whole_from_git(self):
+        [(sha, message)] = commits_of(self.checkout, "HEAD")
+        self.assertEqual(sha, self.tip)
+        self.assertEqual(message.strip(), self.message)
+
+    def test_completion_requires_the_verified_child_in_the_same_repository(self):
+        for remaining in ("none", "another-child", "foreign-child-with-same-number"):
+            with self.subTest(remaining=remaining):
+                parent = issue(body="- [ ] parent: complete the parent", children=[(8, "OPEN")])
+                if remaining == "another-child":
+                    parent["subIssues"]["nodes"].extend(issue(children=[(9, "OPEN")])["subIssues"]["nodes"])
+                if remaining == "foreign-child-with-same-number":
+                    parent["subIssues"]["nodes"][0].update(id="I_other_8", url="https://github.com/other/app/issues/8")
+                github = StandInGitHub(parent, issue(number=8, body="- [ ] child: complete the child"))
+                arguments = ["origin", f"https://github.com/{REPO}", "--checkout", self.checkout, "--branch", "master"]
+                plan = io.StringIO()
+                updates = f"refs/heads/master {self.tip} refs/heads/master {close_issue.ZERO}\n"
+                with mock.patch.object(close_issue, "gh", github), mock.patch.object(sys, "stdin", io.StringIO(updates)), contextlib.redirect_stdout(plan):
+                    self.assertEqual(close_issue.main(["pre-push", *arguments, "--default-branch", "master", "--json"]), 0)
+                [assessment] = json.loads(plan.getvalue())
+                with mock.patch.object(close_issue, "gh", github), mock.patch.object(sys, "stdin", io.StringIO(json.dumps(assessment))), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(close_issue.main(["complete-push", *arguments]), 0)
+                self.assertEqual(github.issues[8]["state"], "CLOSED")
+                self.assertEqual(github.item["state"], "CLOSED" if remaining == "none" else "OPEN")
+
+
+class ProgressReferences(unittest.TestCase):
+    def test_an_unrelated_reference_does_not_prove_a_checklist_line(self):
+        for reference in ("See #7: write", "Part of: #7: write"):
+            with self.subTest(reference=reference):
+                evidence = Evidence(number=7, repo=REPO,
+                                    commits=commit_proofs(REPO, (("abcdef0123", f"Part of #7: read\n\n{reference}"),)),
+                                    body="- [ ] read: read the input\n- [ ] write: write the output", decided=False)
+                self.assertEqual(kinds(line_findings(evidence)), ["unticked"])
+                self.assertIn("write: write the output", line_findings(evidence)[0][1])

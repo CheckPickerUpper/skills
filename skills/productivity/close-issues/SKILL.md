@@ -48,8 +48,9 @@ that disappeared. Run every command inside a checkout of the repository.
      `ready` and `completed` refuse until a rerun shows it fixed.
      `close_issue.py completed --repo R --issue N --proof "<commit url>" --proof "<test and its result>"`
      adds the proof under `## Proof`, keeping any proof from an earlier close, and closes it. A commit with
-     `Closes #N` closes the issue when it is pushed: run `ready` before that
-     commit, and `completed` with the commit as proof right after the push.
+     `Closes #N` closes the issue when it is pushed: the pre-push check includes
+     its outgoing commits in the proof, and `completed` records the commit as
+     proof and verifies the closed state right after the push.
      A "Done when" line that can only pass once the commit exists, such as an
      exact-commit gate or a push, goes the other way round: the commit says
      `Part of #N`, and after the real pass a `## Proof` line
@@ -72,13 +73,27 @@ that disappeared. Run every command inside a checkout of the repository.
 3. **A decision issue** closes as completed once its answer is written under
    `## Decision` in the body; `ready` refuses it until then.
 
-**Install the pre-push check once per repository,** so a `Closes #N` commit
+**Install one pre-push check per repository unless a shared dispatcher already runs it,** so a `Closes #N` commit
 cannot close an issue on push while the script would refuse it. Add this line
 to the repository's pre-push hook (create `.git/hooks/pre-push` if it has none,
 and make it executable):
 `python3 <folder of this SKILL.md>/scripts/close_issue.py pre-push "$1" "$2" || exit 1`.
-It refuses the push and lists what is missing; say `Part of #N: <line id>`
-instead, or finish the work.
+It assesses both progress and closing references. Partial work remains
+pushable; a push that supplies the last required proof on the default landing
+branch requires a supported closing keyword. Premature closing references are
+refused with their missing proof. A shared dispatcher can use `pre-push --json`
+to retain these assessments, then send each plan to `complete-push REMOTE URL
+--branch BRANCH`. It verifies that the remote contains the pushed tip, reads
+the current issue proof and uses the same completion transition as `completed`.
+One fetched history and one commit-proof index serve every issue in that phase;
+completion reuses its fresh assessment instead of repeating it. For a different
+landing remote, pass `--remote` to `completed`; `--branch` selects its landing
+branch. A wrapper sets `CLOSE_ISSUES_DRY_RUN=1` for a simulated push so neither
+the shared nor repository pre-push check treats it as publication.
+
+`complete-push` reads one JSON plan returned by `pre-push --json` on stdin.
+It records the pushed commit as proof and reads the closed state and saved
+proof back from GitHub. Partial issues remain open.
 
 GitHub never closes a milestone itself: when a close leaves its milestone with
 no open issue, the script closes the milestone too.

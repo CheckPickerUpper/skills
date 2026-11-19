@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Close a GitHub issue only when nothing open hides under it, and record why.
 
 An issue closes for one of four reasons, each recorded in its body:
@@ -21,8 +22,11 @@ read from its origin's landing branch (the repository's default branch, or
     close_issue.py sync --repo OWNER/REPO --issue N
         Sets every checklist box of N to what its proof shows.
     close_issue.py pre-push REMOTE URL
-        The pre-push hook: refuses a push to the landing branch whose commits
-        say 'Closes #N' while N cannot close, because GitHub closes N on push.
+        Checks progress and closing references against landed and outgoing proof.
+        Requires a closing keyword when a default-branch push completes an issue.
+    close_issue.py complete-push REMOTE URL --branch BRANCH
+        Reads a pre-push JSON plan, verifies its landing, then completes only the
+        issues whose current proof is verified and reads their closed state back.
     close_issue.py reran --repo OWNER/REPO --issue N --ran TEXT --saw TEXT --result fixed|still-fails
         Writes the rerun of N's reproduction under '## Reproduction rerun'. Refuses
         a rerun that runs none of the reproduction's commands. Exits 1 while the
@@ -48,8 +52,11 @@ import os
 import re
 import subprocess
 import sys
+from dataclasses import asdict, dataclass
+from enum import Enum
+from graphlib import CycleError, TopologicalSorter
 
-from checklist_proof import FENCE, HEADING, Evidence, checklist, section_lines, closed_issues, line_findings, removed_findings, with_derived_ticks
+from checklist_proof import FENCE, HEADING, Evidence, checklist, commit_proofs, section_lines, line_findings, removed_findings, with_derived_ticks
 
 EXIT_FINDINGS = 1
 EXIT_UNREADABLE = 2
@@ -76,11 +83,16 @@ SHELL_LANGS = {"sh", "bash", "zsh", "fish", "shell", "console", "shell-session",
                "pwsh", "cmd", "bat"}
 RESULTS = {"fixed": "fixed", "still-fails": "still fails"}
 ISSUE_FIELDS = """
-  id number title url state stateReason body
+  title url stateReason body
   labels(first: 30) { nodes { name } }
   parent { number title url state }
-  subIssues(first: 100) { nodes { number title url state } }
+  subIssues(first: 100) { nodes { id number title url state } pageInfo { hasNextPage endCursor } }
   duplicateOf { number url }
+  milestone { number title state issues(states: OPEN) { totalCount } }
+  userContentEdits(first: 100) { nodes { diff } pageInfo { hasNextPage endCursor } }
+"""
+READ_BACK_FIELDS = """
+  stateReason body duplicateOf { number url }
   milestone { number title state issues(states: OPEN) { totalCount } }
 """
 REASONS = {"completed": "COMPLETED", "duplicate": "DUPLICATE", "out-of-date": "NOT_PLANNED",
@@ -116,8 +128,8 @@ def is_decision(issue):
 
 
 def evidence_for(issue, repo, commits):
-    decided = is_decision(issue) and has_section(issue["body"], "## Decision")
-    return Evidence(issue["number"], repo, tuple(commits), issue["body"] or "", decided)
+    decided = is_decision(issue) and any(line.strip() for line in section_lines(issue["body"], "## Decision"))
+    return Evidence(number=issue["number"], repo=repo, commits=commits, body=issue["body"] or "", decided=decided)
 
 
 def open_pieces(issue, evidence, revisions=(), read_body=None):
@@ -228,18 +240,36 @@ def rerun_findings(issue):
 
 def ready_findings(issue, evidence, revisions=(), read_body=None):
     found = open_pieces(issue, evidence, revisions, read_body)
-    if is_decision(issue) and not has_section(issue["body"], "## Decision"):
-        found.append(("no-decision", f"#{issue['number']} is a decision issue with no '## Decision' section"))
-    return found + rerun_findings(issue)
+    if issue["state"] == "CLOSED" and issue["stateReason"] != "COMPLETED":
+        found.append(("already-closed", f"#{issue['number']} is already closed as {issue['stateReason']}; reopen it first"))
+    if is_decision(issue) and not evidence.decided:
+        found.append(("no-decision", f"#{issue['number']} is a decision issue with no recorded answer under '## Decision'"))
+    found += rerun_findings(issue)
+    if not found and not completion_proofs(issue, evidence, revisions):
+        found.append(("no-completion-proof", f"#{issue['number']} has no checklist proof, recorded decision or fixed reproduction establishing completion"))
+    return found
+
+
+def completion_proofs(issue, evidence, revisions):
+    """The same positive completion evidence is required by ready, completed and push assessment."""
+    lines = {line.key: line for revision in reversed(revisions) for line in checklist(revision)}
+    lines.update((line.key, line) for line in evidence.lines)
+    proofs = [(line.key, proof) for line in lines.values() if (proof := evidence.proof_of(line))]
+    if evidence.decided:
+        proofs.append(("decision", "the ## Decision section"))
+    heading, reproduced = reproduction(evidence.body)
+    if heading and any(line.strip() for line in reproduced) and not rerun_findings(issue):
+        proofs.append(("reproduction", f"the recorded rerun: {recorded_rerun(evidence.body)}"))
+    return tuple(proofs)
 
 
 # Plain gh ignores this; a gh wrapper that refuses hand-typed closes reads it to let this script's closes through.
 CLOSE_PASS = {"CLOSE_ISSUES_SCRIPT": "close_issue.py"}
 
 
-def gh(*args, stdin=None):
+def gh(*args, stdin=None, closing=False):
     # Only a close carries the pass, so the shared helper cannot close behind this script's checks.
-    env = {**os.environ, **CLOSE_PASS} if args[:2] == ("issue", "close") else None
+    env = {**os.environ, **CLOSE_PASS} if closing or args[:2] == ("issue", "close") else None
     result = subprocess.run(["gh", *args], input=stdin, capture_output=True, text=True, env=env, check=False)
     if result.returncode != 0:
         raise RuntimeError(f"gh {' '.join(args[:3])}: {result.stderr.strip()}")
@@ -254,17 +284,107 @@ def graphql(query, **variables):
 
 
 def read_issue(repo, number):
+    return read_issues(repo, (number,))[number]
+
+
+def read_issues(repo, numbers):
+    """One GraphQL read supplies all issues and their first edit-history pages for this phase."""
+    return {number: read_children(repo, number, issue)
+            for number, issue in read_issue_fields(repo, numbers, ISSUE_FIELDS).items()}
+
+
+def read_issue_fields(repo, numbers, fields):
+    numbers = tuple(numbers)
+    if not numbers:
+        return {}
     owner, name = repo.split("/")
-    query = f"""query($owner: String!, $name: String!, $number: Int!) {{
-      repository(owner: $owner, name: $name) {{ issue(number: $number) {{ {ISSUE_FIELDS} }} }}
-    }}"""
-    issue = graphql(query, owner=owner, name=name, number=number)["repository"]["issue"]
-    if issue is None:
-        raise RuntimeError(f"{repo}#{number} is not an issue")
+    variables = {f"number_{index}": number for index, number in enumerate(numbers)}
+    declarations = ", ".join(f"${key}: Int!" for key in variables)
+    selections = "\n".join(f"issue_{index}: issue(number: $number_{index}) {{ id number state {fields} }}"
+                             for index in range(len(variables)))
+    query = f"query($owner: String!, $name: String!, {declarations}) {{ repository(owner: $owner, name: $name) {{ {selections} }} }}"
+    result = graphql(query, owner=owner, name=name, **variables)["repository"]
+    issues = {}
+    for index, number in enumerate(numbers):
+        issue = result[f"issue_{index}"]
+        issue_node_id(issue, source=f"{repo}#{number}", number=number)
+        issues[number] = issue
+    return issues
+
+
+class IssueIdentityUnreadable(RuntimeError):
+    def __init__(self, *, source: str, number: object, observed: object) -> None:
+        self.source, self.number, self.observed = source, number, observed
+        super().__init__(f"{source}: cannot verify issue identity for {number!r}: {observed!r}")
+
+
+def issue_node_id(issue, *, source, number=None):
+    """Global node IDs distinguish sub-issues in different repositories with the same number."""
+    match issue:
+        case {"id": str() as node_id, "number": int() as observed, "state": "OPEN" | "CLOSED"} if node_id and type(observed) is int and observed > 0:
+            if number is None or observed == number:
+                return node_id
+    raise IssueIdentityUnreadable(source=source, number=number, observed=issue)
+
+
+def read_children(repo, number, issue):
+    owner, name = repo.split("/")
+    query = """query($owner: String!, $name: String!, $number: Int!, $after: String!) {
+      repository(owner: $owner, name: $name) { issue(number: $number) {
+        subIssues(first: 100, after: $after) {
+          nodes { id number title url state } pageInfo { hasNextPage endCursor }
+        }
+      } }
+    }"""
+    fetch = lambda after: graphql(query, owner=owner, name=name, number=number, after=after)["repository"]["issue"]["subIssues"]
+    children, nodes = issue["subIssues"], []
+    for children in read_connection_pages(children, fetch, f"{repo}#{number}: cannot verify every sub-issue"):
+        for child in children["nodes"]:
+            issue_node_id(child, source=f"{repo}#{number} sub-issues")
+        nodes.extend(children["nodes"])
+    issue["subIssues"] = {**children, "nodes": nodes}
     return issue
 
 
-def read_revisions(repo, number):
+class PaginationFault(Enum):
+    UNREADABLE = "unreadable pagination"
+    EMPTY_CURSOR = "empty pagination cursor"
+    REPEATED_CURSOR = "repeated pagination cursor"
+
+
+class PaginationFailed(RuntimeError):
+    def __init__(self, *, context: str, fault: PaginationFault, observed: object, cursors: frozenset[str]) -> None:
+        self.context = context
+        self.fault = fault
+        self.observed = observed
+        self.cursors = cursors
+        super().__init__(f"{context}: {fault.value}: {observed!r}; seen cursors: {sorted(cursors)!r}")
+
+
+def read_connection_pages(page, fetch, context):
+    """Both proof connections must finish, without accepting an unknown or repeated continuation."""
+    seen = set()
+    while True:
+        yield page
+        observed = page.get("pageInfo")
+        match observed:
+            case {"hasNextPage": False}:
+                return
+            case {"hasNextPage": True, "endCursor": str() as after}:
+                if not after:
+                    raise PaginationFailed(context=context, fault=PaginationFault.EMPTY_CURSOR,
+                                           observed=observed, cursors=frozenset(seen))
+                if after in seen:
+                    raise PaginationFailed(context=context, fault=PaginationFault.REPEATED_CURSOR,
+                                           observed=observed, cursors=frozenset(seen))
+                seen.add(after)
+                page = fetch(after)
+            case _:
+                raise PaginationFailed(context=context, fault=PaginationFault.UNREADABLE,
+                                       observed=observed, cursors=frozenset(seen))
+
+
+def read_revisions(repo, number, edits):
     """Every earlier text of the issue's body, newest first, from GitHub's edit history."""
     owner, name = repo.split("/")
     query = """query($owner: String!, $name: String!, $number: Int!, $after: String) {
@@ -272,26 +392,20 @@ def read_revisions(repo, number):
         userContentEdits(first: 100, after: $after) { nodes { diff } pageInfo { hasNextPage endCursor } }
       } }
     }"""
-    texts, after = [], None
-    while True:
-        variables = {"owner": owner, "name": name, "number": number}
-        if after:
-            variables["after"] = after
-        edits = graphql(query, **variables)["repository"]["issue"]["userContentEdits"]
-        texts += [node["diff"] or "" for node in edits["nodes"]]
-        if not edits["pageInfo"]["hasNextPage"]:
-            return texts
-        after = edits["pageInfo"]["endCursor"]
+    fetch = lambda after: graphql(query, owner=owner, name=name, number=number, after=after)["repository"]["issue"]["userContentEdits"]
+    return [node["diff"] or "" for page in read_connection_pages(edits, fetch, f"{repo}#{number}: cannot verify every issue edit")
+            for node in page["nodes"]]
 
 
-def git(checkout, *args):
-    result = subprocess.run(["git", "-C", checkout, *args], capture_output=True, text=True, check=False)
+def git(checkout, *args, stdin=None):
+    result = subprocess.run(["git", "-C", checkout, *args], input=stdin, capture_output=True, text=True, check=False)
     if result.returncode != 0:
         raise RuntimeError(f"git -C {checkout} {' '.join(args)}: {result.stderr.strip()}")
     return result.stdout
 
 
-REMOTE_SLUG = re.compile(r"github\.com[:/](?P<slug>[^/]+/[^/]+?)(?:\.git)?/?$")
+REMOTE_SLUG = re.compile(r"^(?:(?:https?|ssh|git)://(?:[^/@]+@)?|git@)?github\.com(?::[0-9]+/|[:/])"
+                         r"(?P<slug>[\w.-]+/[\w.-]+?)(?:\.git)?/?$", re.IGNORECASE)
 
 
 def remote_slug(url):
@@ -310,23 +424,41 @@ def commits_of(checkout, *revs):
     return [(sha, message) for sha, message in pairs]
 
 
-def landed_commits(args, number):
-    """The commits on origin's landing branch that mention #number."""
-    url = git(args.checkout, "remote", "get-url", "origin").strip()
+def landed_commits(args):
+    """Read the landing branch once; every issue shares the resulting history."""
+    remote = getattr(args, "url", getattr(args, "remote", "origin"))
+    url = remote
+    if not remote_slug(url):
+        url = git(args.checkout, "remote", "get-url", "--push", remote).strip()
     if (remote_slug(url) or "").lower() != args.repo.lower():
         raise RuntimeError(f"{args.checkout} is a checkout of {url}, not {args.repo}; run inside a checkout"
                            f" of {args.repo} or pass --checkout")
     branch = landing_branch(args)
-    git(args.checkout, "fetch", "--quiet", "origin", branch)
-    return commits_of(args.checkout, f"origin/{branch}", "--fixed-strings", f"--grep=#{number}")
+    git(args.checkout, "fetch", "--quiet", url, branch)
+    return commits_of(args.checkout, "FETCH_HEAD", "--fixed-strings", "--grep=#")
+
+
+def previous_commits(args, tip):
+    """Git's advertised tip identifies immutable objects already shared by every worktree."""
+    if tip == ZERO:
+        return []
+    observed = git(args.checkout, "cat-file", "--batch-check", stdin=tip + "\n").split()
+    match observed:
+        case [_, "commit", _]:
+            pass
+        case [_, "missing"]:
+            git(args.checkout, "fetch", "--quiet", args.url, tip)
+        case _:
+            raise RuntimeError(f"cannot read advertised landing commit {tip}: {observed!r}")
+    return commits_of(args.checkout, tip, "--fixed-strings", "--grep=#")
 
 
 def assess(args, issue, pushed=()):
     """The issue's evidence and every finding that stops it closing."""
-    revisions = read_revisions(args.repo, issue["number"])
+    revisions = read_revisions(args.repo, issue["number"], issue["userContentEdits"])
     needs_commits = bool(checklist(issue["body"])) or any(checklist(text) for text in revisions)
-    commits = [*landed_commits(args, issue["number"]), *pushed] if needs_commits else []
-    evidence = evidence_for(issue, args.repo, commits)
+    commits = [*landed_commits(args), *pushed] if needs_commits else []
+    evidence = evidence_for(issue, args.repo, commit_proofs(args.repo, commits))
     read_body = lambda number: read_issue(args.repo, number)["body"]
     return evidence, ready_findings(issue, evidence, revisions, read_body)
 
@@ -351,16 +483,25 @@ def ready(args):
 def write_body(args, issue, heading, content, base=None):
     updated = with_section(issue["body"] if base is None else base, heading, content)
     if updated != (issue["body"] or ""):
-        gh("issue", "edit", str(args.issue), "--repo", args.repo, "--body-file", "-", stdin=updated)
+        gh("api", f"repos/{args.repo}/issues/{args.issue}", "--method", "PATCH", "--input", "-",
+           stdin=json.dumps({"body": updated}))
 
 
-def read_back(args, reason, heading):
-    issue = read_issue(args.repo, args.issue)
+def read_back(args, reason, heading, proof=()):
+    issue = read_issue_fields(args.repo, (args.issue,), READ_BACK_FIELDS)[args.issue]
+    return verify_read_back(args, issue, reason, heading, proof)
+
+
+def verify_read_back(args, issue, reason, heading, proof=()):
     problems = []
     if issue["state"] != "CLOSED" or issue["stateReason"] != REASONS[reason]:
         problems.append(f"it is {issue['state'].lower()} ({issue['stateReason']}), not closed as {reason}")
     if heading and not has_section(issue["body"], heading):
         problems.append(f"its body has no '{heading}' section")
+    recorded = section_lines(issue["body"], "## Proof")
+    for entry in proof:
+        if f"- {entry}" not in recorded:
+            problems.append(f"its body did not retain the completion proof: {entry}")
     if reason == "duplicate" and not (issue["duplicateOf"] and issue["duplicateOf"]["number"] == args.of):
         problems.append(f"it is not marked a duplicate of #{args.of}")
     if problems:
@@ -410,16 +551,99 @@ def completed(args):
         for _, message in found:
             print(f"  - {message}", file=sys.stderr)
         return EXIT_FINDINGS
-    if issue["state"] == "CLOSED" and issue["stateReason"] != "COMPLETED":
-        print(f"#{args.issue} is already closed as {issue['stateReason']}; reopen it first", file=sys.stderr)
-        return EXIT_FINDINGS
+    return complete_assessed(args, issue, evidence, proof)
+
+
+@dataclass(frozen=True, kw_only=True)
+class PendingVerification:
+    """A completion write has no successful closure report until GitHub reads it back."""
+
+    number: int
+    proof: tuple[str, ...]
+
+
+def write_completion(args, issue, evidence, proof):
+    """Save the assessed proof and state together; return only the work still requiring verification."""
     # A reopened issue closes again on top of its earlier proof, never in place of it.
     earlier = [line for line in section_lines(issue["body"], "## Proof") if line.strip()]
     added = [line for line in dict.fromkeys(f"- {p}" for p in proof) if line not in earlier]
-    write_body(args, issue, "## Proof", "\n".join([*earlier, *added]), base=with_derived_ticks(evidence))
-    if issue["state"] == "OPEN":
-        gh("issue", "close", str(args.issue), "--repo", args.repo, "--reason", "completed")
-    return read_back(args, "completed", "## Proof")
+    updated = with_section(with_derived_ticks(evidence), "## Proof", "\n".join([*earlier, *added]))
+    changes = {"body": updated}
+    closing = issue["state"] == "OPEN"
+    if closing:
+        changes.update(state="closed", state_reason="completed")
+    if closing or updated != issue["body"]:
+        gh("api", f"repos/{args.repo}/issues/{args.issue}", "--method", "PATCH", "--input", "-",
+           stdin=json.dumps(changes), closing=closing)
+    return PendingVerification(number=args.issue, proof=tuple(proof))
+
+
+def complete_assessed(args, issue, evidence, proof):
+    pending = write_completion(args, issue, evidence, proof)
+    return read_back(args, "completed", "## Proof", pending.proof)
+
+
+def complete_push(args):
+    """Verify one landing, assess its current issues once, and use the completed transition."""
+    plan = json.loads(sys.stdin.read())
+    args.repo = remote_slug(args.url)
+    if not args.repo or (plan["repo"], plan["branch"], plan["remote"]) != (args.repo, args.branch, args.remote):
+        raise RuntimeError("completion plan does not belong to the selected repository, branch and remote")
+    commits = commit_proofs(args.repo, landed_commits(args))
+    actual = git(args.checkout, "rev-parse", "FETCH_HEAD").strip()
+    try:
+        git(args.checkout, "merge-base", "--is-ancestor", plan["tip"], actual)
+    except RuntimeError as failure:
+        raise RuntimeError(f"landing unverified: pushed {plan['tip']}; remote {args.branch} is {actual}: {failure}") from failure
+    status = 0
+    initial_issues = {initial["number"]: initial for initial in plan["issues"]}
+    current = read_issues(args.repo, tuple(initial_issues))
+    numbers_by_id = {issue["id"]: number for number, issue in current.items()}
+    children_by_id = {}
+    for issue in current.values():
+        for child in issue["subIssues"]["nodes"]:
+            children_by_id.setdefault(child["id"], []).append(child)
+    dependencies = {number: {numbers_by_id[child["id"]] for child in issue["subIssues"]["nodes"] if child["id"] in numbers_by_id}
+                    for number, issue in current.items()}
+    ordered = TopologicalSorter(dependencies)
+    try:
+        ordered.prepare()
+    except CycleError as failure:
+        raise RuntimeError(f"cannot verify cyclic issue dependencies {dependencies}: {failure}") from failure
+    while ordered.is_active():
+        group = ordered.get_ready()
+        pending = []
+        try:
+            for number in group:
+                args.issue = number
+                issue = current[number]
+                evidence = evidence_for(issue, args.repo, commits)
+                revisions = read_revisions(args.repo, number, issue["userContentEdits"])
+                read_body = lambda other: read_issue(args.repo, other)["body"]
+                found = ready_findings(issue, evidence, revisions, read_body)
+                if found:
+                    if initial_issues[number]["closing"]:
+                        print(f"{args.repo}#{number}: landed, but completion is unverified:", file=sys.stderr)
+                        for _, message in found:
+                            print(f"  - {message}", file=sys.stderr)
+                        status = EXIT_FINDINGS
+                    continue
+                proof = [f"https://github.com/{args.repo}/commit/{plan['tip']}"]
+                pending.append(write_completion(args, issue, evidence, proof))
+            observed = read_issue_fields(args.repo, (entry.number for entry in pending), READ_BACK_FIELDS)
+            for entry in pending:
+                args.issue = entry.number
+                result = verify_read_back(args, observed[entry.number], "completed", "## Proof", entry.proof)
+                status = max(status, result)
+                if not result:
+                    for child in children_by_id.get(observed[entry.number]["id"], ()):
+                        child["state"] = "CLOSED"
+        except RuntimeError:
+            if pending:
+                print(f"completion workflow failed after writes for {args.repo}: {[entry.number for entry in pending]}", file=sys.stderr)
+            raise
+        ordered.done(*group)
+    return status
 
 
 def reran(args):
@@ -441,8 +665,11 @@ def reran(args):
         return EXIT_FINDINGS
     write_body(args, issue, RERUN_HEADING,
                f"- Ran: {ran}\n- Saw: {saw}\n- Result: {RESULTS[args.result]}")
-    if recorded_rerun(read_issue(args.repo, args.issue)["body"]) is None:
-        print(f"read back #{args.issue}: its body has no '{RERUN_HEADING}' section", file=sys.stderr)
+    observed = recorded_rerun(read_issue_fields(args.repo, (args.issue,), "body")[args.issue]["body"])
+    expected = {"ran": ran, "saw": saw, "result": RESULTS[args.result]}
+    if observed != expected:
+        print(f"read back #{args.issue}: its body did not retain the reproduction rerun; "
+              f"expected {expected!r}; observed {observed!r}", file=sys.stderr)
         return EXIT_FINDINGS
     if args.result != "fixed":
         print(f"Recorded on #{args.issue}: its reproduction still fails. It stays open until a rerun shows it"
@@ -515,32 +742,107 @@ def sync(args):
 ZERO = "0" * 40
 
 
+@dataclass(frozen=True, kw_only=True)
+class PushIssue:
+    """The exact proof and missing work observed for an open issue at push."""
+
+    number: int
+    url: str
+    title: str
+    findings: tuple[tuple[str, str], ...]
+    proofs: tuple[tuple[str, str], ...]
+    closing: bool
+    supplies_last_proof: bool
+
+
+@dataclass(frozen=True, kw_only=True)
+class PushPlan:
+    """Issue assessments tied to one pushed landing ref, for verification after transport."""
+
+    repo: str
+    branch: str
+    default_branch: str
+    remote: str
+    tip: str
+    commits: tuple[tuple[str, str], ...]
+    issues: tuple[PushIssue, ...]
+
+
+def push_plan(args, updates):
+    """Assess progress and closing references with the same evidence used by completed."""
+    args.repo = remote_slug(args.url)
+    if args.repo is None:
+        return []
+    default = args.default_branch or gh("api", f"repos/{args.repo}", "--jq", ".default_branch").strip()
+    branch = args.branch or default
+    plans = []
+    for update in updates.splitlines():
+        words = update.split()
+        if len(words) != 4:
+            raise RuntimeError(f"invalid pre-push ref update: {update!r}")
+        _, local_sha, remote_ref, remote_sha = words
+        if local_sha == ZERO or remote_ref != f"refs/heads/{branch}":
+            continue
+        span = [local_sha, "--not", f"--remotes={args.remote}"]
+        if remote_sha != ZERO:
+            span = [f"{remote_sha}..{local_sha}"]
+        pushed = commits_of(args.checkout, *span)
+        outgoing_proof = commit_proofs(args.repo, pushed)
+        candidates = sorted(outgoing_proof.referenced)
+        if not candidates:
+            continue
+        issues = read_issues(args.repo, candidates)
+        landed = previous_commits(args, remote_sha)
+        before_proof = commit_proofs(args.repo, landed)
+        retained = commit_proofs(args.repo, commits_of(args.checkout, local_sha, "--fixed-strings", "--grep=#"))
+        assessed = []
+        for number in candidates:
+            issue = issues[number]
+            if issue["state"] == "CLOSED":
+                continue
+            revisions = read_revisions(args.repo, number, issue["userContentEdits"])
+            before = evidence_for(issue, args.repo, before_proof)
+            after = evidence_for(issue, args.repo, retained)
+            read_body = lambda other: read_issue(args.repo, other)["body"]
+            findings = ready_findings(issue, after, revisions, read_body)
+            previous = ready_findings(issue, before, revisions, read_body)
+            proofs = completion_proofs(issue, after, revisions)
+            assessed.append(PushIssue(number=number, url=issue["url"], title=issue["title"],
+                                      findings=tuple(findings), proofs=proofs, closing=number in outgoing_proof.closing,
+                                      supplies_last_proof=bool(previous) and not findings))
+        if assessed:
+            plans.append(PushPlan(repo=args.repo, branch=branch, default_branch=default, remote=args.remote,
+                                  tip=local_sha, commits=tuple(pushed), issues=tuple(assessed)))
+    return plans
+
+
 def pre_push(args):
     """Refuse a push to the landing branch that would close an issue GitHub-side
     while the issue cannot close."""
-    args.repo = remote_slug(args.url)
-    if args.repo is None:
+    if os.environ.get("CLOSE_ISSUES_DRY_RUN") == "1":
+        if args.json:
+            print("[]")
         return 0
-    branch = landing_branch(args)
+    plans = push_plan(args, sys.stdin.read())
+    if args.json:
+        print(json.dumps([asdict(plan) for plan in plans]))
     refused = False
-    for update in sys.stdin.read().splitlines():
-        local_ref, local_sha, remote_ref, remote_sha = (update.split() + ["", "", "", ""])[:4]
-        if local_sha == ZERO or remote_ref != f"refs/heads/{branch}":
-            continue
-        span = [local_sha, "--not", f"--remotes={args.remote}"] if remote_sha == ZERO else [f"{remote_sha}..{local_sha}"]
-        pushed = commits_of(args.checkout, *span)
-        for number in sorted({n for _, message in pushed for n in closed_issues(message, args.repo)}):
-            issue = read_issue(args.repo, number)
-            _, found = assess(args, issue, pushed)
-            if found:
+    for plan in plans:
+        for issue in plan.issues:
+            if issue.closing and issue.findings:
                 refused = True
-                print(f"This push says 'Closes #{number}', and GitHub would close it now, but it cannot close:",
-                      file=sys.stderr)
-                for _, message in found:
+                print(f"{plan.repo}#{issue.number}: this push has a closing reference but completion is unproved:", file=sys.stderr)
+                for _, message in issue.findings:
                     print(f"  - {message}", file=sys.stderr)
+            elif issue.supplies_last_proof and not issue.closing and plan.branch == plan.default_branch:
+                refused = True
+                print(f"{plan.repo}#{issue.number} {issue.title}: this push supplies the last required proof; "
+                      f"use 'Closes #{issue.number}' on {plan.branch} so GitHub closes it:", file=sys.stderr)
+                for line, proof in issue.proofs:
+                    print(f"  - {line}: {proof}", file=sys.stderr)
     if refused:
         print(RULE, file=sys.stderr)
-        print("Say 'Part of #N: <line id>' instead, or finish what is listed, then push again.", file=sys.stderr)
+        print("Keep incomplete work as 'Part of #N: <line id>'; use a closing reference when the last required proof is supplied.", file=sys.stderr)
     return EXIT_FINDINGS if refused else 0
 
 
@@ -552,9 +854,15 @@ def main(argv=None):
     for sub in parsers.values():
         sub.add_argument("--repo", required=True)
         sub.add_argument("--issue", type=int, required=True)
+        sub.add_argument("--remote", default="origin")
     parsers["pre-push"] = commands.add_parser("pre-push")
     parsers["pre-push"].add_argument("remote")
     parsers["pre-push"].add_argument("url")
+    parsers["pre-push"].add_argument("--default-branch")
+    parsers["pre-push"].add_argument("--json", action="store_true")
+    parsers["complete-push"] = commands.add_parser("complete-push")
+    parsers["complete-push"].add_argument("remote")
+    parsers["complete-push"].add_argument("url")
     for sub in parsers.values():
         sub.add_argument("--checkout", default=".")
         sub.add_argument("--branch")
@@ -566,7 +874,7 @@ def main(argv=None):
     parsers["out-of-date"].add_argument("--evidence", required=True)
     parsers["not-planned"].add_argument("--owner-said", required=True)
     args = parser.parse_args(argv)
-    handlers = {"ready": ready, "sync": sync, "pre-push": pre_push, "reran": reran, "completed": completed, "duplicate": duplicate,
+    handlers = {"ready": ready, "sync": sync, "pre-push": pre_push, "complete-push": complete_push, "reran": reran, "completed": completed, "duplicate": duplicate,
                 "out-of-date": out_of_date, "not-planned": not_planned}
     try:
         return handlers[args.command](args)
