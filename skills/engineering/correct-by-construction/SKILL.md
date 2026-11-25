@@ -41,6 +41,14 @@ Accept language limits as part of the contract. If the type system cannot
 express a numeric sign, range, unit conversion or arithmetic, say that property
 is outside static closure. A brand, `unique symbol`, `as`, `any`, cast, or a
 factory that checks a value does not change that limit.
+
+Never say the type system cannot express a rule until you have written the
+type-level forms and pasted the compiler output for each: a parameter typed as
+the domain object instead of its id, a non-string type for a value that must
+not be printed, a tagged template or function whose parameter types refuse the
+bad value, a generic constraint, a closed union. A claimed residual with no
+pasted compiler output is a guess. A residual never licenses a custom checker
+per finding: if the class recurs, the fix is a type, not a new script.
 </supporting-info>
 
 ## Operating stance
@@ -212,6 +220,12 @@ constructor may clamp, normalize or reject using runtime facts, but callers
 receive a domain value they cannot fake with a plain number, string, map entry
 or loose record.
 
+When a new site of a class you are already fixing turns up partway through
+(from a reviewer, a worker, a test or your own search), your can't-come-back
+proof has failed. Stop fixing sites. Go back to this step and move the rule to
+an earlier owner before the next site is fixed. Fixing a list of sites is
+never the response to a new site.
+
 Done when one earliest owner is named, both tests pass, and any judge has a
 demonstrated refusal.
 
@@ -318,9 +332,15 @@ the state.
 - the judge refuses the pre-fix witness, when one is involved;
 - when editing is authorized, a test at the owner fails on the pre-fix code
   and passes after;
-- a sweep finds no old symbol, raw shape, mapping or lane;
+- a sweep finds no old symbol, raw shape, mapping or lane. The sweep uses a
+  mechanism that can see the property: the type checker for a property of a
+  type. A text search proves nothing about types: it cannot tell an id from
+  any other string;
 - any property the language cannot express is named as an unclosed residual,
-  not disguised as a brand or runtime check.
+  not disguised as a brand or runtime check. Name it only with the pasted
+  compiler output of each type-level form the type-first default lists; a
+  residual without that output is a guess, and a recurring class gets a type,
+  never a new checker script.
 
 Report the verification command, its exit code and the evidence that the old
 writer is gone. Only after this proof, look for sibling classes (references
