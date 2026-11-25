@@ -125,21 +125,42 @@ failed for its break.
 ## Audit a suite
 
 <what-to-do>
-1. **Find each test's request.** For every test file, look for the user's
-   statement of its case: the issue line, spec or message that asked for it,
-   or the commit that added it naming that request.
-2. **List every test with no request,** grouped by what it checks (copied
-   constants, diagnostics, developer tooling, comparisons with an old
-   version, look and feel, internal plumbing), with each group's file count,
-   line count and recorded run time.
-3. **Give the list to the user** and delete what they approve, along with the
-   fixtures, helpers, build setup and production code only those tests used.
-4. **Run "Prove the test" and the table above** over every test that has a
+An existing test usually has no record of whether the user asked for it, and
+breaking the code once per test costs too much on a large suite. Judge
+existing tests from one run and one read instead.
+
+1. **Run the suite once with per-test coverage,** so each test's covered lines
+   are recorded: pytest-cov's `--cov-context=test` for Python, or the
+   runner's own per-test coverage. Where the runner records coverage only for
+   a whole run, run each test file alone with coverage on.
+2. **Read every test file,** split across cheap sub-agents when the suite is
+   large. For each test the reader reports:
+   - the request, when one can be found: the issue line, spec or message that
+     asked for it, or a commit naming it;
+   - each expected value, and whether that literal appears in the code under
+     test or the test imports it from that code;
+   - one line on what a user would see go wrong if the tested code broke, or
+     "nothing a user sees".
+3. **Flag each test without a request** by these three signals:
+   - **Duplicate:** another test covers all of its lines and asserts the same
+     result.
+   - **Copied value:** its expected values come from the code under test.
+   - **Nothing at stake:** a user sees nothing go wrong if its code breaks.
+4. **Give the user two lists.** The deletion list holds every flagged test,
+   grouped by signal, with each group's file count, line count and recorded
+   run time; the user approves it by group. The decision list holds each
+   unflagged test without a request, with its stakes line and run time; the
+   user keeps or deletes each. Break the code for a test on the decision list
+   only when the user wants proof before deciding.
+5. **Delete what the user approves,** along with the fixtures, helpers, build
+   setup and production code only those tests used. Record the user's words
+   beside each test they keep, as its request.
+6. **Run "Prove the test" and the table above** over every test that has a
    request.
 </what-to-do>
 
-Done when every test left has a quoted request, fails on its own break and
-only on it, and no file exists only for the deleted tests.
+Done when every test left has a recorded request, the deletion and decision
+lists are settled by the user, and no file exists only for the deleted tests.
 
 ## When a test fails for the wrong reason
 

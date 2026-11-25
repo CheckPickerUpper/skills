@@ -1,6 +1,6 @@
 ---
 name: ruthless-bottleneck-destroyer
-description: "Use before writing, keeping, deleting or judging a test; whenever a test passes or is reported as weak; when tests, checks, builds, hooks, a push gate or a CI pipeline are slow; whenever the user sets or changes a time limit for a test or a check, asks why something is slow, what takes so long, where the time goes or why work takes so long to land, or asks for the slow tests; before running any test suite, build, check or review; and before any status update, summary or handoff that accounts for time. A test exists only when the user asked for it and stated its expected result; every other test is listed for the user to delete. Every check must have something to catch, catch its break, be the only check that does, run only when its inputs change, and cost only what its claim needs. Deletes checks with nothing to catch, proves catching and uniqueness by breaking the rule on purpose, removes repeated work and each slow thing's shared cause at its owner for every checkout, makes the slow shape unwritable at its owner instead of adding a check for it, and keeps going until everything meets the bar. Never reports a weak or slow test without fixing it, never fakes a speed-up, never throws hardware at repeated work, never reports machine load."
+description: "Use before writing, keeping, deleting or judging a test; whenever a test passes or is reported as weak; when tests, checks, builds, hooks, a push gate or a CI pipeline are slow; whenever the user sets or changes a time limit for a test or a check, asks why something is slow, what takes so long, where the time goes or why work takes so long to land, or asks for the slow tests; before running any test suite, build, check or review; and before any status update, summary or handoff that accounts for time. A new test is written only when the user asked for it and stated its expected result; existing tests are audited from one per-test coverage run and a read of each file, and the duplicates, copied values and tests with nothing at stake are listed for the user to delete. Every check must have something to catch, catch its break, be the only check that does, run only when its inputs change, and cost only what its claim needs. Deletes checks with nothing to catch, proves catching and uniqueness by breaking the rule on purpose, removes repeated work and each slow thing's shared cause at its owner for every checkout, makes the slow shape unwritable at its owner instead of adding a check for it, and keeps going until everything meets the bar. Never reports a weak or slow test without fixing it, never fakes a speed-up, never throws hardware at repeated work, never reports machine load."
 short_description: "Every check has something to catch, catches its break, is the only one that does, runs only when its inputs change, and costs only what its claim needs."
 allow_implicit_invocation: true
 metadata:
@@ -89,8 +89,9 @@ it) or `wait` (naming what it waits for and who owns that).
 - A test's time is what it costs to run, setup included: a fixture, a server
   boot, a migration replay or a build it waits for counts against it.
 - There is no slow lane, no `slow` tag, no raised timeout and no skip. A test
-  over the bar with no request from the user is listed for deletion, never
-  made fast; one the user asked for is made fast. A declared timeout above the bar is the
+  over the bar goes through "Audit existing tests" before anyone makes it
+  fast: a flagged test is listed for deletion, and only a test with a
+  request is made fast. A declared timeout above the bar is the
   author saying the test may take that long; treat it as a measured offender.
 - A gate or check over the bar is itself a bottleneck. Never say "while the
   gate runs" about a gate that breaks the bar; fix it or delete what it
@@ -125,8 +126,9 @@ it) or `wait` (naming what it waits for and who owns that).
 - **Write a test the user did not ask for.** Ask instead, saying what the user
   would see go wrong without it and how long it takes to run.
 - **Delete a check without the break proof.** A check is redundant only when
-  breaking its rule fails another check that stays. A test with no request
-  from the user needs no break proof: it goes on the deletion list.
+  breaking its rule fails another check that stays. An existing test flagged
+  by "Audit existing tests" needs no break proof: it goes on the deletion
+  list.
 - **Fix an unfailable test by loosening or deleting it** when the code
   collapsed the failures it should tell apart; fix the code.
 - **Fix one test at a time** when its cause is shared. Name the class first.
@@ -189,14 +191,10 @@ deletion in making it fast.
 
 <what-to-do>
 1. **Quote the user's request** for the test: the message, issue line or spec
-   that asked for it and stated its expected result. A test with no request
-   goes on the deletion list, grouped by what it checks (copied constants,
-   diagnostics, developer tooling, comparisons with an old version, look and
-   feel, internal plumbing) with each group's file count, line count and
-   recorded time; the user approves the deletions, and the fixtures, helpers
-   and production code only those tests used go with them. For a test with a
-   request, name the rule it states in one sentence: what must be true and at
-   which entry point.
+   that asked for it and stated its expected result. An existing test with no
+   request found is judged by "Audit existing tests" below, not by this
+   section. For a test with a request, name the rule it states in one
+   sentence: what must be true and at which entry point.
 2. **Break the rule on purpose.** Run the stack's mutation-testing tool
    first (cosmic-ray or mutmut for Python, StrykerJS for JavaScript and
    TypeScript, cargo-mutants for Rust, PIT for Java, gremlins for Go): it
@@ -231,6 +229,45 @@ deletion in making it fast.
    final price already checks the currency rule, though its name says
    "creates a product". Only a deliberate break shows it.
 </what-to-do>
+
+## Audit existing tests
+
+An existing test usually has no record of whether the user asked for it, and
+breaking the code once per test costs too much on a large suite. Judge
+existing tests from one run and one read instead.
+
+<what-to-do>
+1. **Run the suite once with per-test coverage,** so each test's covered lines
+   are recorded: pytest-cov's `--cov-context=test` for Python, or the
+   runner's own per-test coverage. Where the runner records coverage only for
+   a whole run, run each test file alone with coverage on.
+2. **Read every test file,** split across cheap sub-agents when the suite is
+   large. For each test the reader reports:
+   - the request, when one can be found: the issue line, spec or message that
+     asked for it, or a commit naming it;
+   - each expected value, and whether that literal appears in the code under
+     test or the test imports it from that code;
+   - one line on what a user would see go wrong if the tested code broke, or
+     "nothing a user sees".
+3. **Flag each test without a request** by these three signals:
+   - **Duplicate:** another test covers all of its lines and asserts the same
+     result.
+   - **Copied value:** its expected values come from the code under test.
+   - **Nothing at stake:** a user sees nothing go wrong if its code breaks.
+4. **Give the user two lists.** The deletion list holds every flagged test,
+   grouped by signal, with each group's file count, line count and recorded
+   time; the user approves it by group. The decision list holds each
+   unflagged test without a request, with its stakes line and recorded time;
+   the user keeps or deletes each. Break the code for a test on the decision
+   list only when the user wants proof before deciding.
+5. **Delete what the user approves,** along with the fixtures, helpers, build
+   setup and production code only those tests used. Record the user's words
+   beside each test they keep, as its request.
+6. **Run "Prove each test"** over every test that has a request.
+</what-to-do>
+
+Done when every test left has a recorded request, the deletion and decision
+lists are settled by the user, and no file exists only for the deleted tests.
 
 ## What counts as repeated work
 
@@ -436,8 +473,8 @@ nothing about them.
     nothing repeats.
 </what-to-do>
 
-Done when every test written, kept, deleted or judged has its quoted request
-or a place on the deletion list, its rule, its break
+Done when every test written, kept, deleted or judged has its recorded request
+or a place on the deletion or decision list, its rule, its break
 and the list of tests that failed for it; every step a change runs has its
 inputs and cache key written down; the three paths are traced and every pair of
 places compared; the per-test record shows every test and every check under
@@ -490,8 +527,10 @@ One line per test proved:
   kept, deleted (duplicate of `other test`), or fixed (what changed in code
   or assertion).
 
-One line per group of tests with no request: what they check, file count,
-line count and recorded time, for the user to approve deleting.
+One line per deletion-list group: its signal (duplicate, copied value,
+nothing at stake), file count, line count and recorded time, for the user to
+approve. One line per decision-list test: its stakes line and recorded time,
+for the user to keep or delete.
 
 One item per slow cause or repeat:
 
@@ -535,8 +574,11 @@ Wrong:
 - Kept `retry_waits_250_ms` because breaking the delay fails it and nothing
   else. (Nobody asked for it, and 250 was copied from the code: the test
   fails on every change to the delay and checks nothing the user wanted.)
-- Made `checkout_log_records_cart` fast, 48 s → 7 s. (It tests diagnostic
-  logging nobody asked to have tested; it goes on the deletion list.)
+- Made `checkout_log_records_cart` fast, 48 s → 7 s. (No request, and a user
+  sees nothing go wrong if its code breaks; it goes on the deletion list.)
+- Broke the code 700 times to audit a suite. (One coverage run and one read
+  of the files finds the duplicates, copied values and tests with nothing at
+  stake.)
 - Kept `check_queries.py` because it catches broken SQL and no other check
   does. (Nothing opens that SQL; the check and the SQL both go.)
 - Kept `check_route_ids.py` because it catches a renamed id. (The page and
@@ -554,9 +596,10 @@ Right:
   unavailable (`ServiceError(500)`, `EmptyReply`, `Unreachable(address)`), and
   the test asserts `ServiceError(500)`. It now fails when the request never
   arrives.
-- 23 tests with no request, for the user to approve deleting: 14 of
-  diagnostic logging (3,200 lines, 4 min), 9 of developer-only commands
-  (1,100 lines, 1 min).
+- Deletion list, for the user to approve by group: 14 duplicates (3,200
+  lines, 4 min), 9 with copied values (1,100 lines, 1 min). Decision list:
+  `push_hook_refuses_failing_build`: without it, a commit with a failing
+  build could be pushed; 0.4 s.
 - `prices_manual_item_in_cad`: request: "a manual item priced in CAD charges
   the CAD total" (issue line); break: price in USD; failed: this and
   `creates_product_from_scrape` → deleted, duplicate of
