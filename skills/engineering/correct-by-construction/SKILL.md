@@ -330,8 +330,9 @@ the state.
   generator or constructor, without a cast or `any`;
 - the sibling valid composition is accepted;
 - the judge refuses the pre-fix witness, when one is involved;
-- when editing is authorized, a test at the owner fails on the pre-fix code
-  and passes after;
+- when the user asked for a test of the rule, it states the user's expected
+  result, fails on the pre-fix code and passes after. Without that request,
+  the proof is the static check above, never a test the agent chose to write;
 - a sweep finds no old symbol, raw shape, mapping or lane. The sweep uses a
   mechanism that can see the property: the type checker for a property of a
   type. A text search proves nothing about types: it cannot tell an id from
@@ -381,7 +382,7 @@ than one when the bad state spans them. Do not hand the user a menu of these.
 - Add a limit, budget, counter, assertion or alarm to live code that fires if
   the bad state comes back. It presumes the class is still open, and when it
   fires it blocks real work. Once the shape makes the state unwritable, the
-  proof is a test or static check that runs before the code lands; at run
+  proof is a static check that runs before the code lands; at run
   time the code only records facts, and nothing fails or blocks on them.
 - List patch-versus-root options when one option leaves the bad state writable.
 - Call a check, judge or mechanism real and stop there. A real need still
@@ -424,8 +425,8 @@ block, with a blank line between blocks:
   - **Fix:** the earliest owner and each structural change, one per
     sub-bullet, with every bypass removed.
   - **Can't come back:** the shape that makes the bad state unwritable (a
-    type, a package boundary, a generator, the deleted path), and the test or
-    static check that refuses a reintroduction before the code lands. Never a
+    type, a package boundary, a generator, the deleted path), and the static
+    check that refuses a reintroduction before the code lands. Never a
     limit, budget, counter or assertion in live code.
   - **Proof:** one check per sub-bullet. When code changed, the verification
     command, its exit code, and the evidence the old writer is gone. When the
@@ -466,7 +467,7 @@ Example:
   - Replay side effects stay private to the rebuild.
   - Published events are keyed by the order's stable id.
 - **Can't come back:** the notifier accepts only a stable-id key type.
-- **Proof:** a repeated-replay test sees one notification.
+- **Proof:** passing a temporary handle to the notifier fails the type check.
 
 **2. Server construction needs client presentation**
 - **Now:** server code passes no-op presentation stand-ins to build a player.

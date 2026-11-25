@@ -1,6 +1,6 @@
 ---
 name: ruthless-bottleneck-destroyer
-description: "Use before writing, keeping, deleting or judging a test; whenever a test passes or is reported as weak; when tests, checks, builds, hooks, a push gate or a CI pipeline are slow; whenever the user sets or changes a time limit for a test or a check, asks why something is slow, what takes so long, where the time goes or why work takes so long to land, or asks for the slow tests; before running any test suite, build, check or review; and before any status update, summary or handoff that accounts for time. Every check must have something to catch, catch its break, be the only check that does, run only when its inputs change, and cost only what its claim needs. Deletes checks with nothing to catch, proves catching and uniqueness by breaking the rule on purpose, removes repeated work and each slow thing's shared cause at its owner for every checkout, makes the slow shape unwritable at its owner instead of adding a check for it, and keeps going until everything meets the bar. Never reports a weak or slow test without fixing it, never fakes a speed-up, never throws hardware at repeated work, never reports machine load."
+description: "Use before writing, keeping, deleting or judging a test; whenever a test passes or is reported as weak; when tests, checks, builds, hooks, a push gate or a CI pipeline are slow; whenever the user sets or changes a time limit for a test or a check, asks why something is slow, what takes so long, where the time goes or why work takes so long to land, or asks for the slow tests; before running any test suite, build, check or review; and before any status update, summary or handoff that accounts for time. A test exists only when the user asked for it and stated its expected result; every other test is listed for the user to delete. Every check must have something to catch, catch its break, be the only check that does, run only when its inputs change, and cost only what its claim needs. Deletes checks with nothing to catch, proves catching and uniqueness by breaking the rule on purpose, removes repeated work and each slow thing's shared cause at its owner for every checkout, makes the slow shape unwritable at its owner instead of adding a check for it, and keeps going until everything meets the bar. Never reports a weak or slow test without fixing it, never fakes a speed-up, never throws hardware at repeated work, never reports machine load."
 short_description: "Every check has something to catch, catches its break, is the only one that does, runs only when its inputs change, and costs only what its claim needs."
 allow_implicit_invocation: true
 metadata:
@@ -15,11 +15,18 @@ properties, each with its own proof:
 
 | Property | Bad state | Proof |
 | --- | --- | --- |
-| **It has something to catch** | a check of code nothing uses; a check repeating what a tool in the gate already refuses; a check standing in for a type, import, schema or generator that would make the bad state impossible to write | a search of every place a user could live finds one; the break gets past every tool; a stated reason the owner upstream cannot refuse it |
+| **It has something to catch** | a test the user never asked for; a test whose expected value was copied from the code; a check of code nothing uses; a check repeating what a tool in the gate already refuses; a check standing in for a type, import, schema or generator that would make the bad state impossible to write | the user's request for the test, quoted, with the expected result in their words; a search of every place a user could live finds one; the break gets past every tool; a stated reason the owner upstream cannot refuse it |
 | **It catches its break** | a test that passes whether or not the behaviour happened | break the rule on purpose; the test fails |
 | **It is the only one that does** | two tests, or two stages, prove the same thing | the same break: exactly one test fails |
 | **It runs only when its inputs change** | reruns on unchanged code, coarse cache keys, a second checkout rebuilding | an unchanged rerun does zero work; one changed input redoes only its own unit |
 | **It costs only what its claim needs** | setup rebuilt per test, sleeps, process spawns, hardware thrown at repeats | each test's recorded time under the bar, with its slow shape removed at the owner so it cannot be written again |
+
+The break proof cannot tell a test the user wanted from one that repeats the
+code. When an agent writes both the code and the test, both are its reading
+of the user's intent: a test asserting the code's own constant, seed or offset
+fails whenever that value changes, so it catches its break and is the only one
+that does, and still checks nothing the user asked for. Only the user's quoted
+request shows a test has something to catch.
 
 A check with nothing to catch is deleted, along with any dead code it guards;
 when the rule can move upstream, move it there and delete the check. A check
@@ -82,7 +89,8 @@ it) or `wait` (naming what it waits for and who owns that).
 - A test's time is what it costs to run, setup included: a fixture, a server
   boot, a migration replay or a build it waits for counts against it.
 - There is no slow lane, no `slow` tag, no raised timeout and no skip. A test
-  over the bar is made fast or deleted. A declared timeout above the bar is the
+  over the bar with no request from the user is listed for deletion, never
+  made fast; one the user asked for is made fast. A declared timeout above the bar is the
   author saying the test may take that long; treat it as a measured offender.
 - A gate or check over the bar is itself a bottleneck. Never say "while the
   gate runs" about a gate that breaks the bar; fix it or delete what it
@@ -111,8 +119,14 @@ it) or `wait` (naming what it waits for and who owns that).
   Break the rule and look.
 - **Keep a test because it might catch something.** It catches only what its
   break shows.
+- **Keep a test because it catches its break.** A test the user never asked
+  for, or whose expected value came from the code, catches every change to
+  that value and checks nothing the user wanted. List it for deletion.
+- **Write a test the user did not ask for.** Ask instead, saying what the user
+  would see go wrong without it and how long it takes to run.
 - **Delete a check without the break proof.** A check is redundant only when
-  breaking its rule fails another check that stays.
+  breaking its rule fails another check that stays. A test with no request
+  from the user needs no break proof: it goes on the deletion list.
 - **Fix an unfailable test by loosening or deleting it** when the code
   collapsed the failures it should tell apart; fix the code.
 - **Fix one test at a time** when its cause is shared. Name the class first.
@@ -174,8 +188,15 @@ Run this for every test you write, keep, delete or judge, and before any
 deletion in making it fast.
 
 <what-to-do>
-1. **Name the rule** the test is for, in one sentence: what must be true and
-   at which entry point.
+1. **Quote the user's request** for the test: the message, issue line or spec
+   that asked for it and stated its expected result. A test with no request
+   goes on the deletion list, grouped by what it checks (copied constants,
+   diagnostics, developer tooling, comparisons with an old version, look and
+   feel, internal plumbing) with each group's file count, line count and
+   recorded time; the user approves the deletions, and the fixtures, helpers
+   and production code only those tests used go with them. For a test with a
+   request, name the rule it states in one sentence: what must be true and at
+   which entry point.
 2. **Break the rule on purpose.** Run the stack's mutation-testing tool
    first (cosmic-ray or mutmut for Python, StrykerJS for JavaScript and
    TypeScript, cargo-mutants for Rust, PIT for Java, gremlins for Go): it
@@ -201,8 +222,11 @@ deletion in making it fast.
    returns anyway, a fake answers before the real path runs, it asserts a mock
    was called), assert the observable result only the correct path produces.
 5. **Undo the break,** run the module's tests again, and confirm all pass.
-6. **Before writing a new test,** do steps 1 to 3 for its rule against the
-   existing tests first. Write it only when nothing else fails for the break.
+6. **Write a new test only when the user asked for it** and stated its
+   expected result. Then do steps 1 to 3 for its rule against the existing
+   tests first, and write it only when nothing else fails for the break. Its
+   expected values come from the user's words, never from the code, its
+   constants or a run of it.
    Names never show coverage by proxy: an end-to-end test that asserts the
    final price already checks the currency rule, though its name says
    "creates a product". Only a deliberate break shows it.
@@ -412,7 +436,8 @@ nothing about them.
     nothing repeats.
 </what-to-do>
 
-Done when every test written, kept, deleted or judged has its rule, its break
+Done when every test written, kept, deleted or judged has its quoted request
+or a place on the deletion list, its rule, its break
 and the list of tests that failed for it; every step a change runs has its
 inputs and cache key written down; the three paths are traced and every pair of
 places compared; the per-test record shows every test and every check under
@@ -461,8 +486,12 @@ handoff. Bullets only.
 
 One line per test proved:
 
-- `test name`: rule; break used; tests that failed → kept, deleted (duplicate
-  of `other test`), or fixed (what changed in code or assertion).
+- `test name`: the user's request; rule; break used; tests that failed →
+  kept, deleted (duplicate of `other test`), or fixed (what changed in code
+  or assertion).
+
+One line per group of tests with no request: what they check, file count,
+line count and recorded time, for the user to approve deleting.
 
 One item per slow cause or repeat:
 
@@ -503,6 +532,11 @@ Wrong:
   before the linter started.)
 - Deleted the gate's unit-test step because CI runs the same tests. (No break
   proof; CI ran a different test selection that missed the rule.)
+- Kept `retry_waits_250_ms` because breaking the delay fails it and nothing
+  else. (Nobody asked for it, and 250 was copied from the code: the test
+  fails on every change to the delay and checks nothing the user wanted.)
+- Made `checkout_log_records_cart` fast, 48 s → 7 s. (It tests diagnostic
+  logging nobody asked to have tested; it goes on the deletion list.)
 - Kept `check_queries.py` because it catches broken SQL and no other check
   does. (Nothing opens that SQL; the check and the SQL both go.)
 - Kept `check_route_ids.py` because it catches a renamed id. (The page and
@@ -520,7 +554,11 @@ Right:
   unavailable (`ServiceError(500)`, `EmptyReply`, `Unreachable(address)`), and
   the test asserts `ServiceError(500)`. It now fails when the request never
   arrives.
-- `prices_manual_item_in_cad`: break: price in USD; failed: this and
+- 23 tests with no request, for the user to approve deleting: 14 of
+  diagnostic logging (3,200 lines, 4 min), 9 of developer-only commands
+  (1,100 lines, 1 min).
+- `prices_manual_item_in_cad`: request: "a manual item priced in CAD charges
+  the CAD total" (issue line); break: price in USD; failed: this and
   `creates_product_from_scrape` → deleted, duplicate of
   `creates_product_from_scrape`, which checks the same price at the public
   entry point.
