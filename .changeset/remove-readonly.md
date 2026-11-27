@@ -4,6 +4,6 @@
 
 **`readonly`** is removed.
 
-Asking a question already gets an answer without changes to your code, so the skill added a step without changing the result.
+Agents now understand the word "read-only" on its own, so loading a whole skill for it costs more than it adds.
 
-Upgrade: drop `/readonly` from your prompts; ask the question on its own.
+Upgrade: write "read-only" in your prompt where you used `/readonly`.
