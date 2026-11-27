@@ -443,8 +443,8 @@ lines and nothing else about the family:
 Add a class block only for a step that needs a **Where** or **Proof** those
 lines do not carry. Never list each member's copy of a shared step.
 
-End with **What needs you:** what only the user decides or does, or that
-nothing does.
+End with **What needs you:** only when the user must decide or do something,
+naming exactly what.
 
 Write each bullet as one fact in the field's standard terms. Add a small code
 shape only when it makes the bad or fixed shape clearer. No preamble, no
@@ -480,6 +480,4 @@ Example:
 - **Can't come back:** the server package has no import of the presentation
   package, and a check refuses one.
 - **Proof:** the server compiles against its own interface.
-
-**What needs you:** nothing.
 </supporting-info>
