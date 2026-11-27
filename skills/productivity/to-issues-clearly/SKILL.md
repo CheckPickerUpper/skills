@@ -264,7 +264,7 @@ When even a batch cannot stay green alone, keep the sequence but let the batches
 
 Spot one by asking: *would doing this in one commit break call sites in files this issue does not name?* If yes, it is a wide refactor, whatever it looks like.
 
-If the breakdown is obvious, publish it without ceremony. Ask one focused question only when an unresolved choice changes the issue count, scope, or relationship tree.
+If the breakdown is obvious, draft it without asking anything first; step 5 still shows it before anything is filed. Ask one focused question only when an unresolved choice changes the issue count, scope, or relationship tree.
 
 ### 3b. Place the set in a milestone
 
