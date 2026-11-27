@@ -26,7 +26,7 @@ npx skills@latest use CheckPickerUpper/skills@pizza1
 
 ## Reference
 
-Every skill also loads on its own when its situation comes up, except `readonly`, which you add to a question yourself.
+Every skill also loads on its own when its situation comes up.
 
 ### Engineering
 
@@ -40,7 +40,6 @@ Skills for code, architecture, APIs, and design decisions, with an emphasis on c
 | [explain-diff](./skills/engineering/explain-diff/SKILL.md) | You need to understand a change, branch or PR you did not write. It writes a page with a walkthrough, what could break and a quiz. Based on [Geoffrey Litt's explain-diff gist](https://gist.github.com/geoffreylitt/a29df1b5f9865506e8952488eac3d524). | `/explain-diff HEAD~3..HEAD` |
 | [facts-as-data](./skills/engineering/facts-as-data/SKILL.md) | The same list of names (file types, commands, error codes) is copied in several places in your code, and adding one means finding every copy. | `/facts-as-data sweep src/rules` |
 | [pizza1](./skills/engineering/pizza1/SKILL.md) | An agent defends a choice with "it's what the codebase does" or "smallest fix", and you want the correct answer instead. | `/pizza1 why keep status as a string?` |
-| [readonly](./skills/engineering/readonly/SKILL.md) | You want an answer about your code, backed by evidence, without the agent changing anything. | `why does login retry twice? /readonly` |
 | [ruthless-bottleneck-destroyer](./skills/engineering/ruthless-bottleneck-destroyer/SKILL.md) | Your tests or CI take too long, or you are writing tests and want each one to catch its bug, with no test repeating another and none slower than it needs to be. Checks that guard code nothing uses, or a mistake a type or import could rule out, get deleted. It keeps going until every test is under the time limit you set. Also use it when work takes too long to land: it names each bug that came back and each piece of work that was redone, and stops it recurring. | `/ruthless-bottleneck-destroyer every test under 1 second` |
 | [zen-of-checkpickerupper](./skills/engineering/zen-of-checkpickerupper/SKILL.md) | You are choosing between two designs that both seem fine. | `/zen-of-checkpickerupper store the total or compute it?` |
 
