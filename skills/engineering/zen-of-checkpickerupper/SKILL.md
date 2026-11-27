@@ -1,7 +1,7 @@
 ---
 name: zen-of-checkpickerupper
-description: "The Zen of CheckPickerUpper: twenty-three lines that judge designs, fixes, abstractions, types, structure, and questions, each expanded and traced to its source skill. Use when settling a design choice or an ambiguous question, choosing between options, judging whether a fix, abstraction, type, or layout is right, or when someone asks for the zen of checkpickerupper."
-short_description: "Twenty-three lines for judging designs, fixes, abstractions, types, and questions."
+description: "The Zen of CheckPickerUpper: thirty-one lines that judge designs, fixes, abstractions, types, names, structure, and questions, each with a short explanation. Use when settling a design choice or an ambiguous question, choosing between options, judging whether a fix, abstraction, type, or layout is right, or when someone asks for the zen of checkpickerupper."
+short_description: "Thirty-one lines for judging designs, fixes, abstractions, types, names, and questions."
 allow_implicit_invocation: true
 metadata:
   when: "choosing between two designs"
@@ -12,8 +12,9 @@ metadata:
 
 <what-to-do>
 Judge a design, fix, abstraction, type, structure, or question against these
-lines. Read the line, then its expansion. Open the source skill named in the
-expansion only when that line decides the case and you need its procedure.
+lines. Read the line, then its explanation. Where an explanation names a
+source skill, open it only when that line decides the case and you need its
+procedure.
 </what-to-do>
 
 ## The Zen
@@ -42,6 +43,14 @@ Structure exists to show ownership.
 Every finding must survive its refutation.
 A clean approval is a real answer.
 If the rules can derive it, do not ask it.
+A restatement is a copy, and copies drift.
+A decision is a statement, not a value.
+Name every case; an if on one case guesses about the rest.
+Start plain; move the field at the first kind check.
+A collection's length is its count.
+An operation lives with its rule, not on the data it reads.
+Every input shows at the call site.
+If a stranger cannot guess it from the name, the name is wrong.
 ```
 
 ## Each line, expanded
@@ -219,3 +228,59 @@ Before asking anyone, consult the governing standard, the project's rules, and
 the code, and record which settled it. Offer only options that pass every rule.
 Never ask for a fact whose only use is narrowing a general design to today's
 callers. Source: `correct-by-construction`.
+
+### 24. A restatement is a copy, and copies drift.
+
+Line 6 carried into prose. History belongs to version control, behavior to
+the code, and settings to the config file. A comment that narrates a change,
+describes what the next line does, or copies a setting is a second record
+that stops being true at the next edit. Comments carry only the reason the
+code cannot show; anything else written twice is deleted or generated from
+its one source.
+
+### 25. A decision is a statement, not a value.
+
+A ternary, `x if c else y`, or an `if` whose result feeds a binding or an
+argument decides inside an expression, so the decision has no name and a
+yes/no stands in for the real set of cases. Write an `if` statement whose
+branches return or assign, or a switch over the closed set.
+
+### 26. Name every case; an if on one case guesses about the rest.
+
+A switch over a closed set names every member, so adding a member breaks the
+build at each place that must handle it. `if kind == Orc` sends every member
+it does not name down the other branch, including members added next year.
+
+### 27. Start plain; move the field at the first kind check.
+
+When every kind seems to have a field, make it a plain shared field. The
+first `if kind == Orc` before reading it, or a stand-in such as `rage = 0`
+meaning "does not apply", is the signal to move it onto the kinds that have it,
+in the same change (line 1).
+
+### 28. A collection's length is its count.
+
+A fixed-size array beside a count field lets the two disagree, and the slots
+past the count look like real elements. Hold exactly the elements that exist
+in a growable sequence; a limit such as "at most 50" is a constant checked
+where the collection is filled.
+
+### 29. An operation lives with its rule, not on the data it reads.
+
+`combat.attack(attacker, defender, weapon)`, not `player.attack(enemy,
+weapon)`: an operation that reads several types belongs to the module of its
+rule. A method fits only when it guards its receiver's private invariant or
+implements an interface the type must satisfy.
+
+### 30. Every input shows at the call site.
+
+A function that reads a global, shared mutable state, or its receiver hides
+what decides its result, and its tests have to set that hidden state up.
+Pass those values in as parameters.
+
+### 31. If a stranger cannot guess it from the name, the name is wrong.
+
+Say what the thing does in one plain sentence without programming words, then
+build the name from that sentence's key words: `create_account`, not
+`RegistrationHandler`. A name that says the wrong thing is a defect, and it is
+renamed in the change that makes it false.
