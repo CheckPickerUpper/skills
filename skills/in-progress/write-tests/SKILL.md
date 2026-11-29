@@ -64,6 +64,12 @@ and lint checks, and the tests that already exist.
 - **Name the test for the user's situation, in their words.** "A shopper with
   3 points left asks to spend 7 and gets 3, with a notice" describes what
   happens. "decideAllocate rejects with NoPoints" repeats the code.
+- **A case with the same entry point and setup as an existing test is a new
+  row in that test.** Add it to the test's table of cases (a parametrized
+  test, a table-driven loop) with its own input, expected result and name,
+  instead of a new test that copies the setup. When the existing test has a
+  single case, turn it into a table first. A case that needs different setup,
+  such as another fixture state or another boundary, gets its own test.
 - **Keep it as small as its claim.** The smallest real input that shows the
   behaviour, in-process, under one second including setup. Wait for the event
   the test needs (a process exit, a written row, a listener accepting), never
