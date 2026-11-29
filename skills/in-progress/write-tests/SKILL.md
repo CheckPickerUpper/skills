@@ -32,17 +32,28 @@ repeats the implementation.
    line or spec where the user asked for the test and stated its rule. With
    no request, write no test. Ask the user instead, and let them decide. The
    question says in plain words:
-   - the rule the test checks and the range of situations it checks it in,
-     such as "every order total from $0 to $500, in every region, with and
-     without a coupon";
+   - the rule the test checks, every member it applies to and the range of
+     situations it checks it in, such as "every checkout, guest and
+     registered, for every order total from $0 to $500, in every region, with
+     and without a coupon";
    - what the user would see go wrong without it, naming only failures that
      some situation in that range shows;
    - how long it takes to run.
-2. **Take the rule from the user's words.** An issue's acceptance line, or an
-   example the user gives, is one sighting of the rule. Name the rule it is a
-   case of and every situation that rule covers: each variant of the input,
-   each state the code can be in, each boundary. When the quote leaves the
-   rule, its range or a value open, ask; never fill it in from the code.
+2. **Take the rule from the user's words.** An issue's acceptance line, its
+   title, or an example the user gives, is one sighting of the rule. Name the
+   rule it is a case of, then its range from the code:
+   - **Every member it applies to:** each thing that runs the code the rule
+     is about, read from where those things are declared, including ones
+     added later. A noun in the issue title ("guest checkout", "the admin
+     page") names where the rule was first seen, not its scope: when
+     registered shoppers go through the same checkout code, the test covers
+     them too.
+   - **Every situation:** each variant of the input, each state the code can
+     be in, each boundary.
+
+   Both come from the code, so the user is never asked for them. The expected
+   results come from the user's words. When those leave a result open, ask
+   for it; never fill it in from the code.
 3. **Check that no existing test already covers it.** Break the rule in the
    code in the smallest plausible wrong way (skip the request, return the
    default, swap the currency, drop the write), run the module's tests, and
@@ -103,6 +114,7 @@ must fail on the code before the fix.
 | Bad test | What to write instead |
 | --- | --- |
 | Checks one situation of a rule: one order total, one region, one state | Every situation the rule covers, listed or generated |
+| Checks only the members the issue title names, when others run the same code | Every member that runs that code, read from where they are declared |
 | A proposal that says it catches a failure the test would pass on | Name only the failures some situation in its range shows |
 | A test the user never asked for | Nothing. Ask the user, with what it would catch and its run time |
 | Asserts a value copied from the code: a constant, tuning number, seed, offset or size | Nothing. Changing that value is a decision, not a regression |
