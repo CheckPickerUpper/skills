@@ -1,16 +1,21 @@
 ---
 name: write-tests
-description: "Use every time a test is about to be written, edited, kept or deleted, in any language and any test framework: a unit, integration, scene, story, snapshot or end-to-end test, a fixture, a factory, a test double, a parametrized table, or a regression test for a bug fix. Also use when auditing or pruning a suite. A test exists only when the user asked for it and stated its case; its expected values come from the user's words, never from the code. Lists the tests agents write that check nothing, and how to audit a suite for them."
+description: "Use every time a test is proposed, or about to be written, edited, kept or deleted, in any language and any test framework: a unit, integration, scene, story, snapshot or end-to-end test, a fixture, a factory, a test double, a parametrized table, or a regression test for a bug fix. Also use before asking the user whether to write a test, and when auditing or pruning a suite. A test exists only when the user asked for it and stated the rule it checks; it checks that rule in every situation the rule covers, and its expected results come from the user's words, never from the code. Lists the tests agents write that check nothing, and how to audit a suite for them."
 metadata:
-  when: "about to write, edit, keep or delete a test, or auditing a suite"
+  when: "proposing, writing, editing, keeping or deleting a test, or auditing a suite"
   situation: Writing code
 ---
 
 # Write tests
 
-A test exists only when the user asked for it and stated its case: the
-situation, what goes in, and the result they expect, in their own words. An
-agent never decides on its own that a test is worth writing.
+A test exists only when the user asked for it and stated the rule it checks:
+what must hold, and in which situations, in their own words. An agent never
+decides on its own that a test is worth writing.
+
+A test checks the rule in every situation the rule covers, never one example
+of it. "Orders over $50 ship free" is a rule about every order total in every
+region; a test of one $60 order passes while free shipping is broken at $50.01,
+in every other region, and for every order with a coupon.
 
 The reason is where the expected value comes from. When an agent writes both
 the code and the test, both are the agent's reading of what the user wants.
@@ -24,17 +29,24 @@ repeats the implementation.
 
 <what-to-do>
 1. **Find the user's request for this test.** Quote it: the message, issue
-   line or spec where the user asked for the test and stated its case. With
-   no request, write no test. Ask the user instead, saying in plain words
-   what they would see go wrong without it and how long it takes to run, and
-   let them decide.
-2. **Take the case from the user's words.** The situation, the input and the
-   expected result all come from the quote. When the quote leaves a value
-   open, ask for it; never fill it in from the code.
+   line or spec where the user asked for the test and stated its rule. With
+   no request, write no test. Ask the user instead, and let them decide. The
+   question says in plain words:
+   - the rule the test checks and the range of situations it checks it in,
+     such as "every order total from $0 to $500, in every region, with and
+     without a coupon";
+   - what the user would see go wrong without it, naming only failures that
+     some situation in that range shows;
+   - how long it takes to run.
+2. **Take the rule from the user's words.** An issue's acceptance line, or an
+   example the user gives, is one sighting of the rule. Name the rule it is a
+   case of and every situation that rule covers: each variant of the input,
+   each state the code can be in, each boundary. When the quote leaves the
+   rule, its range or a value open, ask; never fill it in from the code.
 3. **Check that no existing test already covers it.** Break the rule in the
    code in the smallest plausible wrong way (skip the request, return the
    default, swap the currency, drop the write), run the module's tests, and
-   undo the break. If one fails, the case is covered: write nothing. A test's
+   undo the break. If one fails, the rule is covered: write nothing. A test's
    name never shows what it covers; only the break shows it.
 </what-to-do>
 
@@ -43,7 +55,13 @@ and lint checks, and the tests that already exist.
 
 ## How to write it
 
-- **Expected values come from the user's statement of the case.** Never copy
+- **Check the rule in every situation it covers.** When the situations can be
+  listed, loop over all of them: every shipped variant, every state, every
+  boundary and the values on each side of it. When they cannot be listed,
+  generate them with the language's property-testing library (fast-check for
+  JavaScript and TypeScript, Hypothesis for Python, proptest for Rust, rapid
+  for Go, jqwik for Java) and assert the rule on each generated situation.
+- **Expected results come from the user's statement of the rule.** Never copy
   one from the code, its constants, its tables or a run of it. A number that
   came from the code checks only that the code still says what it says.
 - **Test at the public entry point against the real boundary.** Call the
@@ -61,17 +79,19 @@ and lint checks, and the tests that already exist.
 - **An input expected to produce nothing is a near miss.** It shares words,
   tokens or structure with the inputs that do produce something, so it fails
   when the code matches too broadly.
-- **Name the test for the user's situation, in their words.** "A shopper with
-  3 points left asks to spend 7 and gets 3, with a notice" describes what
-  happens. "decideAllocate rejects with NoPoints" repeats the code.
+- **Name the test for the user's rule, in their words.** "A shopper who asks
+  to spend more points than they have gets what is left, with a notice"
+  describes what happens. "decideAllocate rejects with NoPoints" repeats the
+  code.
 - **A case with the same entry point and setup as an existing test is a new
   row in that test.** Add it to the test's table of cases (a parametrized
   test, a table-driven loop) with its own input, expected result and name,
   instead of a new test that copies the setup. When the existing test has a
   single case, turn it into a table first. A case that needs different setup,
   such as another fixture state or another boundary, gets its own test.
-- **Keep it as small as its claim.** The smallest real input that shows the
-  behaviour, in-process, under one second including setup. Wait for the event
+- **Keep each situation small and the run short.** Each situation uses the
+  smallest real input that shows the behaviour, in-process, so the whole
+  range runs in seconds. Small never means fewer situations. Wait for the event
   the test needs (a process exit, a written row, a listener accepting), never
   for a fixed number of seconds. Build expensive setup once and share it.
 
@@ -82,6 +102,8 @@ must fail on the code before the fix.
 
 | Bad test | What to write instead |
 | --- | --- |
+| Checks one situation of a rule: one order total, one region, one state | Every situation the rule covers, listed or generated |
+| A proposal that says it catches a failure the test would pass on | Name only the failures some situation in its range shows |
 | A test the user never asked for | Nothing. Ask the user, with what it would catch and its run time |
 | Asserts a value copied from the code: a constant, tuning number, seed, offset or size | Nothing. Changing that value is a decision, not a regression |
 | Tests diagnostics, logging, developer-only commands, test tooling or the test runner | Nothing, unless the user asked for that test |
@@ -109,7 +131,9 @@ must fail on the code before the fix.
    cosmic-ray for Python, StrykerJS for JavaScript and TypeScript,
    cargo-mutants for Rust, PIT for Java, gremlins for Go), and break by hand
    what the test depends on: the request never arrives, the file never opens,
-   the service is unreachable.
+   the service is unreachable. Also break it in situations no example
+   covered: the rule failing only at one boundary, for one variant or in one
+   state.
 2. **Run the module's tests and read which fail.**
    - Nothing fails: the test cannot fail. The usual cause is in the code:
      several failures collapse into one answer (`None`, an empty list, a
@@ -120,13 +144,13 @@ must fail on the code before the fix.
 3. **Undo the break** and run the module's tests again; all pass.
 </what-to-do>
 
-The break proof shows a test can fail. Only the user's stated case shows it
+The break proof shows a test can fail. Only the user's stated rule shows it
 checks the right thing, so the proof never stands in for step 1 of "Before
 writing a test".
 
-Done when the test's case is quoted from the user, it failed on the broken or
-pre-fix code, it passes on the fixed code, and it is the only test that
-failed for its break.
+Done when the test's rule is quoted from the user, it checks every situation
+the rule covers, it failed on each break, it passes on the fixed code, and it
+is the only test that failed for its breaks.
 
 ## Audit a suite
 
