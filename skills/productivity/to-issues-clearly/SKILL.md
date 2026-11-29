@@ -226,7 +226,7 @@ An issue whose only symptom is "the type permits nonsense" is a real issue. Say 
 
 **Split into separate parent issues only for different causes.** Parts with different causes, different fixes, different owners, or a decision one part waits on are separate issues, each with its own checklist if its fix lands in pieces.
 
-**Count the outcomes, not the steps.** An issue holds one outcome a person can check, with as many checklist lines as its pieces need. Criteria that cluster into different outcomes, each with its own cause and fix, are different issues.
+**Count the outcomes, not the steps.** An issue holds one outcome a person can check and would use, with as many checklist lines as its pieces need. A step toward that outcome is one of its lines, even when the step can be checked by itself: "save an answer as a note" is a line of "write a client memo from saved answers, with each quote's source", not an outcome of its own. Criteria that cluster into different outcomes, each worth using without the other, are different issues.
 
 For a **decision issue**, keep the decision and the questions needed to make it together. Do not make one issue for every question in the decision body. Split only when the choices can be made independently, have different owners, or unblock different implementation work. Once a decision is made, its implementation is a separate issue or child issue unless the user explicitly asks for a decision-and-build issue.
 
@@ -234,7 +234,7 @@ For a **decision issue**, keep the decision and the questions needed to make it 
 
 **Size each checklist line to a single fresh context window.** Someone picks it up knowing nothing about today's conversation, so each line says enough to be done alone. A cause too large for one person to hold stays one issue with more lines, not more issues.
 
-**Apply the atomicity test before finalizing the split.** Can each issue land green on its own? If two slices only make sense together and cannot land separately, they are one issue. Splitting what must land atomically adds tracking overhead without reducing risk.
+**Apply the atomicity and value tests before finalizing the split.** Can each issue land green on its own? If two slices only make sense together and cannot land separately, they are one issue. Then ask of each issue: would the user choose to use its result if no other issue ever shipped? When its value comes only from a piece in another issue, or from one nobody has filed yet, they are one issue: the piece that delivers the value sets the outcome, and the rest become its checklist lines. Splitting what must land atomically adds tracking overhead without reducing risk, and splitting what is only worth using together lets a piece close while the user gets nothing from it.
 
 **Look for the prefactor and put it first.** *Make the change easy, then make the easy change.* When one preparatory change would make the others straightforward, it is the issue's first checklist line. When it serves several issues, it is its own issue and blocks them. Finding it after the others are written is finding it too late.
 
