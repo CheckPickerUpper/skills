@@ -86,7 +86,7 @@ search shows otherwise. A diff or plan that contains one triggers this skill.
 
 2. **Read what the repository already chose.** First its declared library
    choices: an "use X for Y" table or library rule in `AGENTS.md`,
-   `CONTRIBUTING.md` or equivalent, and any ADRs. Then the nearest manifests
+   `CONTRIBUTING.md` or equivalent, and the project's recorded decisions. Then the nearest manifests
    and lockfiles (`go.mod`, `package.json`, `Cargo.toml`, `pyproject.toml`,
    `pubspec.yaml`), relevant configuration, shared helpers and generated
    surfaces, and how the dependencies are actually used. An owner the project
@@ -101,8 +101,8 @@ search shows otherwise. A diff or plan that contains one triggers this skill.
    [TypeScript and React](references/typescript.md),
    [Flutter](references/flutter.md), [Python](references/python.md),
    [Rust](references/rust.md). Then say what this repository
-   does instead, and whether that is a real constraint (a comment, an ADR, a
-   dependency or a contract proves it) or a habit nobody decided. When they
+   does instead, and whether that is a real constraint (a comment, a recorded
+   decision, a dependency or a contract proves it) or a habit nobody decided. When they
    differ, say plainly that the current direction is the wrong shape and what
    replacing it costs. When a candidate fails only because of a shape this
    repository chose (tests importing built output instead of source, a custom
