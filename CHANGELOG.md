@@ -1,5 +1,120 @@
 # checkpickerupper-skills
 
+## 4.0.0
+
+### Major Changes
+
+- [`eed4bc3`](https://github.com/CheckPickerUpper/skills/commit/eed4bc390defc9969d03d5814f5788a696b277c5) **`cut-extraneous-load`** is renamed **`be-concise`**.
+
+  The skill does the same job under a name that says what it does: cut words, keep facts. It also checks a reported bug's sibling places before answering, and edits a paragraph as a whole so the links between its facts survive.
+
+  Upgrade: invoke `/be-concise` where you used `/cut-extraneous-load`.
+
+- [`7243335`](https://github.com/CheckPickerUpper/skills/commit/72433356798cdaed4de1026f8b3eba6178d4a7fd) **`readonly`** is removed.
+
+  Agents now understand the word "read-only" on its own, so loading a whole skill for it costs more than it adds.
+
+  Upgrade: write "read-only" in your prompt where you used `/readonly`.
+
+- [`5ed8166`](https://github.com/CheckPickerUpper/skills/commit/5ed8166b51dcdb2ad9ba6d2e7da990a7ec9fdb69) **`ruthless-bottleneck-destroyer`** stops trusting the tests agents write for themselves: a new test is written only when the user asked for it and stated its expected result, and existing tests that repeat the code or guard nothing are listed for deletion.
+
+  When an agent writes both the code and its tests, both come from the same reading of what the user wants. The tests agree with the code because one author wrote both, and they check nothing about whether that reading was right. The skill used to prove a test by breaking the code on purpose, and that proof cannot tell these tests from useful ones: a test that asserts the code's own constant, seed or offset fails on every change to that value, so it passes. Suites built this way cost minutes on every run and tokens on every change, and protect nothing the user asked for.
+
+  The rule is blunt, and it will delete some tests that would have caught a real bug. It has still worked far better than spending that time and those tokens on tests that guard nothing. It is the rule for now: it stands until agents write tests that check intent instead of repeating the code, or until there is a better way to tell the two apart.
+
+  - Each test needs the user's request quoted, with the expected result in the user's words. Expected values never come from the code, its constants or a run of it.
+  - Existing tests, which usually have no record of who asked for them, are audited from one run of the suite with per-test coverage and one read of each test file, with no per-test break runs. A test without a request is flagged as a duplicate (another test covers its lines and asserts the same result), a copied value (its expected values come from the code under test) or nothing at stake (a user sees nothing go wrong if its code breaks). Flagged tests go on a deletion list the user approves by group, with file counts, line counts and recorded times. Unflagged tests without a request go on a decision list with what a user would see go wrong without them, and the user keeps or deletes each. The fixtures, helpers and production code only the deleted tests used go with them.
+  - The skill writes no test the user did not ask for. It asks instead, saying what the user would see go wrong without the test and how long the test takes to run.
+  - A slow test is audited before anyone makes it fast, and only a test with a request is made fast.
+  - Each proved test's report line starts with the user's request.
+  - **`correct-by-construction`** no longer writes a test to prove a closed class. Its proof is the static check that refuses the old shape, plus a test only when the user asked for one and stated its expected result.
+
+  Upgrade: the first run on a suite built under the old rule produces a long deletion list. Review it group by group before approving.
+
+### Minor Changes
+
+- [`2caf437`](https://github.com/CheckPickerUpper/skills/commit/2caf437ef8d386d56c439dc36e9c73f689c973de) **`anti-ai-slop-writing`** now checks answers, paragraphs and closing sentences, and bans windup openers, corporate verbs, privatives and abstraction laundering.
+
+  The skill is now the one place an agent looks for every sign of AI writing, in prose, comments and docstrings. Drafting starts from one developing thought per paragraph, and the sweep checks every closing sentence and callout with a delete test: if removing the sentence loses no fact, it was decoration.
+
+  - A new Answering table refuses answers to a nearby easier question, facts that stop before saying what they mean for the reader, comparisons with no numbers, invented facts, example lists where one statement covers them, and both-sides hedging.
+  - A first sentence that clears its throat ("I've spent the last few years...") or tells readers their own situation back to them is refused; sentence one carries the point.
+  - Inflated business verbs (owning, leveraging, spearheading, "in my wheelhouse") become the plain action that happened.
+  - Privatives ("stops being your emergency"), abstraction laundering, essentialising predication ("X is a property of Y"), two-beat antitheses, adjective pairs, pivot phrases and uplift outros are hits, and so is literary framing: objects given human acts ("pixels only whisper"), ideas cast as characters ("a quiet moat") and contrasts the reader has to decode.
+  - Any trailing participial phrase (", doing X, preventing Y") is a hit; each real result gets its own sentence.
+  - Topic labels that open a sentence ("On the X side,") are replaced by the relation that links the idea to the one before, and a paragraph of shuffleable short statements is rewritten around how its ideas relate.
+  - The rule of three now bans padded triads only; a list keeps as many facts as the explanation needs.
+  - Notes to the writer, self-assessments for reviewers, pre-filled status markers, text cut off mid-sentence, made-up rule citations and assistant protocol tokens are refused.
+
+- [`2596e53`](https://github.com/CheckPickerUpper/skills/commit/2596e53d3c6db48e4acc6bd3cf1bf8247fe4bf62) **`antimatter-code-quality-review`** reports code that waits on another machine once per item.
+
+  The performance lens now flags a loop that sends one database statement, HTTP request or subprocess per item. Its fix is one set-based statement per batch (a multi-row insert, `json_each`, `unnest` or `IN`, with `RETURNING` when the code needs to know which rows were new), and independent requests run concurrently under a bound and handled in their original order. Each finding states the round trips per run before and after.
+
+- [`49e9c29`](https://github.com/CheckPickerUpper/skills/commit/49e9c29f588bf02afdf14e658dcf6e6d4a20ad5e) **`antimatter-code-quality-review`** checks that test-only code and dependencies stay out of what ships.
+
+  The types and boundaries dimension now traces each new dependency through the resolved dependency graph of every target that ships. Code and dependencies used only by tests are reported when a shipped target carries them at runtime, with the fix of moving them into a test or test-host target.
+
+- [`d4a1391`](https://github.com/CheckPickerUpper/skills/commit/d4a139162a60b1a3527b2e11a4a5d15dbf72c9d6) **`compose-goal`** goals now open with the skills the executing agent loads and a section on working in parallel.
+
+  Every goal it writes names the coding, type-design and review skills the repository's and the user's instructions require, and orders every subagent brief to load them, so code is right when first written. When the work splits across files, the goal also tells the agent to run workers side by side in their own worktrees and to run the named reviews on each diff and on landed code the work touches.
+
+- [`3b28904`](https://github.com/CheckPickerUpper/skills/commit/3b2890455034e43677ea0e78ce9c31c21a94a0a3) **`correct-by-construction`** sends a fix back to its owner when a new site turns up, and refuses a language-limit claim or text-search closure without compiler proof.
+
+  When a reviewer, worker, test or search finds another site of a class already being fixed, the skill now stops site-by-site fixing and returns to step 6 to move the rule to an earlier owner. A claim that the type system cannot express a rule must carry the pasted compiler output for each type-level form tried: a parameter typed as the domain object instead of its id, a non-string type for a value that must not be printed, a tagged template or function whose parameter types refuse the bad value, a generic constraint, and a closed union.
+
+  - The closure sweep in step 14 uses a mechanism that can see the property, such as the type checker for a property of a type. A text search no longer counts as proof that a type-level class is closed.
+  - A recurring class gets a type, never a new checker script per finding.
+
+- [`30f309d`](https://github.com/CheckPickerUpper/skills/commit/30f309dbdb91e01aacc5f5f826d124ce9b82aa15) **`close-issues`** evaluates progress references at push and verifies the recorded completion proof when reading an issue back.
+
+  The pre-push command combines landed and outgoing checklist proof, requires a closing keyword when a default-branch push completes an issue, and exposes its findings as JSON for shared push workflows. Partial work remains pushable.
+
+  - `complete-push` verifies the pushed tip on the actual landing remote, assesses current proof, and saves completion proof and state together before reading them back. Child issues are verified before their parents and identified across repositories by GitHub node ID.
+  - One fetched history and one parsed commit index serve every issue in a phase. Issue bodies and their first edit-history pages share batched reads; closed-state verification is batched too.
+  - Manual completion requires positive checklist, decision or reproduction proof. Unrelated references, empty decision sections and incomplete issue pagination cannot establish completion. Reproduction writes are read back and must retain the exact new rerun.
+
+- [`7e87abe`](https://github.com/CheckPickerUpper/skills/commit/7e87abed3560530a62d77e876374d20a3abc078e) **`correct-by-construction`** and **`antimatter-code-quality-review`** search for implicit state machines.
+
+  Both skills now look for a lifecycle the code runs without naming it: stages spelled as booleans, nullable fields, timestamps or a free-text status, several writers that each set the next stage, a call order kept by convention, and readers that repeat checks such as `sent && !paid`. Each finding lists the stages, the writers that move between them and a forbidden move the code still permits. The fix it gives is one closed type of states with one transition function per allowed move as the only writer.
+
+- [`af5681a`](https://github.com/CheckPickerUpper/skills/commit/af5681a3df60263e052bb4f3765fa80ddde6695b) **`settle-blockers`** runs before an agent offers to start an issue, and checks a "now unblocked" claim against the code.
+
+  An agent no longer offers you work it cannot begin: before it asks whether to start an issue, it settles that issue's blockers, offers only what can start now, and for a blocked issue says what it waits on and who delivers it. A message saying a blocker was cleared is confirmed by opening the delivered thing before it is repeated.
+
+- [`2db2480`](https://github.com/CheckPickerUpper/skills/commit/2db2480c14ef859952e71b52050e262eaca3996c) **`to-issues-clearly`** links only to issues and pull requests in the issue's own repository.
+
+  A link or `OWNER/REPO#N` reference to another repository's issue adds a "mentioned this" entry to that issue's timeline, naming the repository that linked it, and the entry stays after the link is edited out. The skill now states what the other repository's issue taught in words instead of linking it.
+
+- [`62aeb11`](https://github.com/CheckPickerUpper/skills/commit/62aeb11c17105c47ed7aa0ae917ec841dbde7832) **`to-issues-clearly`** files what the user specced as one thing as one issue, and keeps a piece in the issue whose outcome makes it worth using.
+
+  A spec, a spec page or a request the user wrote about one feature is now one issue, with each of its parts a checklist line, even when some part could be used alone. The skill splits it only where the spec itself names separate deliverables or the user asks for the split, so no issue closes having delivered part of what the user specced.
+
+  Before finalizing a split, the skill also asks of each issue whether the user would use its result if no other issue ever shipped, answered from the user's spec. A piece whose value comes only from another piece, filed or not, joins that piece's issue as a checklist line, and the piece that delivers the value sets the outcome. A step toward an outcome, such as saving an answer as a note on the way to writing a memo from saved answers, is a line of that issue, never an outcome of its own.
+
+- [`e4ccdb7`](https://github.com/CheckPickerUpper/skills/commit/e4ccdb70f5470c3b6782cc6011e8f231a88a4825) **`zen-of-checkpickerupper`** adds eight lines on drift, decisions, closed sets, collections, where operations live, hidden inputs and names.
+
+  The skill now judges prose that restates another source, ternaries and one-case `if` checks, fixed-size arrays beside a count, operations put on the data they read, functions that read hidden state, and names a stranger cannot read. Each new line has a short explanation with a before-and-after example.
+
+  - "A restatement is a copy, and copies drift" extends one owner per fact to comments and docs: history belongs to version control, behavior to the code, and comments carry only the reason the code cannot show.
+
+### Patch Changes
+
+- [`e1174da`](https://github.com/CheckPickerUpper/skills/commit/e1174da3f24140bdce30b2ddb0ba509860987375) **`audit-issues`** no longer closes an issue as out of date only because the code it names was ported to another language or framework.
+
+  When the behaviour such an issue asks for is still missing, the audit files it as a slice of the issue that owns the new code: its requirement becomes a `## Done when` line there, written without the old code's file, crate or component names, and nothing it asked for is lost when it closes.
+
+- [`6f34543`](https://github.com/CheckPickerUpper/skills/commit/6f345435310c31f3d6851183a5b20f534f15c26b) **`correct-by-construction`** ends its report with **What needs you:** only when the user must decide or do something.
+
+  A closing line that says "nothing" costs the reader a line without a fact, so the report now leaves it out when nothing waits on the user.
+
+- [`7e72945`](https://github.com/CheckPickerUpper/skills/commit/7e729457ae1558cc0de2adac8a367418c27643cc) **`to-issues-clearly`** loads its decision-issue and wide-refactor rules only once an issue is classified as one of those.
+
+  Every rule is unchanged. The decision title shape, template, question wording and decision record move to `references/decision-issues.md`, and the expand, migrate, contract sequence moves to `references/wide-refactor.md`. The skill reads each file at the step that classifies the issue, so filing an ordinary bug or change loads 83 fewer lines.
+
+- [`70ea961`](https://github.com/CheckPickerUpper/skills/commit/70ea9615819ef80cb0e08016e19bfafd0bd9a344) **`to-issues-clearly`** no longer contradicts itself about when issues are filed.
+
+  The wide-refactor step said to publish an obvious breakdown straight away, while the review step says nothing is filed until the user has seen the set. An obvious breakdown is now drafted without questions and still shown before it is filed.
+
 ## 3.2.0
 
 ### Minor Changes
