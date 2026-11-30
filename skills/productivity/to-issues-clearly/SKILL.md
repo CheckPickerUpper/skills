@@ -1,6 +1,6 @@
 ---
 name: to-issues-clearly
-description: "Use every time a GitHub issue is about to be filed or reshaped: before `gh issue create` or any other call that opens an issue, when a bug or gap turns up in the middle of other work, when a plan, finding, audit or PRD becomes issues, when adding a sub-issue, and when an issue's title or body is rewritten. Writes issues whose titles and bodies a stranger can act on. Routes unresolved decisions to a plain-language Question/Why/Questions/Done when shape; writes each issue in its verifier's language as Outcome plus Done when; makes each issue one cause with one fix, its landed pieces as checklist lines rather than sub-issues, adding new sightings to the existing issue; labels by issue kind with bug priority; wires real sub-issue, blocked-by, and duplicate edges rather than prose references; and offers an existing or new milestone when the issues serve one deliverable."
+description: "Use every time a GitHub issue is about to be filed or reshaped: before `gh issue create` or any other call that opens an issue, when a bug or gap turns up in the middle of other work, when a plan, finding, audit or PRD becomes issues, when adding a sub-issue, and when an issue's title or body is rewritten. Writes issues whose titles and bodies a stranger can act on. Writes each issue in its verifier's language as Outcome plus Done when; makes each issue one cause with one fix, its landed pieces as checklist lines rather than sub-issues, adding new sightings to the existing issue; labels by issue kind with bug priority; wires real sub-issue, blocked-by, and duplicate edges rather than prose references; and offers an existing or new milestone when the issues serve one deliverable."
 short_description: "Turn plans, findings, bugs, and PRDs into clear, verifiable GitHub issues."
 allow_implicit_invocation: true
 metadata:
@@ -18,12 +18,11 @@ The tracker is the publication surface. Draft in the conversation, then create o
 
 The title and body depend on what the source is asking for. Do not force every issue into a defect-shaped template.
 
-- **Decision:** a product, policy, workflow, or boundary choice is unresolved. Use an imperative title such as `Decide where customers book online` and the decision template below.
 - **Change, fix, or capability:** the issue exists to make the product do something. Use an imperative desired-outcome title such as `Show seller-linked colour photos in the storefront before vision processing completes` or `Keep a failed upload available for retry`.
 - **Reported defect or contract failure:** the issue exists to record and investigate what is wrong now. Use the observed-action-and-consequence title shape below.
 - **Wide refactor:** one mechanical change has a cross-codebase blast radius. Use the expand/migrate/contract sequence step 3a points to.
 
-Classify first. A decision issue asks people to choose; an implementation issue tells someone what behavior to build; a defect issue says what behavior is wrong now.
+Classify first. An implementation issue tells someone what behavior to build; a defect issue says what behavior is wrong now.
 
 ## Titles that survive a cold read
 
@@ -55,10 +54,6 @@ reader knows without guessing.
   item", "the member".
 - Say what happens, not how the code passes it along: not "never reaches",
   "is wired to", "flows into".
-
-### Decision titles
-
-When step 2 classifies an issue as a decision, read [references/decision-issues.md](references/decision-issues.md) before writing its title. It holds the decision title shape, the decision body template, how to word the question and how to record the choice.
 
 ### Behavior and defect titles
 
@@ -95,7 +90,7 @@ For every defect or audit finding, write these facts before writing the issue:
 3. **Cause:** the technical reason for that result.
 4. **Prevention and proof:** the invariant, guard, fix, and evidence.
 
-Open `## Outcome` from **Observed behavior** and **Impact** (`X does Y, so ...`), then state what should be true instead. Choose the title from the issue intent: the desired outcome for a change, fix, or capability issue; **Observed behavior** and **Impact** only for a reported defect; the decision shape for a decision. Put **Cause** and **Prevention** in `## Cause and required change`, and **Proof** in `## Evidence`. This is a separation of facts, not a list of words to ban.
+Open `## Outcome` from **Observed behavior** and **Impact** (`X does Y, so ...`), then state what should be true instead. Choose the title from the issue intent: the desired outcome for a change, fix, or capability issue; **Observed behavior** and **Impact** only for a reported defect. Put **Cause** and **Prevention** in `## Cause and required change`, and **Proof** in `## Evidence`. This is a separation of facts, not a list of words to ban.
 
 Regression example:
 
@@ -168,13 +163,6 @@ These come from one game codebase. The shape does not.
 
 The last one is worth studying: it described the *desired* state as though it were the defect. A title names what is wrong now. What you want instead belongs in **Outcome**.
 
-A decision title needs a different correction:
-
-    Decide patient-facing online-booking site boundary vs the organization website
-      -> Decide where customers book online
-
-The first title makes the reader decode an architecture boundary. The second names the choice in the language of the person who needs the result. The decision body still records the options, constraints, identity flow, empty states, and lifecycle rules that an implementer will need later.
-
 #### The good sentence is usually already written
 
 When a title fights you, look at how you described the issue in prose — in the conversation, in the Outcome section, in a commit message. That sentence is usually already in the shape, because explaining something to a person forces both halves out of you. Prefer it over anything composed against this section.
@@ -200,15 +188,12 @@ gh api repos/OWNER/REPO/milestones --jq '.[] | "\(.number)\t\(.title)\t\(.due_on
 
 Ask these in order before writing any title:
 
-1. **Is a choice still unresolved?** If yes, this is a decision issue. State the choice and the people or product surface it affects; do not turn it into an implementation issue.
-2. **Is the requested work to make, fix, prevent, or preserve a behavior?** If yes, this is a change issue. Title the desired outcome with an imperative verb in the verifier's language, even when the source also describes a current failure.
-3. **Is the source only reporting or investigating what is wrong now?** If yes, this is a reported defect. Title the observable action and consequence: `Retrying a failed upload uploads it twice.`
+1. **Is the requested work to make, fix, prevent, or preserve a behavior?** If yes, this is a change issue. Title the desired outcome with an imperative verb in the verifier's language, even when the source also describes a current failure.
+2. **Is the source only reporting or investigating what is wrong now?** If yes, this is a reported defect. Title the observable action and consequence: `Retrying a failed upload uploads it twice.`
 
 For a reported contract or type failure with no user-visible symptom, the first half is what somebody can wrongly write: `A config can set retries to five, and the client gives up after three.`
 
 When a source contains both a failure and a fix, classify it by the requested deliverable, not by the failure's wording.
-
-Never write a behavior title for a decision with no chosen behavior. That is where invented poetry comes from: you reach for a user-facing sentence, there isn't one, and you produce something that sounds like a sentence but names nothing.
 
 An issue whose only symptom is "the type permits nonsense" is a real issue. Say so plainly and stop.
 
@@ -224,13 +209,11 @@ An issue whose only symptom is "the type permits nonsense" is a real issue. Say 
 
 **Keep a milestone to about 10 causes.** A milestone's top-level issues are its causes. A new top-level issue that would take one past 10 is most often a slice of a cause already there; file it under that cause, or add `More than 10 causes because: <why>` to the milestone's description.
 
-**Split into separate parent issues only for different causes.** Parts with different causes, different fixes, different owners, or a decision one part waits on are separate issues, each with its own checklist if its fix lands in pieces.
+**Split into separate parent issues only for different causes.** Parts with different causes, different fixes, or different owners are separate issues, each with its own checklist if its fix lands in pieces.
 
 **Count the outcomes, not the steps.** An issue holds one outcome a person can check and would use, with as many checklist lines as its pieces need. A step toward that outcome is one of its lines, even when the step can be checked by itself: "save an answer as a note" is a line of "write a client memo from saved answers, with each quote's source", not an outcome of its own.
 
 **What the user specced as one thing is one issue.** A spec, a spec page or a request the user wrote about one feature is one outcome: the user wants the whole of it, and an issue that closes with one part delivers less than they specced. Keep it one issue, with every part a checklist line, even when some part could be used alone. Split it only where the user's own spec names separate deliverables, or the user asks for the split. Work the user never specced together, whose outcomes are each worth using without the other, is different issues.
-
-For a **decision issue**, keep the decision and the questions needed to make it together. Do not make one issue for every question in the decision body. Split only when the choices can be made independently, have different owners, or unblock different implementation work. Once a decision is made, its implementation is a separate issue or child issue unless the user explicitly asks for a decision-and-build issue.
 
 **Cut each issue vertically, not by layer.** One issue is a narrow but complete path through everything it touches — the shape, the code that reads it, the callers, the tests. An issue that is only the schema change, with the callers in a second issue, cannot be verified or landed on its own.
 
@@ -254,17 +237,13 @@ A milestone groups issues that must all close for one deliverable to ship: a rel
 
 - **Existing milestone.** Propose it when the milestone's description names a deliverable this issue is required for. Read the description, not the title alone: a title that shares a word with the issue is not evidence.
 - **New milestone.** Propose one when the issues together deliver something a person can ship or announce, no open milestone covers it, and closing them all marks that deliverable done. Title it as the deliverable in the verifier's language (`Venues take bookings without Central Admin`). Write a one-sentence description of what is true when it closes. Set a due date only when the user or the source gave one.
-- **No milestone.** A standalone fix, chore, or decision that no deliverable waits on stays out of milestones.
+- **No milestone.** A standalone fix or chore that no deliverable waits on stays out of milestones.
 
 An issue belongs to at most one milestone; when two fit, propose the one whose deliverable ships first and say why.
 
 **Push back on catch-all milestones.** A milestone means done only when someone can check that its deliverable shipped. Flag a milestone as a bucket when its description lists themes or says "everything" (`Everything after the KYC launch: products, fund pages, subscriptions...`), or when it holds more than 50 open issues. Tell the user, propose a deliverable-sized milestone for the issues being filed instead, and leave the issues already in the bucket where they are unless the user asks to move them.
 
 ### 4. Write the body
-
-#### Decision and product-choice issues
-
-A decision issue's body, its question wording and how its choice is recorded are in [references/decision-issues.md](references/decision-issues.md). Read it for every decision issue, and when a made decision is recorded.
 
 #### Defect, capability, and refactor issues
 
@@ -352,19 +331,18 @@ Apply this pass to every issue, and apply it especially when the source is a tec
 2. Define each repo-specific noun where it first appears: file plus one-line meaning, in prose.
 3. Remove YAML keys, route-map scaffolding, and implementation guesses from the main prose. Keep a machine-readable key only when known repository automation requires it.
 4. Preserve issue links and established terms when they carry useful context; explain an unavoidable term the first time it appears.
-   Never copy a fact another issue owns, such as its decision, scope or status; link to that issue instead, so the fact has one place to change.
+   Never copy a fact another issue owns, such as its scope or status; link to that issue instead, so the fact has one place to change.
    Link only to issues and pull requests in the issue's own repository. A link or an `OWNER/REPO#N` reference to another repository's issue or pull request adds a "mentioned this" entry to that issue's timeline, naming this repository and this issue for everyone who reads it there, and editing the link out later leaves the entry in place. State what the other repository's issue taught you in words instead.
-5. Translate competitor, reference-product, or screenshot analysis into behavior and constraints. Omit the reference brand, palette, and route-map detail unless it affects the decision or belongs in Evidence.
-6. Turn unresolved choices into explicit options and questions. Never hide a decision inside the outcome or resolve it by implication.
-7. Add only facts grounded in the source or evidence. A useful new boundary question is allowed; an invented rule is not.
+5. Translate competitor, reference-product, or screenshot analysis into behavior and constraints. Omit the reference brand, palette, and route-map detail unless it affects the outcome or belongs in Evidence.
+6. Add only facts grounded in the source or evidence, never an invented rule.
 
-The final draft should stand on its own. A reader should understand the verifier, the change, why it matters, what must be answered, and how completion will be checked without opening the source plan.
+The final draft should stand on its own. A reader should understand the verifier, the change, why it matters, and how completion will be checked without opening the source plan.
 
 ### 5. Put the breakdown to the user before publishing anything
 
 **Nothing is created until the user has seen the set.** An issue published wrong has to be edited, and a set published wrong has to be edited eleven times.
 
-Before showing it, settle every blocked-by edge in the set with `settle-blockers`, so each one shown is real and carries its reason. Show a numbered list. For each: **title**, **kind label** (and priority, for a bug), **blocked by** with its reason, **milestone**, and **what it delivers** in one line. Above the list, show any new milestone with its title, description, and due date, and name the existing milestones you chose, each with the line of its description that justifies it. Then show the complete draft body for each issue, including the decision template when the issue is a decision. A title-only breakdown is not enough for the user to review the language or scope.
+Before showing it, settle every blocked-by edge in the set with `settle-blockers`, so each one shown is real and carries its reason. Show a numbered list. For each: **title**, **kind label** (and priority, for a bug), **blocked by** with its reason, **milestone**, and **what it delivers** in one line. Above the list, show any new milestone with its title, description, and due date, and name the existing milestones you chose, each with the line of its description that justifies it. Then show the complete draft body for each issue. A title-only breakdown is not enough for the user to review the language or scope.
 
 Then ask:
 
@@ -406,7 +384,7 @@ Apply the tracker's agent-pickup label (commonly `ready-for-agent`) unless told 
 
 Read the repository's existing labels first and use them. **Never invent a label.** If none fits, publish without it and report the gap — the user decides whether a new label exists.
 
-**The kind label follows the issue shape from step 2.** Only a reported defect that exists now gets the bug label (`kind:bug`, `bug`, or the repo's equivalent). A change, fix, or capability gets the repo's change, feature, or tech-debt label; a decision gets the decision label when one exists. A fix for a known bug is a change issue: the bug label on it inflates the bug count a zero-bug policy tracks. When the repository uses GitHub issue types, set the matching type with `--type` as well.
+**The kind label follows the issue shape from step 2.** Only a reported defect that exists now gets the bug label (`kind:bug`, `bug`, or the repo's equivalent). A change, fix, or capability gets the repo's change, feature, or tech-debt label. A fix for a known bug is a change issue: the bug label on it inflates the bug count a zero-bug policy tracks. When the repository uses GitHub issue types, set the matching type with `--type` as well.
 
 **Every bug carries a priority when the repository has a priority scheme.** Look for one in the labels (`bug:high` and `bug:low`, `priority:*`, `P0`–`P3`). When one exists, file no bug without a priority from it; when the source does not establish the priority, ask in step 5.
 
@@ -459,8 +437,8 @@ If an edge cannot be created, report the URL and the missing edge rather than im
 
 Before reporting, list every title with no other context — no body, no conversation, no repository open — and put each through both checks:
 
-1. **The shape.** For a decision, point at the unresolved choice and its affected actor or surface. For a behavior title, point at the first half and the second half. For a code-internal title, point at the operation and the object. If you cannot point at the relevant parts, rewrite the title around the person, action, choice, operation, or checkable result.
-2. **The output check.** For a decision, answer *what choice is unresolved and why now?* For a defect, answer *what is broken?* For a capability, answer *what should someone be able to do?* If the honest reaction is *ok, and?*, it fails, however many rules it obeys.
+1. **The shape.** For a behavior title, point at the first half and the second half. For a code-internal title, point at the operation and the object. If you cannot point at the relevant parts, rewrite the title around the person, action, operation, or checkable result.
+2. **The output check.** For a defect, answer *what is broken?* For a capability, answer *what should someone be able to do?* If the honest reaction is *ok, and?*, it fails, however many rules it obeys.
 3. **The witness.** For a reported user-visible defect, the title names the interaction and observable result. For a change, fix, or capability issue, the title names the desired action and result in the verifier's language. A title its verifier cannot act on fails in either mode.
 
 Then read every noun once more and ask whether the verifier knows it. A repo-specific noun the body never defines is a lookup you owe the reader — define it where it first appears, in prose.
