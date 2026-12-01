@@ -17,10 +17,10 @@ Run every command inside a checkout of the repository: the landed commits are
 read from its origin's landing branch (the repository's default branch, or
 --branch).
 
-    close_issue.py ready --repo OWNER/REPO --issue N
-        Lists what stops N closing. Exits 1 while anything does.
-    close_issue.py sync --repo OWNER/REPO --issue N
-        Sets every checklist box of N to what its proof shows.
+    close_issue.py ready --repo OWNER/REPO --issue N [--issue M ...]
+        Lists what stops each issue closing. Exits 1 while anything does.
+    close_issue.py sync --repo OWNER/REPO --issue N [--issue M ...]
+        Sets every checklist box of each issue to what its proof shows.
     close_issue.py pre-push REMOTE URL
         Checks progress and closing references against landed and outgoing proof.
         Requires a closing keyword when a default-branch push completes an issue.
@@ -52,11 +52,26 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import asdict, dataclass
 from enum import Enum
 from graphlib import CycleError, TopologicalSorter
 
-from checklist_proof import FENCE, HEADING, Evidence, checklist, commit_proofs, section_lines, line_findings, removed_findings, with_derived_ticks
+from checklist_proof import (
+    FENCE,
+    HEADING,
+    CommitProofs,
+    Evidence,
+    checklist,
+    commit_proofs,
+    line_findings,
+    merge_commit_proofs,
+    moved_body_targets,
+    removed_findings,
+    section_lines,
+    with_derived_ticks,
+)
 
 EXIT_FINDINGS = 1
 EXIT_UNREADABLE = 2
@@ -82,14 +97,21 @@ INLINE_CODE = re.compile(r"`([^`\n]+)`")
 SHELL_LANGS = {"sh", "bash", "zsh", "fish", "shell", "console", "shell-session", "powershell", "ps1",
                "pwsh", "cmd", "bat"}
 RESULTS = {"fixed": "fixed", "still-fails": "still fails"}
-ISSUE_FIELDS = """
+ISSUE_CORE_FIELDS = """
   title url stateReason body
   labels(first: 30) { nodes { name } }
   parent { number title url state }
   subIssues(first: 100) { nodes { id number title url state } pageInfo { hasNextPage endCursor } }
   duplicateOf { number url }
   milestone { number title state issues(states: OPEN) { totalCount } }
-  userContentEdits(first: 100) { nodes { diff } pageInfo { hasNextPage endCursor } }
+"""
+ISSUE_FIELDS = (
+    ISSUE_CORE_FIELDS
+    + "  userContentEdits(first: 100) { nodes { diff } pageInfo { hasNextPage endCursor } }\n"
+)
+DUPLICATE_FIELDS = """
+  body
+  subIssues(first: 100) { nodes { id number title url state } pageInfo { hasNextPage endCursor } }
 """
 READ_BACK_FIELDS = """
   stateReason body duplicateOf { number url }
@@ -283,33 +305,114 @@ def graphql(query, **variables):
     return json.loads(gh(*args))["data"]
 
 
+@dataclass(frozen=True, kw_only=True)
+class KnownBranch:
+    """A resolved branch name."""
+
+    name: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnknownBranch:
+    """No branch name was discovered locally or from the repository query."""
+
+
+type BranchLookup = KnownBranch | UnknownBranch
+
+
+@dataclass(frozen=True, kw_only=True)
+class MatchedRemote:
+    """Checkout remote verified to point at the target repository."""
+
+    url: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnmatchedRemote:
+    """Checkout remote is missing or points at another repository."""
+
+    reason: str
+
+
+type RemoteCheck = MatchedRemote | UnmatchedRemote
+
+
+@dataclass(frozen=True, kw_only=True)
+class IssueBatch:
+    """Issues read in one GraphQL call together with the repository's default branch if returned."""
+
+    issues: dict[int, dict[str, object]]
+    default_branch: BranchLookup
+
+
+@dataclass(frozen=True, kw_only=True)
+class LoadedBatch:
+    """Issues, edit revisions, and commit proofs loaded for one command batch."""
+
+    issues: dict[int, dict[str, object]]
+    revisions: dict[int, list[str]]
+    commits: CommitProofs
+
+
+@dataclass(frozen=True, kw_only=True)
+class AssessedIssue:
+    """An assessed issue together with its evidence and blocking findings."""
+
+    issue: dict[str, object]
+    evidence: Evidence
+    findings: list[tuple[str, str]]
+
+
+def parse_default_branch(repository: Mapping[str, object]) -> BranchLookup:
+    """Extract defaultBranchRef.name from a GraphQL repository node when present."""
+    match repository.get("defaultBranchRef"):
+        case {"name": str() as branch_name} if branch_name:
+            return KnownBranch(name=branch_name)
+        case _:
+            return UnknownBranch()
+
+
 def read_issue(repo, number):
     return read_issues(repo, (number,))[number]
 
 
 def read_issues(repo, numbers):
     """One GraphQL read supplies all issues and their first edit-history pages for this phase."""
-    return {number: read_children(repo, number, issue)
-            for number, issue in read_issue_fields(repo, numbers, ISSUE_FIELDS).items()}
+    return read_issues_with_branch(repo, numbers, ISSUE_FIELDS).issues
 
 
-def read_issue_fields(repo, numbers, fields):
-    numbers = tuple(numbers)
-    if not numbers:
-        return {}
+def read_issues_with_branch(repo, numbers, fields=ISSUE_FIELDS) -> IssueBatch:
+    """Read issues, paginate all sub-issues, and preserve the repository's default branch."""
+    batch = read_issue_batch(repo, numbers, fields)
+    issues = {number: read_children(repo, number, issue) for number, issue in batch.issues.items()}
+    return IssueBatch(issues=issues, default_branch=batch.default_branch)
+
+
+def read_issue_batch(repo, numbers, fields) -> IssueBatch:
+    """Fetch selected fields for unique issue numbers and defaultBranchRef in one GraphQL call."""
+    unique_numbers = tuple(dict.fromkeys(numbers))
+    if not unique_numbers:
+        return IssueBatch(issues={}, default_branch=UnknownBranch())
     owner, name = repo.split("/")
-    variables = {f"number_{index}": number for index, number in enumerate(numbers)}
+    variables = {f"number_{index}": number for index, number in enumerate(unique_numbers)}
     declarations = ", ".join(f"${key}: Int!" for key in variables)
     selections = "\n".join(f"issue_{index}: issue(number: $number_{index}) {{ id number state {fields} }}"
                              for index in range(len(variables)))
-    query = f"query($owner: String!, $name: String!, {declarations}) {{ repository(owner: $owner, name: $name) {{ {selections} }} }}"
+    query = (
+        f"query($owner: String!, $name: String!, {declarations}) "
+        f"{{ repository(owner: $owner, name: $name) {{ defaultBranchRef {{ name }}\n{selections} }} }}"
+    )
     result = graphql(query, owner=owner, name=name, **variables)["repository"]
     issues = {}
-    for index, number in enumerate(numbers):
+    for index, number in enumerate(unique_numbers):
         issue = result[f"issue_{index}"]
         issue_node_id(issue, source=f"{repo}#{number}", number=number)
         issues[number] = issue
-    return issues
+    return IssueBatch(issues=issues, default_branch=parse_default_branch(result))
+
+
+def read_issue_fields(repo, numbers, fields):
+    return read_issue_batch(repo, numbers, fields).issues
 
 
 class IssueIdentityUnreadable(RuntimeError):
@@ -413,8 +516,94 @@ def remote_slug(url):
     return match["slug"] if match else None
 
 
-def landing_branch(args):
-    return args.branch or gh("api", f"repos/{args.repo}", "--jq", ".default_branch").strip()
+def local_default_branch(checkout: str, remote: str) -> BranchLookup:
+    """Read refs/remotes/<remote>/HEAD locally without contacting GitHub."""
+    result = subprocess.run(
+        ["git", "-C", checkout, "symbolic-ref", "--short", f"refs/remotes/{remote}/HEAD"],
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode != 0:
+        return UnknownBranch()
+    ref = result.stdout.strip()
+    prefix = f"{remote}/"
+    if ref.startswith(prefix) and len(ref) > len(prefix):
+        return KnownBranch(name=ref[len(prefix):])
+    return UnknownBranch()
+
+
+def check_remote(*, checkout: str, remote: str, repo: str) -> RemoteCheck:
+    """Resolve and verify that remote points at repo."""
+    url = remote
+    if not remote_slug(url):
+        result = subprocess.run(
+            ["git", "-C", checkout, "remote", "get-url", "--push", remote],
+            capture_output=True, text=True, check=False,
+        )
+        if result.returncode != 0:
+            return UnmatchedRemote(reason=f"git -C {checkout} remote get-url --push {remote}: {result.stderr.strip()}")
+        url = result.stdout.strip()
+    if (remote_slug(url) or "").lower() != repo.lower():
+        return UnmatchedRemote(
+            reason=f"{checkout} is a checkout of {url}, not {repo}; run inside a checkout of {repo} or pass --checkout"
+        )
+    return MatchedRemote(url=url)
+
+
+def resolve_branch_name(explicit: str | None, candidate: BranchLookup, repo: str) -> str:
+    """Return explicit branch, else candidate if known, else GitHub's REST default_branch."""
+    if explicit:
+        return explicit
+    match candidate:
+        case KnownBranch(name=branch_name):
+            return branch_name
+        case UnknownBranch():
+            return gh("api", f"repos/{repo}", "--jq", ".default_branch").strip()
+
+
+def landing_branch(args, *, discovered: BranchLookup = UnknownBranch()) -> str:
+    """Select the landing branch from CLI, GraphQL defaultBranchRef, or the REST API."""
+    return resolve_branch_name(args.branch, discovered, args.repo)
+
+
+def resolved_branch(explicit_branch: str | None, discovered: BranchLookup, speculative: str) -> str:
+    """Choose the authoritative branch name after GraphQL returns defaultBranchRef."""
+    if explicit_branch:
+        return explicit_branch
+    match discovered:
+        case KnownBranch(name=branch_name):
+            return branch_name
+        case UnknownBranch():
+            return speculative
+
+
+def issue_grep_args(issues: Sequence[int]) -> tuple[str, ...]:
+    """Git log grep arguments narrowing history to target issue numbers when known."""
+    unique = tuple(dict.fromkeys(issues))
+    if not unique:
+        return ("--fixed-strings", "--grep=#")
+    return ("--fixed-strings", *(f"--grep=#{number}" for number in unique))
+
+
+def has_commit(checkout: str, sha: str) -> bool:
+    """Whether sha is a commit object already present in checkout's local object store."""
+    result = subprocess.run(
+        ["git", "-C", checkout, "cat-file", "-e", f"{sha}^{{commit}}"],
+        capture_output=True, text=True, check=False,
+    )
+    return result.returncode == 0
+
+
+def is_ancestor(checkout: str, *, ancestor: str, descendant: str) -> bool:
+    """Whether ancestor is reachable from descendant in checkout."""
+    result = subprocess.run(
+        ["git", "-C", checkout, "merge-base", "--is-ancestor", ancestor, descendant],
+        capture_output=True, text=True, check=False,
+    )
+    if result.returncode == 0:
+        return True
+    if result.returncode == 1:
+        return False
+    raise RuntimeError(f"git -C {checkout} merge-base --is-ancestor {ancestor} {descendant}: {result.stderr.strip()}")
 
 
 def commits_of(checkout, *revs):
@@ -424,43 +613,203 @@ def commits_of(checkout, *revs):
     return [(sha, message) for sha, message in pairs]
 
 
-def landed_commits(args):
+def landed_commits(args, *, branch: BranchLookup = UnknownBranch(), issues: Sequence[int] = (), url: str = ""):
     """Read the landing branch once; every issue shares the resulting history."""
-    remote = getattr(args, "url", getattr(args, "remote", "origin"))
-    url = remote
-    if not remote_slug(url):
-        url = git(args.checkout, "remote", "get-url", "--push", remote).strip()
-    if (remote_slug(url) or "").lower() != args.repo.lower():
-        raise RuntimeError(f"{args.checkout} is a checkout of {url}, not {args.repo}; run inside a checkout"
-                           f" of {args.repo} or pass --checkout")
-    branch = landing_branch(args)
-    git(args.checkout, "fetch", "--quiet", url, branch)
-    return commits_of(args.checkout, "FETCH_HEAD", "--fixed-strings", "--grep=#")
+    target_url = url
+    if not target_url:
+        remote = getattr(args, "url", getattr(args, "remote", "origin"))
+        match check_remote(checkout=args.checkout, remote=remote, repo=args.repo):
+            case MatchedRemote(url=resolved_url):
+                target_url = resolved_url
+            case UnmatchedRemote(reason=reason):
+                raise RuntimeError(reason)
+    target_branch = landing_branch(args, discovered=branch)
+    git(args.checkout, "fetch", "--quiet", target_url, target_branch)
+    return commits_of(args.checkout, "FETCH_HEAD", *issue_grep_args(issues))
 
 
-def previous_commits(args, tip):
+def previous_commits(args, tip, *, issues: Sequence[int] = ()):
     """Git's advertised tip identifies immutable objects already shared by every worktree."""
     if tip == ZERO:
         return []
     observed = git(args.checkout, "cat-file", "--batch-check", stdin=tip + "\n").split()
     match observed:
         case [_, "commit", _]:
-            pass
+            return commits_of(args.checkout, tip, *issue_grep_args(issues))
         case [_, "missing"]:
             git(args.checkout, "fetch", "--quiet", args.url, tip)
+            return commits_of(args.checkout, tip, *issue_grep_args(issues))
         case _:
             raise RuntimeError(f"cannot read advertised landing commit {tip}: {observed!r}")
-    return commits_of(args.checkout, tip, "--fixed-strings", "--grep=#")
 
 
-def assess(args, issue, pushed=()):
-    """The issue's evidence and every finding that stops it closing."""
-    revisions = read_revisions(args.repo, issue["number"], issue["userContentEdits"])
-    needs_commits = bool(checklist(issue["body"])) or any(checklist(text) for text in revisions)
-    commits = [*landed_commits(args), *pushed] if needs_commits else []
-    evidence = evidence_for(issue, args.repo, commit_proofs(args.repo, commits))
-    read_body = lambda number: read_issue(args.repo, number)["body"]
-    return evidence, ready_findings(issue, evidence, revisions, read_body)
+def issue_needs_commits(issue: Mapping[str, object], revisions: Sequence[str]) -> bool:
+    """Whether an issue or any of its earlier revisions contains a checklist line."""
+    return bool(checklist(issue["body"])) or any(checklist(text) for text in revisions)
+
+
+def build_body_reader(
+    repo: str,
+    loaded_issues: Mapping[int, Mapping[str, object]],
+    target_numbers: Iterable[int],
+) -> Callable[[int], str]:
+    """Return a memoized body lookup after prefetching missing targets in one body-only GraphQL call."""
+    bodies: dict[int, str] = {
+        number: str(issue.get("body") or "")
+        for number, issue in loaded_issues.items()
+    }
+    missing = tuple(dict.fromkeys(number for number in target_numbers if number not in bodies))
+    if missing:
+        fetched = read_issue_fields(repo, missing, "body")
+        for number, issue in fetched.items():
+            bodies[number] = str(issue.get("body") or "")
+
+    def read_body(number: int) -> str:
+        match bodies.get(number):
+            case str() as cached:
+                return cached
+            case None:
+                fetched_body = str(read_issue_fields(repo, (number,), "body")[number].get("body") or "")
+                bodies[number] = fetched_body
+                return fetched_body
+
+    return read_body
+
+
+@dataclass(frozen=True, kw_only=True)
+class OverlappedLanding:
+    """Remote URL and branch name are known upfront, so git fetch can overlap GraphQL."""
+
+    url: str
+    branch: str
+
+
+@dataclass(frozen=True, kw_only=True)
+class SequentialLanding:
+    """Remote or branch is not known locally, so GraphQL runs before git fetch."""
+
+    remote_check: RemoteCheck
+
+
+type LandingSchedule = OverlappedLanding | SequentialLanding
+
+
+def plan_landing_schedule(remote_check: RemoteCheck, upfront: BranchLookup) -> LandingSchedule:
+    """Decide once whether git fetch can run concurrently with GraphQL."""
+    match remote_check:
+        case UnmatchedRemote():
+            return SequentialLanding(remote_check=remote_check)
+        case MatchedRemote(url=matched_url):
+            match upfront:
+                case KnownBranch(name=branch_name):
+                    return OverlappedLanding(url=matched_url, branch=branch_name)
+                case UnknownBranch():
+                    return SequentialLanding(remote_check=remote_check)
+
+
+def read_batch_revisions(
+    repo: str,
+    numbers: Sequence[int],
+    issues: Mapping[int, Mapping[str, object]],
+    *,
+    include_revisions: bool,
+) -> dict[int, list[str]]:
+    """Read edit-history revisions for every issue in numbers when required."""
+    if not include_revisions:
+        return {number: [] for number in numbers}
+    return {
+        number: read_revisions(repo, number, issues[number]["userContentEdits"])
+        for number in numbers
+    }
+
+
+def load_issues_and_commits(args, numbers: Sequence[int], *, include_revisions: bool) -> LoadedBatch:
+    """Load issues and commit proofs, overlapping git fetch/log with GraphQL when the branch is known locally."""
+    unique_numbers = tuple(dict.fromkeys(numbers))
+    fields = ISSUE_CORE_FIELDS
+    if include_revisions:
+        fields = ISSUE_FIELDS
+    remote_name = getattr(args, "remote", "origin")
+    remote_check = check_remote(checkout=args.checkout, remote=remote_name, repo=args.repo)
+    upfront: BranchLookup
+    if args.branch:
+        upfront = KnownBranch(name=args.branch)
+    else:
+        upfront = local_default_branch(args.checkout, remote_name)
+
+    raw_commits: list[tuple[str, str]] = []
+    match plan_landing_schedule(remote_check, upfront):
+        case OverlappedLanding(url=matched_url, branch=speculative_branch):
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                batch_future = pool.submit(read_issues_with_branch, args.repo, unique_numbers, fields)
+                commits_future = pool.submit(
+                    landed_commits,
+                    args,
+                    branch=KnownBranch(name=speculative_branch),
+                    issues=unique_numbers,
+                    url=matched_url,
+                )
+                batch = batch_future.result()
+                revisions = read_batch_revisions(
+                    args.repo, unique_numbers, batch.issues, include_revisions=include_revisions
+                )
+                if any(issue_needs_commits(batch.issues[number], revisions[number]) for number in unique_numbers):
+                    target_branch = resolved_branch(args.branch, batch.default_branch, speculative_branch)
+                    if target_branch == speculative_branch:
+                        raw_commits = commits_future.result()
+                    else:
+                        wait((commits_future,))
+                        raw_commits = landed_commits(
+                            args,
+                            branch=KnownBranch(name=target_branch),
+                            issues=unique_numbers,
+                            url=matched_url,
+                        )
+        case SequentialLanding(remote_check=checked_remote):
+            batch = read_issues_with_branch(args.repo, unique_numbers, fields)
+            revisions = read_batch_revisions(
+                args.repo, unique_numbers, batch.issues, include_revisions=include_revisions
+            )
+            if any(issue_needs_commits(batch.issues[number], revisions[number]) for number in unique_numbers):
+                match checked_remote:
+                    case MatchedRemote(url=matched_url):
+                        raw_commits = landed_commits(
+                            args,
+                            branch=batch.default_branch,
+                            issues=unique_numbers,
+                            url=matched_url,
+                        )
+                    case UnmatchedRemote(reason=reason):
+                        raise RuntimeError(reason)
+
+    return LoadedBatch(
+        issues=batch.issues,
+        revisions=revisions,
+        commits=commit_proofs(args.repo, raw_commits),
+    )
+
+
+def assess_issues(args, numbers: Sequence[int]) -> dict[int, AssessedIssue]:
+    """Load and assess a batch of issues using shared commits and prefetched moved-line bodies."""
+    unique_numbers = tuple(dict.fromkeys(numbers))
+    loaded = load_issues_and_commits(args, unique_numbers, include_revisions=True)
+    evidences = {
+        number: evidence_for(loaded.issues[number], args.repo, loaded.commits)
+        for number in unique_numbers
+    }
+    targets = moved_body_targets(
+        ((evidences[number],), loaded.revisions[number])
+        for number in unique_numbers
+    )
+    read_body = build_body_reader(args.repo, loaded.issues, targets)
+    return {
+        number: AssessedIssue(
+            issue=loaded.issues[number],
+            evidence=evidences[number],
+            findings=ready_findings(loaded.issues[number], evidences[number], loaded.revisions[number], read_body),
+        )
+        for number in unique_numbers
+    }
 
 
 def print_findings(found):
@@ -469,22 +818,39 @@ def print_findings(found):
 
 
 def ready(args):
-    issue = read_issue(args.repo, args.issue)
-    _, found = assess(args, issue)
+    numbers = tuple(dict.fromkeys(args.issue))
+    assessed = assess_issues(args, numbers)
     print(RULE)
-    if not found:
-        print(f"\n#{args.issue} has nothing open under it and can close.")
-        return 0
-    print(f"\n#{args.issue} cannot close yet:")
-    print_findings(found)
-    return EXIT_FINDINGS
+    status = 0
+    for number in numbers:
+        found = assessed[number].findings
+        if not found:
+            print(f"\n#{number} has nothing open under it and can close.")
+        else:
+            status = EXIT_FINDINGS
+            print(f"\n#{number} cannot close yet:")
+            print_findings(found)
+    return status
 
 
-def write_body(args, issue, heading, content, base=None):
-    updated = with_section(issue["body"] if base is None else base, heading, content)
+def patch_issue(repo: str, number: int, payload: Mapping[str, object], *, closing: bool = False) -> None:
+    """Update an issue via REST PATCH, passing the close token only when closing."""
+    gh(
+        "api",
+        f"repos/{repo}/issues/{number}",
+        "--method",
+        "PATCH",
+        "--input",
+        "-",
+        stdin=json.dumps(payload),
+        closing=closing,
+    )
+
+
+def write_body(args, issue, heading, content):
+    updated = with_section(issue["body"], heading, content)
     if updated != (issue["body"] or ""):
-        gh("api", f"repos/{args.repo}/issues/{args.issue}", "--method", "PATCH", "--input", "-",
-           stdin=json.dumps({"body": updated}))
+        patch_issue(args.repo, args.issue, {"body": updated})
 
 
 def read_back(args, reason, heading, proof=()):
@@ -528,30 +894,19 @@ def close_finished_milestone(args, issue):
         print(f"Milestone '{issue['milestone']['title']}' has no open issue left; closed it.")
 
 
-def refuse_open_pieces(args, issue):
-    evidence, _ = assess(args, issue)
-    found = open_pieces(issue, evidence)
-    if found:
-        print(RULE, file=sys.stderr)
-        for _, message in found:
-            print(f"  - {message}", file=sys.stderr)
-    return bool(found)
-
-
 def completed(args):
-    issue = read_issue(args.repo, args.issue)
     proof = [" ".join(p.split()) for p in args.proof if p.strip()]
     if not proof:
         print("completed needs proof a person can check: a commit, a test run, a walk through the product",
               file=sys.stderr)
         return EXIT_FINDINGS
-    evidence, found = assess(args, issue)
-    if found:
+    entry = assess_issues(args, (args.issue,))[args.issue]
+    if entry.findings:
         print(RULE, file=sys.stderr)
-        for _, message in found:
+        for _, message in entry.findings:
             print(f"  - {message}", file=sys.stderr)
         return EXIT_FINDINGS
-    return complete_assessed(args, issue, evidence, proof)
+    return complete_assessed(args, entry.issue, entry.evidence, proof)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -568,13 +923,12 @@ def write_completion(args, issue, evidence, proof):
     earlier = [line for line in section_lines(issue["body"], "## Proof") if line.strip()]
     added = [line for line in dict.fromkeys(f"- {p}" for p in proof) if line not in earlier]
     updated = with_section(with_derived_ticks(evidence), "## Proof", "\n".join([*earlier, *added]))
-    changes = {"body": updated}
+    payload: dict[str, object] = {"body": updated}
     closing = issue["state"] == "OPEN"
     if closing:
-        changes.update(state="closed", state_reason="completed")
+        payload.update(state="closed", state_reason="completed")
     if closing or updated != issue["body"]:
-        gh("api", f"repos/{args.repo}/issues/{args.issue}", "--method", "PATCH", "--input", "-",
-           stdin=json.dumps(changes), closing=closing)
+        patch_issue(args.repo, args.issue, payload, closing=closing)
     return PendingVerification(number=args.issue, proof=tuple(proof))
 
 
@@ -589,15 +943,20 @@ def complete_push(args):
     args.repo = remote_slug(args.url)
     if not args.repo or (plan["repo"], plan["branch"], plan["remote"]) != (args.repo, args.branch, args.remote):
         raise RuntimeError("completion plan does not belong to the selected repository, branch and remote")
-    commits = commit_proofs(args.repo, landed_commits(args))
-    actual = git(args.checkout, "rev-parse", "FETCH_HEAD").strip()
-    try:
-        git(args.checkout, "merge-base", "--is-ancestor", plan["tip"], actual)
-    except RuntimeError as failure:
-        raise RuntimeError(f"landing unverified: pushed {plan['tip']}; remote {args.branch} is {actual}: {failure}") from failure
-    status = 0
     initial_issues = {initial["number"]: initial for initial in plan["issues"]}
-    current = read_issues(args.repo, tuple(initial_issues))
+    issue_numbers = tuple(initial_issues)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        commits_future = pool.submit(landed_commits, args, issues=issue_numbers)
+        issues_future = pool.submit(read_issues, args.repo, issue_numbers)
+        raw_commits = commits_future.result()
+        actual = git(args.checkout, "rev-parse", "FETCH_HEAD").strip()
+        try:
+            git(args.checkout, "merge-base", "--is-ancestor", plan["tip"], actual)
+        except RuntimeError as failure:
+            raise RuntimeError(f"landing unverified: pushed {plan['tip']}; remote {args.branch} is {actual}: {failure}") from failure
+        current = issues_future.result()
+    commits = commit_proofs(args.repo, raw_commits)
+    status = 0
     numbers_by_id = {issue["id"]: number for number, issue in current.items()}
     children_by_id = {}
     for issue in current.values():
@@ -610,6 +969,16 @@ def complete_push(args):
         ordered.prepare()
     except CycleError as failure:
         raise RuntimeError(f"cannot verify cyclic issue dependencies {dependencies}: {failure}") from failure
+    revisions_by_number = read_batch_revisions(args.repo, tuple(current), current, include_revisions=True)
+    evidences_by_number = {
+        number: evidence_for(issue, args.repo, commits)
+        for number, issue in current.items()
+    }
+    targets = moved_body_targets(
+        ((evidences_by_number[number],), revisions_by_number[number])
+        for number in current
+    )
+    read_body = build_body_reader(args.repo, current, targets)
     while ordered.is_active():
         group = ordered.get_ready()
         pending = []
@@ -617,9 +986,8 @@ def complete_push(args):
             for number in group:
                 args.issue = number
                 issue = current[number]
-                evidence = evidence_for(issue, args.repo, commits)
-                revisions = read_revisions(args.repo, number, issue["userContentEdits"])
-                read_body = lambda other: read_issue(args.repo, other)["body"]
+                evidence = evidences_by_number[number]
+                revisions = revisions_by_number[number]
                 found = ready_findings(issue, evidence, revisions, read_body)
                 if found:
                     if initial_issues[number]["closing"]:
@@ -680,8 +1048,9 @@ def reran(args):
 
 
 def duplicate(args):
-    issue = read_issue(args.repo, args.issue)
-    survivor = read_issue(args.repo, args.of)
+    fetched = read_issue_fields(args.repo, (args.issue, args.of), DUPLICATE_FIELDS)
+    issue = read_children(args.repo, args.issue, fetched[args.issue])
+    survivor = fetched[args.of]
     found = uncarried_pieces(issue, survivor)
     if found:
         print(RULE, file=sys.stderr)
@@ -701,42 +1070,61 @@ def duplicate(args):
     return read_back(args, "duplicate", None)
 
 
+def close_not_planned(args, *, reason: str, heading: str, content: str) -> int:
+    """Refuse open pieces, then save the reason section and close as not planned in one PATCH."""
+    loaded = load_issues_and_commits(args, (args.issue,), include_revisions=False)
+    issue = loaded.issues[args.issue]
+    evidence = evidence_for(issue, args.repo, loaded.commits)
+    found = open_pieces(issue, evidence)
+    if found:
+        print(RULE, file=sys.stderr)
+        for _, message in found:
+            print(f"  - {message}", file=sys.stderr)
+        return EXIT_FINDINGS
+    updated = with_section(issue["body"], heading, content)
+    needs_close = issue["state"] != "CLOSED" or issue["stateReason"] != "NOT_PLANNED"
+    if needs_close or updated != (issue["body"] or ""):
+        patch_issue(
+            args.repo,
+            args.issue,
+            {"body": updated, "state": "closed", "state_reason": "not_planned"},
+            closing=True,
+        )
+    return read_back(args, reason, heading)
+
+
 def out_of_date(args):
-    issue = read_issue(args.repo, args.issue)
     evidence = " ".join(args.evidence.split())
     if not evidence:
         print("out of date needs the evidence: the commit, release or code that moved on", file=sys.stderr)
         return EXIT_FINDINGS
-    if refuse_open_pieces(args, issue):
-        return EXIT_FINDINGS
-    write_body(args, issue, "## Out of date", evidence)
-    gh("issue", "close", str(args.issue), "--repo", args.repo, "--reason", "not planned")
-    return read_back(args, "out-of-date", "## Out of date")
+    return close_not_planned(args, reason="out-of-date", heading="## Out of date", content=evidence)
 
 
 def not_planned(args):
-    issue = read_issue(args.repo, args.issue)
     said = " ".join(args.owner_said.split())
     if not said:
         print("not planned is the owner's decision: quote what they said", file=sys.stderr)
         return EXIT_FINDINGS
-    if refuse_open_pieces(args, issue):
-        return EXIT_FINDINGS
-    write_body(args, issue, "## Not planned", f"The owner decided: {said}")
-    gh("issue", "close", str(args.issue), "--repo", args.repo, "--reason", "not planned")
-    return read_back(args, "not-planned", "## Not planned")
+    return close_not_planned(args, reason="not-planned", heading="## Not planned", content=f"The owner decided: {said}")
 
 
 def sync(args):
-    issue = read_issue(args.repo, args.issue)
-    evidence, found = assess(args, issue)
-    updated = with_derived_ticks(evidence)
-    if updated != (issue["body"] or ""):
-        gh("issue", "edit", str(args.issue), "--repo", args.repo, "--body-file", "-", stdin=updated)
-    proved = sum(1 for line in checklist(updated) if line.ticked)
-    print(f"#{args.issue}: {proved} of {len(checklist(updated))} lines proved; boxes set to match.")
-    print_findings(found)
-    return EXIT_FINDINGS if found else 0
+    numbers = tuple(dict.fromkeys(args.issue))
+    assessed = assess_issues(args, numbers)
+    status = 0
+    for number in numbers:
+        entry = assessed[number]
+        updated = with_derived_ticks(entry.evidence)
+        if updated != (entry.issue["body"] or ""):
+            patch_issue(args.repo, number, {"body": updated})
+        lines = checklist(updated)
+        proved = sum(1 for line in lines if line.ticked)
+        print(f"#{number}: {proved} of {len(lines)} lines proved; boxes set to match.")
+        print_findings(entry.findings)
+        if entry.findings:
+            status = EXIT_FINDINGS
+    return status
 
 
 ZERO = "0" * 40
@@ -768,51 +1156,139 @@ class PushPlan:
     issues: tuple[PushIssue, ...]
 
 
+@dataclass(frozen=True, kw_only=True)
+class PushUpdate:
+    """One validated pre-push ref update whose outgoing commits reference issues."""
+
+    local_sha: str
+    remote_ref: str
+    remote_sha: str
+    pushed: tuple[tuple[str, str], ...]
+    outgoing_proof: CommitProofs
+    candidates: tuple[int, ...]
+
+
 def push_plan(args, updates):
     """Assess progress and closing references with the same evidence used by completed."""
     args.repo = remote_slug(args.url)
     if args.repo is None:
         return []
-    default = args.default_branch or gh("api", f"repos/{args.repo}", "--jq", ".default_branch").strip()
-    branch = args.branch or default
-    plans = []
+    resolved_default: BranchLookup = UnknownBranch()
+    if args.default_branch:
+        resolved_default = KnownBranch(name=args.default_branch)
+    target_branch: BranchLookup = resolved_default
+    if args.branch:
+        target_branch = KnownBranch(name=args.branch)
+
+    pending_updates: list[PushUpdate] = []
     for update in updates.splitlines():
         words = update.split()
         if len(words) != 4:
             raise RuntimeError(f"invalid pre-push ref update: {update!r}")
         _, local_sha, remote_ref, remote_sha = words
-        if local_sha == ZERO or remote_ref != f"refs/heads/{branch}":
+        if local_sha == ZERO or not remote_ref.startswith("refs/heads/"):
             continue
+        match target_branch:
+            case KnownBranch(name=known_branch):
+                if remote_ref != f"refs/heads/{known_branch}":
+                    continue
+            case UnknownBranch():
+                if remote_sha != ZERO and not has_commit(args.checkout, remote_sha):
+                    default_name = resolve_branch_name(None, UnknownBranch(), args.repo)
+                    resolved_default = KnownBranch(name=default_name)
+                    target_branch = resolved_default
+                    if remote_ref != f"refs/heads/{default_name}":
+                        continue
         span = [local_sha, "--not", f"--remotes={args.remote}"]
         if remote_sha != ZERO:
             span = [f"{remote_sha}..{local_sha}"]
-        pushed = commits_of(args.checkout, *span)
+        pushed = tuple(commits_of(args.checkout, *span))
         outgoing_proof = commit_proofs(args.repo, pushed)
-        candidates = sorted(outgoing_proof.referenced)
+        candidates = tuple(sorted(outgoing_proof.referenced))
         if not candidates:
             continue
-        issues = read_issues(args.repo, candidates)
-        landed = previous_commits(args, remote_sha)
-        before_proof = commit_proofs(args.repo, landed)
-        retained = commit_proofs(args.repo, commits_of(args.checkout, local_sha, "--fixed-strings", "--grep=#"))
+        pending_updates.append(
+            PushUpdate(
+                local_sha=local_sha,
+                remote_ref=remote_ref,
+                remote_sha=remote_sha,
+                pushed=pushed,
+                outgoing_proof=outgoing_proof,
+                candidates=candidates,
+            )
+        )
+    if not pending_updates:
+        return []
+
+    match target_branch:
+        case KnownBranch(name=known_branch):
+            branch = known_branch
+        case UnknownBranch():
+            default_name = resolve_branch_name(args.default_branch, UnknownBranch(), args.repo)
+            resolved_default = KnownBranch(name=default_name)
+            branch = default_name
+    selected_updates = [entry for entry in pending_updates if entry.remote_ref == f"refs/heads/{branch}"]
+
+    plans = []
+    for entry in selected_updates:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            batch_future = pool.submit(read_issues_with_branch, args.repo, entry.candidates)
+            if entry.remote_sha == ZERO:
+                history_future = pool.submit(
+                    commits_of, args.checkout, entry.local_sha, *issue_grep_args(entry.candidates)
+                )
+            else:
+                history_future = pool.submit(
+                    previous_commits, args, entry.remote_sha, issues=entry.candidates
+                )
+            batch = batch_future.result()
+            history_commits = history_future.result()
+        issues = batch.issues
+        match resolved_default:
+            case KnownBranch(name=known_default):
+                default = known_default
+            case UnknownBranch():
+                default = resolve_branch_name(args.default_branch, batch.default_branch, args.repo)
+        if entry.remote_sha == ZERO:
+            before_proof = commit_proofs(args.repo, ())
+            retained = commit_proofs(args.repo, history_commits)
+        else:
+            before_proof = commit_proofs(args.repo, history_commits)
+            if is_ancestor(args.checkout, ancestor=entry.remote_sha, descendant=entry.local_sha):
+                retained = merge_commit_proofs(newer=entry.outgoing_proof, older=before_proof)
+            else:
+                retained = commit_proofs(
+                    args.repo, commits_of(args.checkout, entry.local_sha, *issue_grep_args(entry.candidates))
+                )
+        open_candidates = [number for number in entry.candidates if issues[number]["state"] != "CLOSED"]
+        revisions_by_number = read_batch_revisions(args.repo, open_candidates, issues, include_revisions=True)
+        evidences_by_number = {
+            number: (
+                evidence_for(issues[number], args.repo, before_proof),
+                evidence_for(issues[number], args.repo, retained),
+            )
+            for number in open_candidates
+        }
+        targets = moved_body_targets(
+            (evidences_by_number[number], revisions_by_number[number])
+            for number in open_candidates
+        )
+        read_body = build_body_reader(args.repo, issues, targets)
         assessed = []
-        for number in candidates:
+        for number in open_candidates:
             issue = issues[number]
-            if issue["state"] == "CLOSED":
-                continue
-            revisions = read_revisions(args.repo, number, issue["userContentEdits"])
-            before = evidence_for(issue, args.repo, before_proof)
-            after = evidence_for(issue, args.repo, retained)
-            read_body = lambda other: read_issue(args.repo, other)["body"]
+            revisions = revisions_by_number[number]
+            before, after = evidences_by_number[number]
             findings = ready_findings(issue, after, revisions, read_body)
             previous = ready_findings(issue, before, revisions, read_body)
             proofs = completion_proofs(issue, after, revisions)
             assessed.append(PushIssue(number=number, url=issue["url"], title=issue["title"],
-                                      findings=tuple(findings), proofs=proofs, closing=number in outgoing_proof.closing,
+                                      findings=tuple(findings), proofs=proofs,
+                                      closing=number in entry.outgoing_proof.closing,
                                       supplies_last_proof=bool(previous) and not findings))
         if assessed:
             plans.append(PushPlan(repo=args.repo, branch=branch, default_branch=default, remote=args.remote,
-                                  tip=local_sha, commits=tuple(pushed), issues=tuple(assessed)))
+                                  tip=entry.local_sha, commits=entry.pushed, issues=tuple(assessed)))
     return plans
 
 
@@ -851,9 +1327,13 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     parsers = {name: commands.add_parser(name)
                for name in ("ready", "sync", "reran", "completed", "duplicate", "out-of-date", "not-planned")}
-    for sub in parsers.values():
+    multi_issue_commands = frozenset({"ready", "sync"})
+    for name, sub in parsers.items():
         sub.add_argument("--repo", required=True)
-        sub.add_argument("--issue", type=int, required=True)
+        if name in multi_issue_commands:
+            sub.add_argument("--issue", action="append", type=int, required=True)
+        else:
+            sub.add_argument("--issue", type=int, required=True)
         sub.add_argument("--remote", default="origin")
     parsers["pre-push"] = commands.add_parser("pre-push")
     parsers["pre-push"].add_argument("remote")

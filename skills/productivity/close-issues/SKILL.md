@@ -28,11 +28,12 @@ that disappeared. Run every command inside a checkout of the repository.
 
 <what-to-do>
 1. **Check it can close.** Run
-   `python3 <folder of this SKILL.md>/scripts/close_issue.py ready --repo OWNER/REPO --issue N`.
+   `python3 <folder of this SKILL.md>/scripts/close_issue.py ready --repo OWNER/REPO --issue N`
+   (repeat `--issue` to check several issues in one batch).
    It lists open sub-issues, unproved lines and lines removed without a
    record. Finish each one, move it under an open parent, or close it with its
-   own reason first. `close_issue.py sync --repo R --issue N` sets the boxes to
-   what has landed.
+   own reason first. `close_issue.py sync --repo R --issue N` (also repeatable
+   with `--issue`) sets the boxes to what has landed.
 2. **Pick the reason from the evidence:**
    - **Completed.** Read the current code and run the check that proves each
      "Done when" line: the passing test, the commit that shipped it, a walk

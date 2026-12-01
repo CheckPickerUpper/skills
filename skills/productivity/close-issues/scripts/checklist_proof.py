@@ -19,7 +19,7 @@ wording, a new line id and `(was #N)`) or `- <id or text>: dropped, <reason>`.
 import difflib
 import re
 from bisect import bisect_left
-from collections.abc import Mapping
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache, cached_property
 from types import MappingProxyType
@@ -59,6 +59,20 @@ class Line:
         return ID_PREFIX.sub("", self.text, count=1) if self.line_id else self.text
 
 
+def parse_box_line(matched: re.Match[str]) -> Line:
+    """Build a Line from an already-matched BOX line."""
+    text = matched["text"].strip()
+    line_id_match = LINE_ID.match(text)
+    sha_match = LINE_SHA.search(text)
+    line_id: str | None = None
+    if line_id_match:
+        line_id = line_id_match["id"]
+    sha: str | None = None
+    if sha_match:
+        sha = sha_match["sha"]
+    return Line(matched["mark"] != " ", text, line_id, sha)
+
+
 @cache
 def checklist(body):
     """The '- [ ]' and '- [x]' lines outside code fences."""
@@ -67,11 +81,10 @@ def checklist(body):
         if FENCE.match(raw):
             fenced = not fenced
             continue
-        match = None if fenced else BOX.match(raw)
-        if match:
-            text = match["text"].strip()
-            line_id, sha = LINE_ID.match(text), LINE_SHA.search(text)
-            found.append(Line(match["mark"] != " ", text, line_id and line_id["id"], sha and sha["sha"]))
+        if not fenced:
+            matched = BOX.match(raw)
+            if matched:
+                found.append(parse_box_line(matched))
     return tuple(found)
 
 
@@ -124,6 +137,26 @@ def commit_proofs(repo, commits):
     return CommitProofs(claims=MappingProxyType({number: MappingProxyType(lines) for number, lines in claims.items()}),
                         mentioned=MappingProxyType({number: tuple(sorted(shas)) for number, shas in mentioned.items()}),
                         referenced=frozenset(referenced), closing=frozenset(closing))
+
+
+def merge_commit_proofs(*, newer: CommitProofs, older: CommitProofs) -> CommitProofs:
+    """Combine two commit proof indexes, keeping newer's commit when both claim the same line."""
+    claims: dict[int, Mapping[str, str]] = {}
+    for number in newer.claims.keys() | older.claims.keys():
+        combined = dict(older.claims.get(number, ()))
+        combined.update(newer.claims.get(number, ()))
+        claims[number] = MappingProxyType(combined)
+    mentioned: dict[int, tuple[str, ...]] = {}
+    for number in newer.mentioned.keys() | older.mentioned.keys():
+        shas = set(older.mentioned.get(number, ()))
+        shas.update(newer.mentioned.get(number, ()))
+        mentioned[number] = tuple(sorted(shas))
+    return CommitProofs(
+        claims=MappingProxyType(claims),
+        mentioned=MappingProxyType(mentioned),
+        referenced=newer.referenced | older.referenced,
+        closing=newer.closing | older.closing,
+    )
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -208,9 +241,11 @@ def without_lines(body, keys):
         elif not fenced and HEADING.match(raw):
             sections.append([raw, [], False])
             continue
-        elif not fenced and BOX.match(raw) and checklist(raw)[0].key in keys:
-            sections[-1][2] = True
-            continue
+        elif not fenced:
+            matched = BOX.match(raw)
+            if matched and parse_box_line(matched).key in keys:
+                sections[-1][2] = True
+                continue
         sections[-1][1].append(raw)
     out = []
     for heading, lines, emptied in sections:
@@ -239,50 +274,140 @@ def changes(body):
     return recorded
 
 
-def reworded(line, current):
+@dataclass(frozen=True, kw_only=True)
+class WordingIndex:
+    """Precomputed current-line wordings and word sets for fast rewording checks."""
+
+    entries: tuple[tuple[str, frozenset[str]], ...]
+    exact: frozenset[str]
+
+
+def index_wordings(lines: Sequence[Line]) -> WordingIndex:
+    """Index current checklist lines once for repeated exact and similarity checks."""
+    wordings = tuple(line.wording for line in lines)
+    entries = tuple((wording, frozenset(wording.split())) for wording in wordings)
+    return WordingIndex(entries=entries, exact=frozenset(wordings))
+
+
+def matches_wording(text: str, index: WordingIndex) -> bool:
+    """Whether text matches any indexed wording directly or with at least REWORD_SIMILARITY."""
+    if text in index.exact:
+        return True
+    text_len = len(text)
+    text_tokens = frozenset(text.split())
+    candidates: list[tuple[int, str]] = []
+    for wording, tokens in index.entries:
+        total = text_len + len(wording)
+        if total == 0:
+            return True
+        if (2.0 * min(text_len, len(wording)) / total) < REWORD_SIMILARITY:
+            continue
+        candidates.append((len(text_tokens & tokens), wording))
+    candidates.sort(key=lambda pair: pair[0], reverse=True)
+    for _overlap, wording in candidates:
+        matcher = difflib.SequenceMatcher(None, text, wording)
+        if (
+            matcher.real_quick_ratio() >= REWORD_SIMILARITY
+            and matcher.quick_ratio() >= REWORD_SIMILARITY
+            and matcher.ratio() >= REWORD_SIMILARITY
+        ):
+            return True
+    return False
+
+
+def reworded(line: Line, current: Sequence[Line]) -> bool:
     """Whether an id-less line that left the body lives on as a current line, reworded or
     given a line id."""
-    return any(difflib.SequenceMatcher(None, line.text, other.wording).ratio() >= REWORD_SIMILARITY
-               for other in current)
+    return matches_wording(line.text, index_wordings(current))
+
+
+def removed_unproved_lines(
+    evidences: Sequence[Evidence],
+    revisions: Sequence[str],
+) -> Iterator[Line]:
+    """Yield each unique earlier checklist line removed without proof across evidences or rewording."""
+    if not evidences or not revisions:
+        return
+    current = evidences[0].lines
+    keys = {line.key for line in current}
+    wordings = index_wordings(current)
+    seen: set[str] = set()
+    for revision in revisions:
+        for line in checklist(revision):
+            if line.key in keys or line.key in seen:
+                continue
+            seen.add(line.key)
+            if all(evidence.proof_of(line) for evidence in evidences):
+                continue
+            if line.line_id is None and matches_wording(line.text, wordings):
+                continue
+            yield line
+
+
+def moved_body_targets(
+    entries: Iterable[tuple[Sequence[Evidence], Sequence[str]]],
+) -> tuple[int, ...]:
+    """Collect unique target issue numbers referenced by moved-to records for removed unproved lines."""
+    targets: list[int] = []
+    for evidences, revisions in entries:
+        if not evidences or not revisions:
+            continue
+        moved_keys: dict[str, int] = {}
+        for key, (moved_to, _why) in changes(evidences[0].body).items():
+            match moved_to:
+                case int() as destination:
+                    moved_keys[key] = destination
+                case None:
+                    continue
+        if not moved_keys:
+            continue
+        for line in removed_unproved_lines(evidences, revisions):
+            match moved_keys.get(line.key):
+                case int() as destination:
+                    targets.append(destination)
+                case None:
+                    continue
+    return tuple(dict.fromkeys(targets))
 
 
 def removed_findings(evidence, revisions, read_body):
     """(kind, message) for every line an earlier revision had that the body lost
     without proof or a record. read_body(number) returns another issue's body."""
     me = f"#{evidence.number}"
-    current = evidence.lines
-    keys = {line.key for line in current}
     recorded = changes(evidence.body)
-    seen, found = set(), []
-    for revision in revisions:
-        for line in checklist(revision):
-            if line.key in keys or line.key in seen:
-                continue
-            seen.add(line.key)
-            if (line.line_id is None and reworded(line, current)) or evidence.proof_of(line):
-                continue
-            moved_to, why = recorded.get(line.key, (None, None))
-            if moved_to is not None:
-                if not carries(read_body(moved_to), line, evidence.number):
-                    found.append(("moved-missing", f"{me} records '{line.key}' as moved to #{moved_to},"
-                                  f" but #{moved_to} has no line '{line.key}'"))
-            elif not why:
-                found.append(("removed-unrecorded", f"{me} lost the line '{line.text}' with no proof and no"
-                              f" record; restore it, or add '- {line.key}: moved to #M' or"
-                              f" '- {line.key}: dropped, <reason>' under '## Checklist changes'"))
+    found = []
+    for line in removed_unproved_lines((evidence,), revisions):
+        moved_to, why = recorded.get(line.key, (None, None))
+        match moved_to:
+            case int() as destination:
+                if not carries(read_body(destination), line, evidence.number):
+                    found.append(("moved-missing", f"{me} records '{line.key}' as moved to #{destination},"
+                                  f" but #{destination} has no line '{line.key}'"))
+            case None:
+                if not why:
+                    found.append(("removed-unrecorded", f"{me} lost the line '{line.text}' with no proof and no"
+                                  f" record; restore it, or add '- {line.key}: moved to #M' or"
+                                  f" '- {line.key}: dropped, <reason>' under '## Checklist changes'"))
     return found
 
 
 def with_derived_ticks(evidence):
     """The body with every box set to what the evidence proves."""
     out, fenced = [], False
-    for raw in (evidence.body or "").splitlines():
+    body = evidence.body or ""
+    for raw in body.splitlines():
         if FENCE.match(raw):
             fenced = not fenced
-        match = None if fenced else BOX.match(raw)
-        if match:
-            line = checklist(raw)[0]
-            mark = "x" if evidence.proof_of(line) else " "
-            raw = raw[:match.start("mark")] + mark + raw[match.end("mark"):]
+        if not fenced:
+            matched = BOX.match(raw)
+            if matched:
+                line = parse_box_line(matched)
+                mark = " "
+                if evidence.proof_of(line):
+                    mark = "x"
+                raw = raw[:matched.start("mark")] + mark + raw[matched.end("mark"):]
         out.append(raw)
-    return "\n".join(out) + ("\n" if (evidence.body or "").endswith("\n") else "")
+    suffix = ""
+    if body.endswith("\n"):
+        suffix = "\n"
+    return "\n".join(out) + suffix
