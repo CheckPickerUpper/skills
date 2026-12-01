@@ -70,8 +70,6 @@ that disappeared. Run every command inside a checkout of the repository.
      won't fix is the owner's call too. Ask them, then quote their answer:
      `close_issue.py not-planned --repo R --issue N --owner-said "<their words>"`.
      Age, noise and "nobody has touched it" are never reasons.
-3. **A decision issue** closes as completed once its answer is written under
-   `## Decision` in the body; `ready` refuses it until then.
 
 **Install one pre-push check per repository unless a shared dispatcher already runs it,** so a `Closes #N` commit
 cannot close an issue on push while the script would refuse it. Add this line
