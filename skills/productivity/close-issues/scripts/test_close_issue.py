@@ -30,13 +30,12 @@ from close_issue import (
 )
 
 
-def issue(number=7, state="OPEN", reason=None, body="", labels=(), parent=None,
+def issue(number=7, state="OPEN", reason=None, body="", parent=None,
           children=(), duplicate_of=None):
     return {
         "id": f"I_{number}", "number": number, "title": f"Issue {number}",
         "url": f"https://github.com/{REPO}/issues/{number}", "state": state,
         "stateReason": reason, "body": body,
-        "labels": {"nodes": [{"name": name} for name in labels]},
         "parent": parent,
         "subIssues": {"nodes": [
             {"id": f"I_{n}", "number": n, "title": f"Child {n}",
@@ -85,11 +84,6 @@ class Ready(unittest.TestCase):
         self.assertEqual(kinds(found), ["open-sub-issue", "unticked"])
         self.assertIn("#8", found[0][1])
 
-    def test_decision_without_its_answer_cannot_close(self):
-        self.assertEqual(kinds(ready(issue(labels=["needs-decision"]))), ["no-decision"])
-        self.assertEqual(kinds(ready(issue(labels=["needs-decision"], body="## Decision\n\n"))), ["no-decision"])
-        self.assertEqual(ready(issue(labels=["needs-decision"], body="## Decision\n\nYes.")), [])
-
 
 REPRO = ("## Steps to reproduce\n\n```sh\n# start from a clean checkout\n"
          "example-app import fixtures/empty.csv\n```\n\nIt crashes with KeyError.\n\n## Done when\n\n- [x] imports: it imports\n")
@@ -98,6 +92,11 @@ IMPORT_FIX = [("a1b2c3d4e5f6", "Import an empty CSV\n\nPart of #7: imports")]
 
 def rerun(ran, result, saw="it printed 0 rows imported"):
     return f"\n## Reproduction rerun\n\n- Ran: {ran}\n- Saw: {saw}\n- Result: {result}\n"
+
+
+# A bug with no checklist, proved complete by its fixed rerun alone.
+FIXED_BUG = ("## Steps to reproduce\n\n```sh\nexample-app import fixtures/empty.csv\n```\n"
+             + rerun("example-app import fixtures/empty.csv", "fixed"))
 
 
 class Reproduction(unittest.TestCase):
@@ -180,10 +179,10 @@ class StandInGitHub:
 
 class CompletedProof(unittest.TestCase):
     def test_unreadable_edit_history_cannot_establish_completion(self):
-        item = issue(labels=["needs-decision"], body="## Decision\n\nUse the documented input.\n")
+        item = issue(body=FIXED_BUG)
         item["userContentEdits"] = {"nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": None}}
         github = StandInGitHub(item)
-        argv = ["completed", "--repo", REPO, "--issue", "7", "--proof", "https://example.invalid/decision"]
+        argv = ["completed", "--repo", REPO, "--issue", "7", "--proof", "https://example.invalid/commit/abc1234"]
         error = io.StringIO()
         with mock.patch.object(close_issue, "gh", github), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error):
             self.assertNotEqual(close_issue.main(argv), 0)
@@ -205,8 +204,7 @@ class CompletedProof(unittest.TestCase):
             self.assertEqual(close_issue.main(argv), 0)
 
     def test_closing_again_keeps_earlier_proof_and_adds_no_duplicate(self):
-        github = StandInGitHub(issue(labels=["needs-decision"],
-                                    body="## Decision\n\nUse the documented input.\n\n## Proof\n\n- first close: c0ffee1\n"))
+        github = StandInGitHub(issue(body=FIXED_BUG + "\n## Proof\n\n- first close: c0ffee1\n"))
         self.complete(github, "second close: deadbee")
         self.complete(github, "second close: deadbee")
         self.assertEqual(close_issue.section_lines(github.item["body"], "## Proof"),
@@ -265,8 +263,8 @@ class Milestone(unittest.TestCase):
         self.assertIsNone(finished_milestone({**issue(), "milestone": None}))
 
 
-def lines_issue(body, labels=()):
-    return issue(number=1962, body=body, labels=labels)
+def lines_issue(body):
+    return issue(number=1962, body=body)
 
 
 CLEANSE = "## Done when\n\n- [x] cleanse: Cleanse effects\n- [ ] heal: Heal a fighter\n"
@@ -303,11 +301,6 @@ class EarnedTicks(unittest.TestCase):
     def test_a_proof_line_with_a_link_proves_its_line(self):
         body = CLEANSE + "\n## Proof\n\n- cleanse: walked it https://example.com/clip\n- heal: it works\n"
         self.assertEqual(kinds(line_findings(ev(lines_issue(body)))), ["unticked"])
-
-    def test_a_decision_proves_its_own_lines(self):
-        body = "## Decision\n\nShip it.\n\n## Done when\n\n- [x] chosen: One option is chosen\n"
-        self.assertEqual(line_findings(ev(lines_issue(body, labels=["decision"]))), [])
-        self.assertEqual(kinds(line_findings(ev(lines_issue(body)))), ["ticked-unproven"])
 
     def test_derived_ticks_untick_hand_ticks_and_tick_proved_lines(self):
         commits = [("c0ffee1234", "Part of #1962: heal")]
@@ -427,6 +420,6 @@ class ProgressReferences(unittest.TestCase):
             with self.subTest(reference=reference):
                 evidence = Evidence(number=7, repo=REPO,
                                     commits=commit_proofs(REPO, (("abcdef0123", f"Part of #7: read\n\n{reference}"),)),
-                                    body="- [ ] read: read the input\n- [ ] write: write the output", decided=False)
+                                    body="- [ ] read: read the input\n- [ ] write: write the output")
                 self.assertEqual(kinds(line_findings(evidence)), ["unticked"])
                 self.assertIn("write: write the output", line_findings(evidence)[0][1])

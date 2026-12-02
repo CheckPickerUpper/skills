@@ -6,8 +6,7 @@ its box was ticked by hand:
 - a landed commit names the line: `Part of #N: <line id>` (or `Closes #N: <id>`,
   several ids separated by commas);
 - the line ends with a commit hash, `(abc1234)`, of a landed commit that names #N;
-- a `## Proof` line `- <line id>: <link>` records a link a person can open;
-- on a decision issue, the `## Decision` section answers it.
+- a `## Proof` line `- <line id>: <link>` records a link a person can open.
 
 A line id is the lowercase word before the first colon: `- [ ] cleanse: Cleanse
 effects`. Every line that ever appeared in the body, read from its edit history,
@@ -166,7 +165,6 @@ class Evidence:
     repo: str
     commits: CommitProofs
     body: str
-    decided: bool
 
     @cached_property
     def lines(self):
@@ -183,8 +181,6 @@ class Evidence:
 
     def proof_of(self, line):
         """How the line is proved, or None."""
-        if self.decided:
-            return "the ## Decision section"
         sha = self.commits.claims.get(self.number, {}).get(line.line_id)
         if sha:
             return f"commit {sha[:10]}"

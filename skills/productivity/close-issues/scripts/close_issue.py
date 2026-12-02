@@ -87,7 +87,6 @@ RULE = (
     " with a reproduction closes as completed only once a recorded rerun of that"
     " reproduction shows it fixed; tests that pass are not that rerun."
 )
-DECISION_LABEL = re.compile(r"decision", re.IGNORECASE)
 REPRO_HEADING = re.compile(
     r"^#{1,6}\s+(steps to reproduce|how to reproduce|to reproduce|reproduce|reproduction( steps)?"
     r"|repro( steps)?)\s*:?\s*$", re.IGNORECASE)
@@ -99,7 +98,6 @@ SHELL_LANGS = {"sh", "bash", "zsh", "fish", "shell", "console", "shell-session",
 RESULTS = {"fixed": "fixed", "still-fails": "still fails"}
 ISSUE_CORE_FIELDS = """
   title url stateReason body
-  labels(first: 30) { nodes { name } }
   parent { number title url state }
   subIssues(first: 100) { nodes { id number title url state } pageInfo { hasNextPage endCursor } }
   duplicateOf { number url }
@@ -145,13 +143,8 @@ def with_section(body, heading, content):
     return f"{trimmed}\n\n{heading}\n\n{content}\n".lstrip("\n")
 
 
-def is_decision(issue):
-    return any(DECISION_LABEL.search(label["name"]) for label in issue["labels"]["nodes"])
-
-
 def evidence_for(issue, repo, commits):
-    decided = is_decision(issue) and any(line.strip() for line in section_lines(issue["body"], "## Decision"))
-    return Evidence(number=issue["number"], repo=repo, commits=commits, body=issue["body"] or "", decided=decided)
+    return Evidence(number=issue["number"], repo=repo, commits=commits, body=issue["body"] or "")
 
 
 def open_pieces(issue, evidence, revisions=(), read_body=None):
@@ -264,11 +257,9 @@ def ready_findings(issue, evidence, revisions=(), read_body=None):
     found = open_pieces(issue, evidence, revisions, read_body)
     if issue["state"] == "CLOSED" and issue["stateReason"] != "COMPLETED":
         found.append(("already-closed", f"#{issue['number']} is already closed as {issue['stateReason']}; reopen it first"))
-    if is_decision(issue) and not evidence.decided:
-        found.append(("no-decision", f"#{issue['number']} is a decision issue with no recorded answer under '## Decision'"))
     found += rerun_findings(issue)
     if not found and not completion_proofs(issue, evidence, revisions):
-        found.append(("no-completion-proof", f"#{issue['number']} has no checklist proof, recorded decision or fixed reproduction establishing completion"))
+        found.append(("no-completion-proof", f"#{issue['number']} has no checklist proof or fixed reproduction establishing completion"))
     return found
 
 
@@ -277,8 +268,6 @@ def completion_proofs(issue, evidence, revisions):
     lines = {line.key: line for revision in reversed(revisions) for line in checklist(revision)}
     lines.update((line.key, line) for line in evidence.lines)
     proofs = [(line.key, proof) for line in lines.values() if (proof := evidence.proof_of(line))]
-    if evidence.decided:
-        proofs.append(("decision", "the ## Decision section"))
     heading, reproduced = reproduction(evidence.body)
     if heading and any(line.strip() for line in reproduced) and not rerun_findings(issue):
         proofs.append(("reproduction", f"the recorded rerun: {recorded_rerun(evidence.body)}"))
