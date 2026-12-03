@@ -1,6 +1,6 @@
 ---
 name: write-tests
-description: "Use every time a test is proposed, or about to be written, edited, kept or deleted, in any language and any test framework: a unit, integration, scene, story, snapshot or end-to-end test, a fixture, a factory, a test double, a parametrized table, or a regression test for a bug fix. Also use before asking the user whether to write a test, and when auditing or pruning a suite. A test exists only when the user asked for it and stated the rule it checks; it checks that rule in every situation the rule covers, and its expected results come from the user's words, never from the code. Lists the tests agents write that check nothing, and how to audit a suite for them."
+description: "Use every time a test is proposed, or about to be written, edited, kept or deleted, in any language and any test framework: a unit, integration, scene, story, snapshot or end-to-end test, a test that drives a web page, window or phone screen, a fixture, a factory, a test double, a parametrized table, or a regression test for a bug fix. Also use before asking the user whether to write a test, and when auditing or pruning a suite. A test exists only when the user asked for it and stated the rule it checks; it checks that rule in every situation the rule covers, and its expected results come from the user's words, never from the code. Lists the tests agents write that check nothing, and how to audit a suite for them."
 metadata:
   when: "proposing, writing, editing, keeping or deleting a test, or auditing a suite"
   situation: Writing code
@@ -105,9 +105,46 @@ and lint checks, and the tests that already exist.
   range runs in seconds. Small never means fewer situations. Wait for the event
   the test needs (a process exit, a written row, a listener accepting), never
   for a fixed number of seconds. Build expensive setup once and share it.
+  A path test, below, is the one test that starts the whole app.
 
 For a bug fix the user asked to have tested, the test is written first and
 must fail on the code before the fix.
+
+## A test through the interface is a path test
+
+A test that drives an app's interface, whether a web page, a desktop window or
+a phone screen, is a **path test**: it takes one whole path a user takes, from
+where they start to the result they came for, such as signing up and reaching
+the dashboard, or importing a file and opening it. Its rule is that path in
+the user's words: each step they take and what they see after it.
+
+- **Run the app as it ships.** Build it the way a release is built, start it
+  the way a user starts it, and run it against its real backend and a scratch
+  copy of its data. Replace only what "Replace only what the test cannot own"
+  allows.
+- **Find each control by its role and the name the user reads:** the button
+  named "Open attachment", the text box labelled "Email". Markup, class names,
+  test ids, XPath and screen position change when the screen is restyled while
+  the user's path stays the same.
+- **After each step, assert what the user sees, found the same way:** the
+  heading, the row, the message, where focus moved, whether a control can be
+  pressed. Two visible controls with the same name fail the test.
+- **Check the rule's situations in process, and the hand-offs in the path
+  test.** Every situation of the rule is checked at the logic's own entry
+  point, in milliseconds. The path test checks that the parts of the app pass
+  the user's work along: the screen sends what the backend expects, and shows
+  what the backend sends back. Write one per path whose steps run different
+  code, so path tests stay few, and run them only when a file they read
+  changed.
+
+Every other interface test checks the screen apart from the path: rendering
+one component, asserting its markup, snapshotting a screen, or pressing one
+control by itself. Those break when the screen is restyled while the path
+still works, and pass while the path is broken, so the path test replaces
+them. How a screen looks and moves is judged by eye.
+
+A path test is a test like any other: it exists only when the user asked for
+it, and its steps and expected results come from the user's words.
 
 ## Tests agents write that check nothing
 
@@ -121,6 +158,9 @@ must fail on the code before the fix.
 | Tests diagnostics, logging, developer-only commands, test tooling or the test runner | Nothing, unless the user asked for that test |
 | Compares new code step by step against an older version or prototype | Nothing. Once the user accepted the new code, the old version is not a spec |
 | Asserts appearance or feel: layout, animation, geometry, pacing | Nothing. The user judges those by eye |
+| Renders one component or screen, asserts its markup, or snapshots it | A path test through the running app |
+| Finds a control by markup, class name, test id, XPath or position | Its role and the name the user reads |
+| Feeds the screen a backend event the test wrote, and calls itself end-to-end | A path test against the real backend; the hand-fed test is named for the screen logic it checks |
 | Asserts a mock or spy was called | Assert the result the call was for: the payload sent, the state it left |
 | Snapshot of a constant or a config value | Nothing |
 | Re-checks what the type checker already refuses | Nothing. The compiler is the test |
