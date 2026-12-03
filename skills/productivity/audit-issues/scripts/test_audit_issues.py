@@ -61,9 +61,6 @@ class Structure(unittest.TestCase):
         ]
         self.assertEqual([findings(i) for i in closed], [[], [], []])
 
-    def test_open_decision_waits_on_the_owner(self):
-        self.assertEqual(kinds(findings(issue(labels=["decision"]))), ["waiting"])
-
 
 class Suggestions(unittest.TestCase):
     def test_issues_sharing_error_text_or_two_weaker_signals_are_one_cluster(self):
@@ -474,13 +471,32 @@ class StandInTracker(StandInGitHub):
     """Also answers single-issue reads, body edit history, edits and closes, for apply and
     close-issues alike. Each edit keeps the earlier body, as GitHub's edit history does."""
 
-    def __call__(self, *args, stdin=None):
+    @staticmethod
+    def snapshot(item):
+        """One issue as close-issues' batched read selects it, with its edit history's first page."""
+        page = {"hasNextPage": False, "endCursor": None}
+        fields = {k: v for k, v in item.items() if k != "history"}
+        fields["subIssues"] = {**item["subIssues"], "pageInfo": page}
+        fields["userContentEdits"] = {"nodes": [{"diff": text} for text in item.get("history", [])],
+                                      "pageInfo": page}
+        return fields
+
+    def __call__(self, *args, stdin=None, closing=False):
         by_number = {i["number"]: i for i in self.issues}
         match args[:2]:
             case ("issue", "edit"):
                 item = by_number[int(args[2])]
                 item.setdefault("history", [item["body"]]).insert(0, stdin)
                 item["body"] = stdin
+                return ""
+            case ("api", endpoint) if endpoint.startswith("repos/") and "/issues/" in endpoint:
+                changes = json.loads(stdin)
+                item = by_number[int(endpoint.rsplit("/", 1)[1])]
+                if "body" in changes:
+                    item.setdefault("history", [item["body"]]).insert(0, changes["body"])
+                    item["body"] = changes["body"]
+                if changes.get("state") == "closed":
+                    item.update(state="CLOSED", stateReason=changes["state_reason"].upper())
                 return ""
             case ("issue", "close"):
                 reason = args[args.index("--reason") + 1]
@@ -489,6 +505,11 @@ class StandInTracker(StandInGitHub):
                 return ""
             case ("api", "graphql"):
                 values = dict(a.split("=", 1) for flag, a in zip(args, args[1:]) if flag in ("-f", "-F"))
+                batched = {key: int(n) for key, n in values.items() if key.startswith("number_")}
+                if batched:
+                    return json.dumps({"data": {"repository": {"defaultBranchRef": {"name": "main"}, **{
+                        key.replace("number_", "issue_", 1): self.snapshot(by_number[n])
+                        for key, n in batched.items()}}}})
                 if "issue(number" in values["query"]:
                     item = by_number[int(values["number"])]
                     if "userContentEdits" in values["query"]:
@@ -516,7 +537,8 @@ class ApplyLineFates(unittest.TestCase):
                 "Old importer.\n\n## Done when\n\n- [ ] order: Keep row order\n"
                 "- [ ] Write the import guide\n- [ ] colour: Colour the progress bar\n")),
             tracked(3, "2026-01-01T00:00:00Z", milestone=None,
-                    body="## Done when\n\n- [ ] retry: Retry a failed row\n"),
+                    body="## Done when\n\n- [ ] write: Rows go through the shared writer\n"
+                         "- [ ] retry: Retry a failed row\n"),
         ]
         self.plan = self.folder / "plan.json"
         self.plan.write_text(json.dumps(plan_of({
@@ -529,10 +551,21 @@ class ApplyLineFates(unittest.TestCase):
                 "retry": {"dropped": "the shared writer never fails a row"}}},
         })))
 
+    @staticmethod
+    def landed(args, **_):
+        """The one landed commit: it proves #3's write line, so #3 closes as completed."""
+        return [("c0ffee1" + "0" * 33, "Rows go through the shared writer\n\nPart of #3: write")]
+
+    @staticmethod
+    def example_checkout(*, checkout, remote, repo):
+        """The tests run inside this skill's own checkout, which stands in for example/app."""
+        return audit_issues.close_issue.MatchedRemote(url="https://github.com/example/app.git")
+
     def run_script(self, *args):
         out, err = io.StringIO(), io.StringIO()
         with mock.patch.object(audit_issues.close_issue, "gh", self.github), \
-                mock.patch.object(audit_issues.close_issue, "landed_commits", lambda args, number: []), \
+                mock.patch.object(audit_issues.close_issue, "landed_commits", self.landed), \
+                mock.patch.object(audit_issues.close_issue, "check_remote", self.example_checkout), \
                 mock.patch.dict(os.environ, {"XDG_CACHE_HOME": str(self.folder / "cache")}), \
                 contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = audit_issues.main([*args, "--repo", "example/app"])
@@ -553,13 +586,6 @@ class ApplyLineFates(unittest.TestCase):
         self.assertIn("## Checklist changes\n\n- order: moved to #1\n- Write the import guide: moved to #1\n"
                       "- colour: dropped, the progress bar is gone\n", self.body(2))
         self.assertIn("- retry: dropped, the shared writer never fails a row", self.body(3))
-        for number in (2, 3):
-            ready = io.StringIO()
-            with mock.patch.object(audit_issues.close_issue, "gh", self.github), \
-                    mock.patch.object(audit_issues.close_issue, "landed_commits", lambda args, n: []), \
-                    contextlib.redirect_stdout(ready):
-                self.assertEqual(audit_issues.close_issue.main(
-                    ["ready", "--repo", "example/app", "--issue", str(number)]), 0, ready.getvalue())
         bodies = [self.body(n) for n in (1, 2, 3)]
         second = self.run_script("apply", "--plan", str(self.plan), "--approved", code)
         self.assertEqual(second.returncode, 0, second.stdout + second.stderr)

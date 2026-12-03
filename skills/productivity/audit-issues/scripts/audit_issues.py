@@ -52,8 +52,7 @@ CLOSE_ISSUES = Path(__file__).resolve().parents[2] / "close-issues" / "scripts"
 sys.path.insert(0, str(CLOSE_ISSUES))
 try:
     import close_issue
-    from close_issue import has_section, is_decision
-    from checklist_proof import HEADING, ID, LINE_ID, carries, change_record, changes, checklist, moved_line, unproved_lines, without_lines
+    from checklist_proof import HEADING, ID, LINE_ID, carries, change_record, changes, checklist, commit_proofs, moved_line, unproved_lines, without_lines
 except ModuleNotFoundError as error:
     raise SystemExit(f"audit_issues.py reads checklists and closes through the close-issues skill,"
                      f" expected at {CLOSE_ISSUES}: {error}") from error
@@ -83,7 +82,6 @@ ISSUE_FIELDS = """
 FIXES = {
     "closed-parent": "Move each under an open parent, or make it a top-level issue.",
 }
-WAITING = "Waiting on the owner (report these; an audit never answers them):"
 
 PATH = re.compile(r"(?<![\w/.-])(?:[\w.-]+/)+[\w.-]+\.[A-Za-z]{1,6}\b")
 NAME = re.compile(r"`([A-Za-z_][\w.:-]{3,60})`")
@@ -164,8 +162,8 @@ def open_parent(issue):
 # Structural findings.
 
 def findings(issue):
-    """(kind, message) pairs for one open issue: structural findings and decisions waiting on
-    the owner. A closed issue has none: an audit never reopens, edits or checks one."""
+    """(kind, message) pairs for one open issue's structural findings. A closed issue has none:
+    an audit never reopens, edits or checks one."""
     if issue["state"] != "OPEN":
         return []
     me = f"#{issue['number']} {issue['title']}"
@@ -173,8 +171,6 @@ def findings(issue):
     parent = issue["parent"]
     if parent and parent["state"] != "OPEN":
         found.append(("closed-parent", f"{me} is open under closed parent #{parent['number']}"))
-    if is_decision(issue) and not has_section(issue["body"], "## Decision"):
-        found.append(("waiting", f"{me} waits on the owner's decision"))
     return found
 
 
@@ -377,15 +373,15 @@ def closing_evidence(plan, issues, repo, commits_of):
     by_number = {i["number"]: i for i in issues}
     return {number: close_issue.evidence_for(
                 by_number[number], repo,
-                commits_of(number) if checklist(by_number[number]["body"]) else [])
+                commit_proofs(repo, commits_of(number) if checklist(by_number[number]["body"]) else []))
             for number, verdict in verdicts_of(plan).items()
             if verdict.get("verdict") in FATED and number in by_number}
 
 
 def landed_commits_of(repo):
     """Reads landed commits from the current checkout, as close_issue.py does when apply runs it."""
-    where = argparse.Namespace(repo=repo, checkout=".", branch=None)
-    return lambda number: close_issue.landed_commits(where, number)
+    where = argparse.Namespace(repo=repo, checkout=".", branch=None, remote="origin")
+    return lambda number: close_issue.landed_commits(where, issues=[number])
 
 
 def plan_findings(plan, issues, proofs=None):
@@ -919,11 +915,6 @@ def scan(args):
             print(f"\n{fix}")
             for message in messages:
                 print(f"  - {message}")
-    waiting = [m for k, m in found if k == "waiting"]
-    if waiting:
-        print(f"\n{WAITING}")
-        for message in waiting:
-            print(f"  - {message}")
     scope = in_scope({"milestone": args.milestone}, issues)
     titles = {i["number"]: i["title"] for i in issues}
     over = {m: c for m, c in milestone_sizes(scope).items() if c > MAX_CAUSES}
@@ -948,7 +939,7 @@ def scan(args):
         print("\nCheck the premise: each asks for what reads like a workaround (is there a proper fix?):")
         for number, word in hints:
             print(f"  - #{number} {titles[number]} ({word})")
-    if any(k != "waiting" for k, _ in found):
+    if found:
         return EXIT_FINDINGS
     print(f"\n{args.repo}: {len(issues)} issues read; no open issue sits under a closed parent.")
     return 0
