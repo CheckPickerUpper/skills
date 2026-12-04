@@ -1,5 +1,13 @@
 # checkpickerupper-skills
 
+## 4.1.1
+
+### Patch Changes
+
+- [`bb156c2`](https://github.com/CheckPickerUpper/skills/commit/bb156c2579a740dbc463523958ea8ae38efbaddf) **`audit-issues`** runs again with the current `close-issues`.
+
+  Since `close-issues` stopped handling decision issues and began reading every issue's landed commits once, `audit-issues` refused to start: it imported a procedure `close-issues` had removed. It now starts, `plan` checks each closing issue's checklist lines against the landed commits, and `apply` closes through `close-issues` as before.
+
 ## 4.1.0
 
 ### Minor Changes
