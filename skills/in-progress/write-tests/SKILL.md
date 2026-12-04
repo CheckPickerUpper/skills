@@ -29,7 +29,9 @@ repeats the implementation.
 
 <what-to-do>
 1. **Find the user's request for this test.** Quote it: the message, issue
-   line or spec where the user asked for the test and stated its rule. With
+   line or spec where the user asked for the test and stated its rule. A
+   given-when-then scenario the user approved together with a decision about
+   what the product does is that request, and its words are the rule. With
    no request, write no test. Ask the user instead, and let them decide. The
    question says in plain words:
    - the rule the test checks, every member it applies to and the range of
