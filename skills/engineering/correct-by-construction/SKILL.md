@@ -71,6 +71,12 @@ per finding: if the class recurs, the fix is a type, not a new script.
 - **Replace padding with ownership.** When code says "just in case", find the
   writer that makes the case possible. Keep a defensive boundary only at a real
   external or hostile boundary whose input cannot be removed at the source.
+- **Never rush.** Everything a change needs in order to be correct is part of
+  the change, not a delay before it: a foundation fixed first, another review
+  round, a proof, a redesign when a new site of the class turns up. Never skip,
+  defer, shorten or route around any of it to make progress look faster or to
+  start the next thing sooner. When asked why work is slow, name what each
+  remaining part makes impossible.
 
 ## Search for implicit state machines
 
