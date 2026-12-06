@@ -56,7 +56,6 @@ General workflow tools.
 | [be-concise](./skills/productivity/be-concise/SKILL.md) | Your agent's replies are pretentious and long-winded, and you want only what you need to know. Especially useful at the end of a long day, when your brain hurts. | `/cut-extraneous-load say that again without the filler` |
 | [dependency-trace](./skills/productivity/dependency-trace/SKILL.md) | Before building a feature, to work out what has to exist first and in what order. | `/dependency-trace what does checkout depend on?` |
 | [issues-to-outcomes](./skills/productivity/issues-to-outcomes/SKILL.md) | You are writing a status update or end-of-day summary and want it to say what changed for the reader, not list issue titles. | `/issues-to-outcomes what landed this week` |
-| [make-diagram](./skills/productivity/make-diagram/SKILL.md) | You need a diagram (flowchart, system map, pipeline) that someone new can read. | `/make-diagram how a payment goes from cart to receipt` |
 | [settle-blockers](./skills/productivity/settle-blockers/SKILL.md) | An issue is marked as blocked by another issue and you want to know whether it really has to wait. | `/settle-blockers OWNER/REPO#88` |
 | [to-issues-clearly](./skills/productivity/to-issues-clearly/SKILL.md) | You are turning a plan, bug report or audit into GitHub issues and want titles you can understand without opening them. | `/to-issues-clearly turn this plan into issues` |
 
