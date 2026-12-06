@@ -30,15 +30,20 @@ repeats the implementation.
 <what-to-do>
 1. **Find the user's request for this test.** Quote it: the message, issue
    line or spec where the user asked for the test and stated its rule. With
-   no request, write no test. Ask the user instead, and let them decide. The
-   question says in plain words:
-   - the rule the test checks, every member it applies to and the range of
-     situations it checks it in, such as "every checkout, guest and
-     registered, for every order total from $0 to $500, in every region, with
-     and without a coupon";
-   - what the user would see go wrong without it, naming only failures that
-     some situation in that range shows;
-   - how long it takes to run.
+   no request, write no test. Ask the user instead, and let them decide. Give
+   only the facts needed to say yes or no:
+   - what breaks for the user without this test (naming only failures that the
+     proposed range catches) and the rule and range of situations checked
+     (such as "every checkout, guest and registered, for every order total
+     from $0 to $500, in every region, with and without a coupon");
+   - the catch: how long it runs **and when the user pays that time** (every
+     push, only when related files change, or manual), any visible desktop or
+     resource impact, and any setup shortcut (such as saved starting state)
+     with what that shortcut skips and what avoiding it costs;
+   - what happens if the user says no (untested until checked by hand, or a
+     different test scope).
+   Do not narrate step 3's break check or list neutral internal process counts
+   that do not affect the decision.
 2. **Take the rule from the user's words.** An issue's acceptance line, its
    title, or an example the user gives, is one sighting of the rule. Name the
    rule it is a case of, then its range from the code:

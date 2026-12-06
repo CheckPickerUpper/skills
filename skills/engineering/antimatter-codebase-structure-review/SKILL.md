@@ -347,58 +347,25 @@ name appears.
 - Preserve a clean approval as the correct result when no finding survives
   refutation.
 
-## Output contract
+## Report facts
 
-Use this shape:
+Include these domain facts (using the reader's standard reply format rather
+than a fixed template or wide table):
 
-## Structural review
-
-Mode: commit, PR/branch, selected area, or entire codebase
-Scope: ...
-Baseline: ... or no historical comparison
-Intent: ... or unavailable
-Standards: ...
-Work state: analysis only
-
-### Current shape
-
-...
-
-### Coverage
-
-| Dimension | Status | Evidence or reason |
-|---|---|---|
-| Hierarchy and nesting | clean / findings / unavailable | ... |
-| Naming clarity | clean / findings / unavailable | ... |
-| Ownership and cohesion | clean / findings / unavailable | ... |
-| Dependency shape | clean / findings / unavailable | ... |
-| Growth readiness | clean / findings / unavailable | ... |
-| Intent fit | clean / findings / unavailable | ... |
-| Correct-by-construction structure | clean / findings / unavailable | ... |
-
-### Findings
-
-For each survivor, include:
-
-- Rank and verdict.
-- Location.
-- Observation.
-- Defect removed.
-- Current → proposed.
-- Evidence and growth impact.
-- Preservation basis.
-- Blast radius.
-- Cost and timing.
-
-### Growth projection
-
-Show only evidence-backed scenarios. Include the current placement and the
-projected placement when the tree materially clarifies the decision.
-
-### Verdict
-
-Approve, approve with suggestions, block, fix now, prepare later, or leave
-as-is. Explain the decision in one concise paragraph.
+- **Scope and context:** review mode, scope, baseline (or none), intent (or
+  unavailable), standards checked, and the current shape.
+- **Dimension coverage:** status (`clean`, `findings`, or `unavailable`) and
+  evidence or reason for all seven dimensions (hierarchy and nesting, naming
+  clarity, ownership and cohesion, dependency shape, growth readiness, intent
+  fit, correct-by-construction structure).
+- **Surviving findings:** for each survivor, give its rank and verdict,
+  location, observation, defect removed, current -> proposed change, evidence
+  and growth impact, preservation basis, blast radius, and cost/timing.
+- **Growth projection:** only evidence-backed scenarios, with current vs.
+  projected placement when a tree clarifies the decision.
+- **Verdict:** approve, approve with suggestions, block, fix now, prepare
+  later, or leave as-is, with the reason in one concise sentence or short
+  block.
 
 Completion criterion: a reader can verify the scope, current shape, complete
 dimension coverage, every surviving finding, and the verdict without

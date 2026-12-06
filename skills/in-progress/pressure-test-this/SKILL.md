@@ -34,7 +34,7 @@ design; an invented problem is a failure of this skill.
    same request harmless by keying it on the request's own identity; give
    each fact one owner. "Add a retry", "log a warning" or "remember to check"
    is not a fix.
-5. **Report** in the format below.
+5. **Report** the surviving problems or clean approval.
 
 ## The six checks
 
@@ -69,32 +69,15 @@ design; an invented problem is a failure of this skill.
    output, a status read back from a display string, two schemas that must
    change together, and the same validation written on client and server.
 
-## Report format
+## Report facts
 
-Lead with what to do. Use no scores, grades or status badges, and no table of
-checks that found nothing.
+Lead with what to do. Use no scores, grades, status badges, or tables of checks
+that found nothing.
 
-When problems survive:
-
-```text
-What to do: <the shape change to make before building, in one or two sentences>
-Why: <the rule that breaks, and what goes wrong if the design ships as is>
-
-<What sets it off> → <the broken result>
-How it breaks: <the mechanism in the domain's words>
-Events:
-  1. <the input or state change>
-  2. <the interruption, repeat or edge condition>
-  3. <the rule becomes false, and what the user sees>
-Current plan: <the shape or sequence that allows it>
-Required shape: <the shape that makes it impossible>
-```
-
-Repeat the last block for each problem.
-
-When the design holds:
-
-```text
-What to do: Build it as planned.
-Why: <one paragraph naming what in the design held up under the six checks>
-```
+- **When problems survive:** state the shape change to make before building,
+  the rule that breaks and what goes wrong if shipped as-is, and one short
+  block per surviving problem giving what sets it off, the step-by-step
+  sequence that breaks the rule and what the user sees, the current shape that
+  allows it, and the required shape that makes it impossible.
+- **When the design holds:** lead with "Build it as planned" and name what in
+  the design held up under the six checks.

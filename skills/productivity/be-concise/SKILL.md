@@ -77,10 +77,10 @@ open is the writer showing its work.
 ## Choices put to the reader
 
 A choice the reader cannot judge from the reply alone costs them a round trip.
-Each option names the exact thing the reader would approve (the text, the
-command), what it does for the people affected, and your recommendation with
-its reason. Ask only what the reader can judge; settle everything else
-yourself and say what you settled.
+State the question in plain words first, give each option's concrete effect and
+catch (plus what happens if declined on a yes/no ask), and state your
+recommendation with its deciding priority. Ask only what the reader can judge;
+settle everything else yourself and say what you settled.
 
 ## Keep
 

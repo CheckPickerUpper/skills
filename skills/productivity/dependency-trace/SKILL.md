@@ -244,74 +244,28 @@ the smallest issue nor the cheapest code change. A route that can demonstrate
 the feature while permitting a forbidden state is not an available route.
 </supporting-info>
 
-## Output shape
+## Report facts
 
 <what-to-do>
-Use this shape:
+Cover these facts (using the reader's standard reply format rather than a
+wide table or fixed boilerplate):
 
-~~~md
-## Dependency trace
-
-Mode: dependency trace
-Scope: capability-complete or bounded slice
-Goal: ...
-Target surface: ...
-Invariant: ...
-Work state: analysis only
-
-### Scope decision
-
-- ...
-
-### Usage dependency diagram
-
-```text
-┌──────────────┐    uses    ┌──────────────┐
-│ A            │───────────▶│ B            │
-└──────────────┘            └──────────────┘
-```
-
-### Coverage ledger
-
-| Surface | Direct uses expanded | Owner/evidence | Status |
-|---|---|---|---|
-| ... | ... | ... | found / not applicable / unresolved / gap |
-
-### Build dependency diagram
-
-```text
-┌──────────────────┐  before  ┌────────────────────┐
-│ foundational leaf│─────────▶│ higher functionality│
-└──────────────────┘          └────────────────────┘
-```
-
-### Edge proofs
-
-- A ──uses──▶ B — A uses B because ...
-- A ──before──▶ B — B must follow A because ...
-
-### Correctness order
-
-1. ...
-2. ...
-
-### False foundations
-
-- ...
-
-### Not dependencies
-
-- ...
-
-### Unresolved
-
-- ...
-
-Analysis complete. Implementation started: no.
-~~~
+- **Scope:** capability-complete or bounded slice, goal, target surface,
+  invariant, and scope decision.
+- **Usage vs. build views:** keep usage direction (`A uses B`) separate from
+  build/correctness order (`foundational leaf before higher functionality`),
+  using small diagrams when they clarify the graph.
+- **Coverage:** for every expanded surface, state what it directly uses, the
+  owner/evidence, and status (`found`, `not applicable`, `unresolved`, or
+  `gap`).
+- **Edge proofs and correctness order:** why each `uses` and `before` edge
+  holds, followed by the leaf-to-higher build order.
+- **Boundaries:** false foundations (kept separate from the target), items
+  explicitly not dependencies, unresolved items, and confirmation that no
+  implementation started.
 
 Completion criterion: a reader can verify the locked scope, complete coverage,
-both diagrams, every edge, the leaf-to-higher order, and the stopping boundary
+both views, every edge, the leaf-to-higher order, and the stopping boundary
 without reconstructing the agent's reasoning.
 </what-to-do>
 

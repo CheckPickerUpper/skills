@@ -88,17 +88,16 @@ A repair of "be careful" is no repair.
 
 Lead with the solution in one sentence: the single owner, the mechanism that
 applies it, and the check that prevents drift, naming the concrete file,
-command or gate, never a rung name. Then, in order:
+command or gate, never a rung name. Then cover:
 
-1. the single owner: the file or source that authors the fact;
-2. how it is applied: the command, generator or sync that writes or enforces
-   the copies;
-3. how drift is caught: the check or gate that fails on any difference;
-4. what to delete in the same change: every redundant copy, workflow, ruleset
-   or manual lane;
-5. the findings table as evidence: fact, owners, reconciler (or none), rank,
-   rung.
+1. the single owner (the file or source authoring the fact);
+2. how it is applied (the command, generator or sync that writes or enforces
+   copies);
+3. how drift is caught (the check or gate that fails on any difference);
+4. every redundant copy, workflow, ruleset or manual lane deleted in the same
+   change;
+5. each finding's evidence: fact, owners, reconciler (or none), rank and rung.
 
 When the findings share no root cause, say so, then lead with the
-highest-ranked finding's repair in the same order, followed by the rest and
-the table. Never lead with the bare table.
+highest-ranked finding's repair followed by the rest. Never lead with a bare
+inventory.

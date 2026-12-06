@@ -518,33 +518,22 @@ the answer is "no repeated work found", followed by the work items checked.
 
 ## Report
 
-Only when done, and in the time section of any status update, summary or
-handoff. Bullets only.
+Report only when done, and include these facts cleanly without nested
+form-label lists:
 
-One line per test proved:
-
-- `test name`: the user's request; rule; break used; tests that failed →
-  kept, deleted (duplicate of `other test`), or fixed (what changed in code
-  or assertion).
-
-One line per deletion-list group: its signal (duplicate, copied value,
-nothing at stake), file count, line count and recorded time, for the user to
-approve. One line per decision-list test: its stakes line and recorded time,
-for the user to keep or delete.
-
-One item per slow cause or repeat:
-
-- **Cause:** the shape or the step that repeats, with `file:line` of its
-  owner, and how many tests or runs had it.
-- **Before → after:** measured times, from the per-test record or the step's
-  own timing. Write only numbers you read; anything else is "not measured".
-  "Not measured" applies to a number, never to whether a step repeats.
-- **Guard:** the deletion, the stored result and what it keys on, or the rule
-  and the check that keeps the cause from returning.
-
-Then two lines: the slowest test and the slowest check now, with their times;
-and "Left after these fixes:" with the remaining repeated work, or "nothing".
-Explain a technical term in a few words the first time it appears.
+- For each test proved: `test name`, the user's request, rule, break used,
+  tests that failed, and outcome (kept, deleted as duplicate of `other test`,
+  or fixed with what changed).
+- For each deletion-list group (for approval): signal (duplicate, copied value,
+  nothing at stake), file count, line count, and recorded time. For each
+  decision-list test: its stakes and recorded time.
+- For each slow cause or repeat: the shape or repeating step with owner
+  `file:line` and count of affected tests or runs; measured before -> after
+  times from recorded runs (write "not measured" for any unmeasured number,
+  never for whether a step repeats); and the guard (deletion, cache key, or
+  rule and check keeping it from returning).
+- The slowest test and slowest check now with their times, plus any remaining
+  repeated work (or "nothing"). Explain technical terms briefly on first use.
 
 ## Example
 

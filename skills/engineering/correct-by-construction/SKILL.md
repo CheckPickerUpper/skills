@@ -414,47 +414,26 @@ than one when the bad state spans them. Do not hand the user a menu of these.
   or report a separate class per bug when the bugs come from one family. List
   the family's steps instead (step 7).
 
-## Output shape
+## Report facts
 
 <what-to-do>
-Show the answer formatted, never inside a code block. Open with one bold
-sentence that answers the question. Then give every distinct class its own
-block, with a blank line between blocks:
+Lead with one bold sentence answering the question, then give one short block
+per distinct class covering:
 
-- A bold numbered label that names what happens, in the reader's words.
-- Then these bullets, in this order, each one line, or sub-bullets with one
-  change or one check each:
-  - **Now:** what happens today, with the decisive measurement or value.
-  - **Where:** the writer that creates the bad state, not what notices it, as
-    a path and symbol.
-  - **Class:** the sentence from step 4.
-  - **Fix:** the earliest owner and each structural change, one per
-    sub-bullet, with every bypass removed.
-  - **Can't come back:** the shape that makes the bad state unwritable (a
-    type, a package boundary, a generator, the deleted path), and the static
-    check that refuses a reintroduction before the code lands. Never a
-    limit, budget, counter or assertion in live code.
-  - **Proof:** one check per sub-bullet. When code changed, the verification
-    command, its exit code, and the evidence the old writer is gone. When the
-    class is still open, what remains open and the missing proof.
+- what happens today (with the decisive measurement or value) and the writer
+  creating the bad state (path and symbol);
+- the class sentence from step 4;
+- the earliest owner, each structural change (with every bypass removed), and
+  what makes the bad state unwritable statically (never a limit, budget,
+  counter, or runtime assertion);
+- the verification proof (command, exit code, and evidence the old writer is
+  gone, or what remains open and missing proof).
 
-When step 7 found a family, the bold sentence is followed by three short
-lines and nothing else about the family:
-
-- **Per member:** only what really differs per member, which each member
-  declares as data.
-- **One owner:** every other step, with the shared owner that takes it.
-- **Do and prove:** the action, and the one test that runs over every member.
-
-Add a class block only for a step that needs a **Where** or **Proof** those
-lines do not carry. Never list each member's copy of a shared step.
-
-End with **What needs you:** only when the user must decide or do something,
-naming exactly what.
-
-Write each bullet as one fact in the field's standard terms. Add a small code
-shape only when it makes the bad or fixed shape clearer. No preamble, no
-paragraphs under a label, and no closing summary that repeats the blocks.
+When step 7 found a family, summarize only what differs per member (declared as
+data), the shared owner taking every other step, and the single test over every
+member. Add a class block only for a step that needs its own writer or proof;
+never list each member's copy of a shared step. Add a small code shape only
+when it clarifies the bad or fixed shape.
 </what-to-do>
 
 <supporting-info>
@@ -463,27 +442,8 @@ Example:
 **Replays send notifications twice, and server code builds client pieces.**
 
 **1. Replays send duplicate notifications**
-- **Now:** replaying an order's history sends its "shipped" notification again
-  on every replay.
-- **Where:** the rebuild emits through the public notifier, keyed by a newly
-  allocated handle.
-- **Class:** internal reconstruction can publish external events under
-  temporary identities.
-- **Fix:**
-  - Replay side effects stay private to the rebuild.
-  - Published events are keyed by the order's stable id.
-- **Can't come back:** the notifier accepts only a stable-id key type.
-- **Proof:** passing a temporary handle to the notifier fails the type check.
+Replaying an order's history re-sends its "shipped" notification because the rebuild emits through the public notifier keyed by a newly allocated handle (internal reconstruction can publish external events under temporary identities). Keep replay side effects private and key published events by the order's stable id. The notifier now accepts only the stable-id key type; passing a temporary handle fails the type check.
 
 **2. Server construction needs client presentation**
-- **Now:** server code passes no-op presentation stand-ins to build a player.
-- **Where:** the server aggregate's constructor requires presentation adapters.
-- **Class:** an authoritative server aggregate depends on client-only
-  presentation services.
-- **Fix:**
-  - Split shared presence from server behavior and client presentation.
-  - Remove presentation from the server constructor and delete the stand-ins.
-- **Can't come back:** the server package has no import of the presentation
-  package, and a check refuses one.
-- **Proof:** the server compiles against its own interface.
+Server code passes no-op presentation stand-ins to build a player because the server aggregate's constructor requires presentation adapters (an authoritative server aggregate depends on client-only presentation). Split shared presence from server behavior and client presentation, remove presentation from the server constructor, and delete the stand-ins. The server package cannot import the presentation package, enforced by a static import check; the server compiles against its own interface.
 </supporting-info>
