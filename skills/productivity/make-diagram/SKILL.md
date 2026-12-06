@@ -20,6 +20,23 @@ larger, and the figure carries no caption.
 ## 1. Settle the domain
 
 <what-to-do>
+- Before any node, write three lines: who reads the diagram and what they
+  already know, the one question it answers, and the answer in one sentence.
+  The question is the diagram's title, and the reader and the answer sit in a
+  line under it, so the owner judges all three on sight. A diagram whose
+  boxes do not carry that answer is the wrong diagram, however clean it is:
+  a drawing titled "level swaps and count scaling" showed the code's level
+  calculation, and its answer sat in the small print of two boxes.
+- One diagram answers one question. A topic with several questions (how
+  something works, what each option gives, what it costs) is several
+  diagrams, each with its own title, placed in the page in the order a
+  reader needs them.
+- Explain with an example the reader already knows: from their own work or
+  the project's real records. A made-up example is a last resort, and the
+  diagram says it is made up.
+- Leave out what the stated reader already knows, and keep every step the
+  answer needs to be true. Test each node: delete it, and if the answer still
+  holds for this reader, it goes; if not, it stays, however obvious it looks.
 - List every node you mean to draw beside the source of its fact: the owner's
   words, a file, an issue, a page. A node with no source is a guess.
 - Ask the owner when a flow is ambiguous (which source settles it, what happens
@@ -58,7 +75,8 @@ larger, and the figure carries no caption.
 - For anything sold, the value is nodes: what it tells or gives the buyer, who
   pays, and why they pay. Name it concretely; a vague value undersells it.
 
-Done when every planned node has a source, the owner has answered every
+Done when the reader, question and answer are written, every planned node has
+a source, the owner has answered every
 ambiguity, every check, branch and end has its exact rule, rulebooks are
 tables, and the words file holds every replacement from the cold read and
 the owner.
