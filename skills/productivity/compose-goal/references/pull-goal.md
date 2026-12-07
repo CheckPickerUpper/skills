@@ -1,35 +1,27 @@
 # Pull Goal
 
-Use this branch when the user provides a /goal directive, a gist reference, or
-asks to pull an existing goal.
+Use this branch when the user provides a `/goal` directive pointing to a local
+goal file, or asks to read and run an existing goal file.
 
-## 1. Resolve the gist reference
+## 1. Read the goal file
 
-Accept a bare gist id, a gh:gist:<id> reference, or a
-https://gist.github.com/.../<id> URL. If the prompt contains more than one
-reference, use the first one and ignore surrounding prose.
+Read the exact local file path named in the prompt. If the file is missing or
+unreadable, surface the exact path and error and stop.
 
-## 2. Pull the goal text
+## 2. Refresh live references
 
-compose-goal names the gist's file goal.md. Pull it by that name:
-
-~~~bash
-gh gist view <id> --filename goal.md --raw
-~~~
-
-Save the output to a scratchpad file before reading or acting on it. If gh is
-missing, unauthenticated, or the gist is inaccessible, surface the exact error
-and stop.
-
-If the pulled goal names GitHub issues, read each live issue from the repository
-and number recorded in the goal before changing files. The gist is not a frozen
-copy of issue bodies.
+If the goal lists live requirement files, IDs, or GitHub issues, read each live
+source again before changing files. The goal file is not a frozen copy of
+requirement bodies. If a source changed so it conflicts with the goal's
+outcome, boundaries, or verification contract, report the reference and
+conflict before writing.
 
 ## 3. Continue or stop
 
-If the current message is a /goal directive or asks you to complete or run the
-goal, follow it exactly. Preserve its human outcome, live issue references,
-real-behavior proof, and hard-blocker contract.
+If the current message is a `/goal` directive or asks you to complete or run
+the goal, follow it exactly. Preserve its human outcome, execution settings
+(subagent limit and upfront approvals), live references, real-behavior proof,
+and hard-blocker contract.
 
-Otherwise reply with one line naming the scratchpad file. Do not summarize the
-goal body unless explicitly asked.
+Otherwise reply with one line confirming the file path was read. Do not
+summarize the goal body unless explicitly asked.
