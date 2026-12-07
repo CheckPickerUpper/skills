@@ -1,9 +1,9 @@
 ---
 name: compose-goal
-description: "Compose or run an executable agent goal from a task, tracker issues, or requirement files. Produces a copyable /goal code block with one human outcome, live requirement references, real-behavior proof, subagent and upfront-approval settings, and an explicit hard-blocker contract, then either starts immediately or stops for handoff."
+description: "Compose an executable agent goal from a task, tracker issues, or requirement files. Produces a copyable /goal code block with one human outcome, live requirement references, real-behavior proof, subagent and upfront-approval settings, and an explicit hard-blocker contract, then either starts immediately or stops for handoff."
 user-invocable: true
 argument-hint: "<task description, requirement paths/IDs, or issue numbers>"
-short_description: "Compose or run a verified agent goal."
+short_description: "Compose a verified agent goal."
 allow_implicit_invocation: true
 metadata:
   when: "handing a job to an autonomous run"
@@ -12,15 +12,9 @@ metadata:
 
 # Compose Goal
 
-Compose one executable goal with a copy-and-pastable `/goal` code block, or
-read and run an existing local goal file.
-
-When the request is to run an existing local goal file rather than compose one,
-read [`references/pull-goal.md`](references/pull-goal.md) and follow that
-branch.
+Compose one executable goal with a copy-and-pastable `/goal` code block.
 
 <what-to-do>
-## Compose branch
 
 ### 0. Resolve ambiguity and ask the standard execution questions
 
@@ -141,7 +135,7 @@ directly:
   code block pointing at that file:
 
 ~~~text
-/goal Read and complete the agent goal at <local-goal-path> using compose-goal's pull branch. Done when <verification sentence>; paste each verification command's output into the transcript as proof. Keep working until every verification line is true. Stop only on a hard blocker or if I say stop.
+/goal Read and complete the agent goal at <local-goal-path> exactly as written. Done when <verification sentence>; paste each verification command's output into the transcript as proof. Keep working until every verification line is true. Stop only on a hard blocker or if I say stop.
 ~~~
 
 ### 6. Start or stop
