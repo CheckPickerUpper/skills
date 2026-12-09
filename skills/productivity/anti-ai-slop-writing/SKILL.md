@@ -47,6 +47,13 @@ ornamental uses; a precise technical term keeps its meaning and spelling.
 | Invented facts | details nobody supplied or checked about how something works, who uses it, who pays, what it costs, what happened | Only facts you were given or checked. When one is missing, ask, or leave the sentence out. |
 | Example list instead of the idea | a run of examples where one general statement covers them ("for lawyers, therapists, researchers, journalists...") | The general idea in one sentence. Examples after it, only when they add something. |
 | Both-sides hedge | compulsory balance instead of a position: "on one hand ... on the other hand", "ultimately, it depends", "there are trade-offs to weigh" | Take a position and give the reason. Name a trade-off only with what each side gets and loses. |
+| Unfinished causal chain | an argument that stops at a slogan: "proves nothing", "burns time", "creates risk" | Run the chain to the break the reader would see: the trigger, what a person or system then does, and the concrete failure that follows. |
+| Strawman | rebutting the weakest or temporary version of an alternative | State the alternative at its strongest, with its fixable bugs fixed, then name the limit that still remains. |
+| Unnamed alternatives | presenting a tool or approach as if nothing existed before it | Name the existing tools the reader knows and what they do well, then the narrower job this one does. |
+| Immaterial findings | caveats, side details, typo corrections or "patterns" that restate the question, none of which change what the reader does | Include a finding only when acting on it changes what the reader does next. |
+| Unexplained critique | "Drop X", "Change Y" with no stated effect | The change and its effect on the reader: "Cut the second example because it repeats the first." |
+| Inference stated as fact | an inference, assumption or unchecked count in the same sentence as sourced facts; a view attributed to someone with no quote | Sourced facts with their source. A view attributed to a person carries their exact words and a link. An inference is labelled as one, in its own sentence. |
+| Invented detail on an unbuilt idea | sub-features or mechanics added when describing a concept the author has not built | Only what the author has decided. |
 
 ## Content
 
@@ -68,6 +75,16 @@ ornamental uses; a precise technical term keeps its meaning and spelling.
 | Fabricated citation | a link, DOI, ISBN or page number you did not open and check; a link that is dead or never existed; an ISBN with a bad checksum; a DOI that resolves to a different paper; a book cited with no page; a cited page that does not say what the sentence says | Only sources you opened, which say what the sentence says, with the page or URL that shows it. |
 | Source-identification emphasis | "is listed in the official register as", "records identify him as", "according to the database, she is", sentence after sentence on how a source names the subject | The fact itself, cited to the source. |
 | Corrective framing | "should be read as symbolic rather than verified", "the available information does not establish", "should not be confused with" when no reader confuses them | What is known, cited. Leave out what is not known. |
+| Jargon stacking | two or more tools, protocols, models or architecture terms in one clause, with no consequence for a person | One main tool or method per point, a second only when removing it hides how the thing works, and what broke or changed for a named person. Test: a non-technical reader can picture the change, and a technical reader recognises the constraint. |
+| Term defined by a term | an unfamiliar term explained with other unexplained terms; internal shorthand or an acronym on first use; an unfamiliar product or company named with no description | What it physically is, why it exists, one concrete example and its trade-off. Spell out a name on first use, with a few plain words saying what an unfamiliar product or company is. |
+| Fake-persona boast | "I spend most of my time hunting down...", "where X is the whole job", "close to the metal", "at the intersection of", "My rule is simple:", "Joining X lets me..." | What you did, with the fact behind it. |
+| Explaining the reader's product back | describing the recipient's own product or feature list to them | What you noticed that they may not know, or nothing. |
+| Parroting | reusing the requester's instruction words, their throwaway example, or a source's own talking points as the writer's content | The idea behind it, with a fresh example. A source's point is credited as theirs. |
+| Same lead twice | consecutive answers in one document opening with the same project or company | Lead each answer with what its question asks. A project appears once, where it proves the most. |
+| Leading with a gap | opening an answer, bio or pitch with what the writer has not done | The strongest relevant work first. An honest gap goes last, in one clause, beside the closest thing built. |
+| Consumer verbs for your own work | "I use", "I run builds through", "I route through" for a system the writer built | Builder verbs: built, wrote, designed, replaced. |
+| Table-stakes flex | standard practice (version control, containers, tests, docs) offered as what sets the work apart | What does set it apart, or nothing. |
+| Competitor-name crutch | "X-inspired", "Uber for X" in place of a description | The product's own visible traits. |
 
 ## Language
 
@@ -100,6 +117,9 @@ ornamental uses; a precise technical term keeps its meaning and spelling.
 | Summary endings | In summary, In conclusion, Overall, Ultimately, To sum up; a Conclusion or Key takeaways section; a closing line restating the paragraph | End on the last fact. |
 | Filler words | "already" and "nobody" as filler | The fact without them. |
 | Disconnected short sentences | a paragraph of subject-verb-object statements that could be shuffled without changing the argument ("I did X. I added Y. I built Z."); a bullet list with its bullets removed; prose left choppy by cutting filler sentence by sentence | Rewrite the paragraph around how the ideas relate. Use cause, condition, contrast or continuation where that relation is true, joining closely related clauses. Let sentence length follow those relationships; adding transition words or alternating sentence lengths is not a repair. |
+| Third person for yourself | "a human", "humans" for the writer's own actions in first-person text | "I" for the writer; "you" only for what the reader experiences. |
+| False witness | "You saw that..." to someone who was not there | The fact. |
+| Recruiter phrasing | "I bring strong X on day one", "Would love to connect", "I'd love to talk about the role" inside a cover letter or form answer | What you built. A closing line belongs to an email. |
 
 ### Words to avoid
 
@@ -122,6 +142,11 @@ quietly, steady, universally, dependable, echoed, clearer, practical,
 
 Never, in any text: record, records, ledger, ledgers. Write the plain name of what
 is kept instead, such as bookkeeping, who owns what, or what happened and when.
+
+own the whole stack, go-live, economic moat, unit economics, LTV, grounded,
+battle-tested, full circle, clear the bar, bloated abstractions, close to the
+metal, at the intersection of, pedigree, cadence, passage (for a page or
+timestamp), "ship"/"shipped" more than once.
 
 Fine once, a sign when repeated: furthermore, moreover, paradigm, utilize,
 facilitate, nuanced, encompasses, proactive, ubiquitous, quintessential,
@@ -146,6 +171,11 @@ thereof, whereby, therein, conversely.
 | Wrong markup | Markdown asterisks, `#` headings or `---` rules in HTML, wikitext, email or plain text | The destination's own markup. |
 | Curly quotes | “ ” ‘ ’, especially mixed with straight ones | Straight quotes throughout, unless the publication's style requires curly ones everywhere. |
 | Title as a proper noun | "**Catchment area (health)** refers to..."; "this list serves as", "the following list represents" | Open with the subject itself: "A catchment area is...". Describe the items, not the list. |
+| Parenthetical stacks | more than one parenthetical in a paragraph; any in a résumé bullet or a script read aloud | Fold the aside into the sentence, or cut it. |
+| Split lists | one set of like items split between bullets and a trailing sentence; several separators (`;`, `,`, `·`, `->`) in one list | One vertical list, grouped by period when it spans several. |
+| Raw values | config flags (`Hybrid: FALSE`), unconverted UTC offsets, cryptic abbreviations, heading numbers that read like counts | Plain labels. Times in the reader's local 12-hour clock, with the other zone beside it. |
+| Code formatting in plain prose | backticked identifiers scattered through a reply when the reader is not judging the exact name | Plain words. Code formatting only for a name the reader types or judges. |
+| Links in a social post | an outbound URL in the main body of an X post; an excerpt-plus-link cross-post | The post carries the hook, why it matters and the artifact; the link goes in a reply. |
 
 ## Talking to the reader
 
@@ -164,6 +194,14 @@ thereof, whereby, therein, conversely.
 | Made-up rule citations | a rule, policy or guideline quoted wrongly, or a shortcut or section name that does not exist | Quote the rule from its page, with a link you opened. |
 | Defending the text's origin | claims of human effort ("I put real thought into this"), dismissing concerns as speculation, asking critics to list exactly what to fix | Answer the specific objection with facts, or fix the text. |
 | Citation and markup debris | utm_source=chatgpt.com / openai / copilot.com, referrer=grok.com, contentReference[oaicite:1], turn0search0, oai_citation, attached_file, grok_card, ↩; assistant protocol tokens in prose, comments or string literals; references declared but never used | Clean links, each opened and checked. Protocol tokens appear only inside code that documents them. |
+
+## Editing someone else's text
+
+| Sign | Banned forms | Write instead |
+| --- | --- | --- |
+| Silent rewrites | swapping synonyms for, or dropping, words, slogans or context the author wrote while fixing something else | Change only the named defect; every untouched sentence stays word for word. Suggested new words go in italics or a separate proposal, so the author chooses. |
+| Blunt fix | removing a whole dimension to fix an excess ("too much jargon" becomes no tools at all), or applying to every item a fix that one item needed | Fix the amount, in the item that was wrong. |
+| Visible drafting | rejected drafts or edit notes left beside finished copy | The finished copy only. |
 
 ## Edit notes
 
