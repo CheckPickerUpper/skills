@@ -80,6 +80,7 @@ ornamental uses; a precise technical term keeps its meaning and spelling.
 | Fake-persona boast | "I spend most of my time hunting down...", "where X is the whole job", "close to the metal", "at the intersection of", "My rule is simple:", "Joining X lets me..." | What you did, with the fact behind it. |
 | Explaining the reader's product back | describing the recipient's own product or feature list to them | What you noticed that they may not know, or nothing. |
 | Parroting | reusing the requester's instruction words, their throwaway example, or a source's own talking points as the writer's content | The idea behind it, with a fresh example. A source's point is credited as theirs. |
+| Rule fitted to one example | a general rule, skill or guideline written around the one case in the current conversation, with that case's names and numbers as the rule | The principle in domain-independent words first; the case after it, marked as one illustration. |
 | Same lead twice | consecutive answers in one document opening with the same project or company | Lead each answer with what its question asks. A project appears once, where it proves the most. |
 | Leading with a gap | opening an answer, bio or pitch with what the writer has not done | The strongest relevant work first. An honest gap goes last, in one clause, beside the closest thing built. |
 | Consumer verbs for your own work | "I use", "I run builds through", "I route through" for a system the writer built | Builder verbs: built, wrote, designed, replaced. |
