@@ -120,6 +120,9 @@ deep dive, enduring, enhance, garner, highlight (verb), valuable, prioritize,
 quietly, steady, universally, dependable, echoed, clearer, practical,
 "this matters", key (as filler), challenge (as filler).
 
+Never, in any text: record, records, ledger, ledgers. Write the plain name of what
+is kept instead, such as bookkeeping, who owns what, or what happened and when.
+
 Fine once, a sign when repeated: furthermore, moreover, paradigm, utilize,
 facilitate, nuanced, encompasses, proactive, ubiquitous, quintessential,
 subsequently, aforementioned, nevertheless, notwithstanding, henceforth,
