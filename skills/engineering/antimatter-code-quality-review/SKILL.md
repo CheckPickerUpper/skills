@@ -59,7 +59,7 @@ Identify the work's intent before judging fit:
 Inventory local standards before applying generic taste:
 
 - Read the instruction files that apply to the running agent, plus repository guidance such as `CONTRIBUTING.md`, `CODING_STANDARDS.md`, package docs, and relevant module docs. Instructions for another client do not define this client's behavior.
-- Read the applicable general, language, and library coding rules before inspecting the change. Include any rule skills the user specifies. For repositories that depend on Effect, use the Effect rules and the guidance for the installed version. For work in a Foldkit app, apply both the Foldkit and Effect rules for the installed versions.
+- Read the general coding rules and any rule skills the user specifies before inspecting the change. Use the reviewed repository's instructions and package manifests to identify the languages and libraries in scope. Load the matching rule skills from the available skill catalog and read guidance for the versions the checkout resolves.
 - List the rule sources reviewed. Cite the exact rule when reporting a violation and mark its coverage unavailable when a required source could not be read.
 - Inventory existing conventions, shared utilities, abstractions, and type vocabulary before proposing new structure.
 - Let documented repo standards override generic smell prompts, while checking the behavior they require. An existing pattern earns reuse through correctness and fit; prevalence alone does not justify it.
