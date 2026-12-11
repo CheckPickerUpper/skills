@@ -77,9 +77,12 @@ different comparison. For a branch or PR, use the merge base with the target
 branch. If the user supplied a commit, branch, tag, PR, or range, preserve it
 instead of inventing a narrower target.
 
-Read local guidance such as `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`,
-package documentation, and relevant module documentation before applying
-generic structural preferences.
+Read the repository guidance for the active agent and the applicable coding
+rule skills before mapping the structure. For an Effect project, use its
+version-specific rules when judging module ownership and dependencies. For
+Foldkit code, apply the installed versions' Foldkit and Effect rules. Cite
+the specific rule when reporting a violation and mark coverage unavailable
+when a required source could not be read.
 
 State the exact comparison, path scope, intent source, standards sources, and
 exclusions in the final report. If a fixed point cannot be resolved for a

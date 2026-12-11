@@ -31,11 +31,11 @@ The report is short, ranked, and entirely load-bearing. A review incapable of re
 
 The review surface is the diff against a fixed point. If the user supplied a commit, branch, tag, PR, or range, use that. Otherwise infer the canonical base from the checked-out branch or remote default branch, state the fixed point, and continue. Search outside the diff for implementations of capabilities the change introduces or materially changes, and inspect relevant definitions and callers. Widen further only to establish a finding's blast radius. State the comparison paths and each widening; keep unrelated untouched code outside the review.
 
-Use the repository's available search, file-reading, and version-control tools. All procedures and references required by this skill are included here; no other skill, plugin, client-specific tool, or subagent is required. The one exception is the full procedure for proving and speeding up tests and checks, which `ruthless-bottleneck-destroyer` owns; the Tests and checks dimension below is its review summary. Review and propose changes; implementation requires separate authorization.
+Use the repository's available search, file-reading, and version-control tools. Load the applicable coding rules in Phase 0. The Tests and checks dimension summarizes the procedure in `ruthless-bottleneck-destroyer` for proving and speeding up checks. Review and propose changes. Get authorization before implementing them.
 
 ## Excluded
 
-Whitespace, style-only naming changes, and any defect a linter or formatter catches are out of scope. Style includes length, casing, and similar preferences. A name that contradicts its definition is not a style-only naming change and is in scope under Naming truth.
+Exclude routine formatting and style preferences. Review proven violations of applicable coding rules and names that contradict their definitions.
 
 ## Procedure
 
@@ -59,6 +59,8 @@ Identify the work's intent before judging fit:
 Inventory local standards before applying generic taste:
 
 - Read the instruction files that apply to the running agent, plus repository guidance such as `CONTRIBUTING.md`, `CODING_STANDARDS.md`, package docs, and relevant module docs. Instructions for another client do not define this client's behavior.
+- Read the applicable general, language, and library coding rules before inspecting the change. Include any rule skills the user specifies. For repositories that depend on Effect, use the Effect rules and the guidance for the installed version. For work in a Foldkit app, apply both the Foldkit and Effect rules for the installed versions.
+- List the rule sources reviewed. Cite the exact rule when reporting a violation and mark its coverage unavailable when a required source could not be read.
 - Inventory existing conventions, shared utilities, abstractions, and type vocabulary before proposing new structure.
 - Let documented repo standards override generic smell prompts, while checking the behavior they require. An existing pattern earns reuse through correctness and fit; prevalence alone does not justify it.
 
@@ -98,7 +100,7 @@ Survivors are ranked by blast radius and partitioned into *Blocks merge* and *Su
 
 ## Dimensions
 
-- **Naming truth** — whether a name predicts the definition. A name lies when a reader from the domain would predict fields, storage, or behavior the definition does not have: `LocalFsBlobStore` holding a `HashMap`, an `Outcome` that is an `Error`, a `check` that returns `Ready` without checking. Style, length, and casing stay excluded; only a name that contradicts its definition is a finding. Evidence: the name, the definition at file:line, and the wrong prediction a reader would make. After: the term the domain already uses. Correct-by-construction upgrade: the type's shape and its name stop being two owners of one fact.
+- **Naming truth** — whether a name predicts the definition and follows the applicable naming rules. A name lies when a reader from the domain would predict fields, storage, or behavior the definition does not have: `LocalFsBlobStore` holding a `HashMap`, an `Outcome` that is an `Error`, a `check` that returns `Ready` without checking. Cite the name and its definition, then show the wrong prediction or the rule it violates. For a misleading name, use the term the domain already uses. Correct-by-construction upgrade: the type's shape and its name stop being two owners of one fact.
 - **Cohesion** — whether a unit has more than one reason to change. Measured in responsibilities, not lines.
 - **Abstraction quality** — whether a simpler reframing eliminates a category of complexity, or whether a thin wrapper or identity abstraction adds indirection without clarity.
 - **Control flow** — whether branching has grown where a model belongs. Repeated conditionals over the same shape indicate a missing type.
