@@ -1,5 +1,13 @@
 # checkpickerupper-skills
 
+## 4.2.0
+
+### Minor Changes
+
+- [`67426db`](https://github.com/CheckPickerUpper/skills/commit/67426db9b5f033bcd65b2d506c677d98631baf9b) **`antimatter-code-quality-review`** and **`antimatter-codebase-structure-review`** check the coding rules that apply to the code under review.
+
+  Reviewers load the applicable rules before inspecting the change. Effect reviews use the installed version's guidance. Foldkit reviews check both Foldkit and Effect rules. Findings cite the rule they violate, and reports identify any required source the reviewer could not read.
+
 ## 4.1.1
 
 ### Patch Changes
