@@ -1,6 +1,6 @@
 ---
 name: be-concise
-description: "Cut words, keep facts. Use for every reply, and hardest for status updates, audits, plans, explanations of a failure, and choices put to the reader. Cuts anything that costs the reader effort without adding a fact, reason or decision they need: preamble, narration, restatement, apologies, hedges, bare numbers and references; keeps every reason, example, number, path and finding. Changes how you write, never what you do."
+description: "Cut words, keep facts. Use for every reply, and hardest for status updates, audits, plans, explanations of a failure, and choices put to the reader. Cuts anything that costs the reader effort without adding a fact, reason or decision they need: preamble, narration, restatement, apologies, hedges, bare numbers and references; keeps the facts and reasons the reader needs. Changes how you write, never what you do."
 short_description: "Cut words, keep facts: only what the reader needs to understand or act."
 allow_implicit_invocation: true
 metadata:
@@ -34,11 +34,9 @@ Test each sentence: does the reader need it to understand or to act? If not,
 cut it, whatever form it takes. The list below is examples of this rule, not
 its limit.
 
-**Proof the reader can check stays; a story about checking goes.** A claim the
-reader will go and verify carries one pointer they can open in a click (a link,
-`file:line`, the exact quoted line) beside it. A reader asking what something
-does, or what to decide, gets the plain claim: a `file:line` they will never
-open is the writer showing its work.
+**Keep a reference when the reader needs to open it.** Put references on one
+final Refs line. The sentences above it explain what happened and what the
+reader can do.
 
 ## Cut
 
@@ -86,7 +84,7 @@ settle everything else yourself and say what you settled.
 
 - Every reason that shows why a claim is true, stated once and plainly.
 - One concrete example where a claim is abstract.
-- Every fact, number, path, name and error text the reader acts on.
+- Every fact and number the reader acts on. Paths, exact names, IDs and links go in Refs.
 - Every limit or gap the reader needs: what was not checked, what nothing
   enforces, what is still open.
 - The reasoning itself when the reader asked how a conclusion was reached.
@@ -104,7 +102,5 @@ fits. Then the decision, if there is one. For prose, follow
 `anti-ai-slop-writing`'s drafting steps. Separate distinct points with blank
 lines or headings; an unbroken wall is hard to read at any length.
 
-Done when every sentence serves the reader's question; every claim they will
-verify has one checkable pointer; nothing in the list above remains; no
-finding, number or path was lost; and a redelivery added nothing the first
-answer lacked.
+Every sentence serves the reader's question. Put pointers the reader needs
+to open at the end. A redelivery keeps the same answer and cuts extra words.
