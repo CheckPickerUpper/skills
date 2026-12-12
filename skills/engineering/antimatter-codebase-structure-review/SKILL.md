@@ -208,6 +208,13 @@ Examine:
 - tests, fixtures, and mocks placed far from the code they describe; and
 - a folder name promising a boundary that its imports violate.
 
+Trace a resource through the modules that create, use and release it. A
+request can start a job that outlives it. Look for cleanup tied to the
+request, or a shared operation importing the job's cancellation policy.
+Show the dependency that causes premature cleanup or forces unrelated
+callers to adopt that policy. Shared consumers alone do not justify grouping
+data with independent invariants or lifetimes.
+
 Prefer structures where ownership is visible from the path and dependency
 direction is legible from the tree. Existing shared locations are evidence of
 convention, not proof that every new consumer belongs there.

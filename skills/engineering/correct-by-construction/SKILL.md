@@ -96,6 +96,28 @@ with its states, the moves the code performs, and the forbidden moves it
 still permits.
 </what-to-do>
 
+## Resource lifetimes and group operations
+
+When a request starts a background export, returning the response must leave
+the export's files available. At creation, assign each resource to the owner
+whose lifetime it shares. That owner releases it once on completion, failure
+or cancellation. If ownership moves, transfer the cleanup obligation with it.
+Local cleanup fits when the creating scope also owns the full lifetime.
+
+Keep the shared calculation general. A balance calculation can report zero.
+The account owner decides whether zero closes the account.
+
+For a group operation, establish which changes are simultaneous. If a debit
+and credit settle together, closing the account after the debit would lose
+the credit. Resolve competing inputs and repeated recipients by the operation's
+rules, then apply all primary changes before dispatching consequences. A later
+operation sees the completed result. Keep intentionally sequential operations
+separate, even when they run in the same loop.
+
+Keep each recipient's identity and outcome through dispatch, including the
+deciding facts of a refusal. When repeated requests can differ, retain the
+request identity too. Derive counts and success lists from those outcomes.
+
 ## Derive before asking
 
 <what-to-do>

@@ -20,7 +20,14 @@ the bug. **Model, don't validate.**
   is split across loose fields.
 - Use a **product type** for data that exists together in one valid state and
   a **sum type** for mutually exclusive states, with each state's fields inside
-  its variant. Bundle fields that are created, destroyed or updated together.
+  its variant. Group fields when they enforce one invariant and share a
+  lifetime. An amount and its currency belong together. A retry count and
+  a balance can occur on every account yet reset independently.
+- Assemble each capability when its owner is created. A document may carry
+  an editing grant or an explicit read-only case. Pass the grant directly to
+  the edit operation. Its owner can replace or revoke it. Read the current
+  case after a transition. Inferring edit access from the document format
+  makes every new format a permissions change.
 - A boolean validator leaves the raw value forgeable and makes every caller
   wonder whether validation happened.
 
@@ -109,12 +116,14 @@ step-1 example now has nowhere to be written. Typical moves:
 - **Collapsing comparator:** delete it; define the relationship union where the
   values enter the system and switch on it flat. Fix a wrong runtime field type
   at the boundary first.
-- **Runtime union reclassifier:** delete it; accept the narrower union at the
-  boundary, or split the source type so the consumer receives exactly its
-  slice.
+- **Runtime union reclassifier:** give the operation the data it needs at
+  the boundary. A switch on format to decode format-specific bytes is valid.
+  A switch on format to recreate an independent editing grant is redundant.
 - **Collapsed outcome:** a named outcome with one variant per branch the body
   already tells apart (`Emptied | EmptiedExceptHeld | CleanupBroken`), returned
-  from every branch and matched by callers. Not a second return value, an
+  from every branch and matched by callers. For a batch, trace a refusal
+  alongside a success through the returned collection. A total alone loses
+  who was refused and why. Not a second return value, an
   out-parameter or a comment listing the codes. Not this smell: a predicate
   whose boolean is the fact, a function with one non-happy branch, a process
   exit status handed to the operating system.

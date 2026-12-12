@@ -43,8 +43,10 @@ or abstraction whose name or flexibility is under review.
 6. **Choose name and owner.** Name the capability from the shared behavior.
    Restore a local word only after explaining why every valid instance needs
    that distinction. Keep a framework-required lifecycle name in its local
-   wrapper. Place the shared operation with the owner of its guarantee; retain
-   feature policy with that feature. A generic `utils` folder is not an owner.
+   wrapper. Place the shared operation with the owner of its guarantee.
+   Trace the first decision after the calculation. A shared retry counter
+   can report the remaining attempts. The owner of the task decides whether
+   to cancel it when those attempts run out.
 7. **Write the resulting shape.** State which callers reuse it, which existing
    capability changes, which duplicate implementations disappear, and which
    necessary variants remain. Check behavior preservation for each affected
