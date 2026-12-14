@@ -1,5 +1,25 @@
 # checkpickerupper-skills
 
+## 4.3.0
+
+### Minor Changes
+
+- [`a155fc8`](https://github.com/CheckPickerUpper/skills/commit/a155fc8fb6bb1ef1a38de012e101d27a290bc671) **Be concise** puts traceable references on one final line.
+
+  The explanation says what happened and what the reader can do. Paths, identifiers and links stay together where the reader can open them if needed.
+
+  **Anti-AI-slop writing** keeps a reported example distinct from a rule. An agreed rule starts with real examples and says when it applies.
+
+- [`8e1a9c8`](https://github.com/CheckPickerUpper/skills/commit/8e1a9c8b3af8532efa85369cd6b543dc96639915) **`correct-by-construction`** now distinguishes simultaneous changes from operations that must run in sequence.
+
+  The skill follows each resource to the end of its owner's lifetime and preserves the reason each recipient succeeded or was refused. **`antimatter-code-quality-review`** and **`antimatter-codebase-structure-review`** now check whether a dependency lets one operation trigger cleanup too early or decide policy for another owner.
+
+### Patch Changes
+
+- [`43962fa`](https://github.com/CheckPickerUpper/skills/commit/43962fa84c84516a7cd1be7d23442d6816fe82b5) **`antimatter-code-quality-review`** and **`antimatter-codebase-structure-review`** select coding rules from the repository under review.
+
+  Reviewers use the target repository's instructions and manifests to identify the rules for the languages and library versions in scope.
+
 ## 4.2.0
 
 ### Minor Changes
