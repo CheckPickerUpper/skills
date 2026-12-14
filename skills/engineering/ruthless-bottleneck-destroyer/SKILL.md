@@ -467,8 +467,9 @@ nothing about them.
 11. **Make every checkout get it.** A speed-up that lands only on the
     development branch while other worktrees and branches keep the slow code
     is not done: every checkout gets it with no extra work from anyone.
-12. **When several agents work in parallel,** give each shared or generated
-    file exactly one writer, and put standing answers in the shared brief.
+12. **When several agents work in parallel,** each works in a worktree of its
+    own, each shared or generated file is changed by exactly one of them so
+    their landings never conflict, and standing answers go in the shared brief.
 13. **Loop** to step 1 with the new record until nothing is over the bar and
     nothing repeats.
 </what-to-do>

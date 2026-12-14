@@ -160,7 +160,7 @@ Draft in this order:
    (solo, default cap, or custom number) and any upfront-approved gated actions
    (or explicit pause points).
 5. `## Work in parallel` (when subagents > 0 and work splits across files): run
-   up to the chosen limit of workers in non-overlapping files/worktrees and
+   up to the chosen limit of workers, each in a worktree of its own, and
    review every diff before landing.
 6. The full task in imperative voice.
 7. `Verified by: <concrete, AND-joined evidence>.`
