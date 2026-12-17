@@ -26,9 +26,9 @@ The result is one evidence-backed decision, not a catalog of options.
 
 - Write a mechanism before this skill has chosen its owner.
 - Treat code written for your own work (a scratch script, a test harness, a
-  runner, an audit tool) as outside this skill. It is code, and what it does
-  usually has a name and a standard tool: breaking code to prove tests fail is
-  mutation testing; timing and limiting tests is the test runner's job.
+  runner, an audit tool) as outside this skill. Its job usually has a standard
+  tool: breaking code to prove tests fail is mutation testing; timing and
+  limiting tests is the test runner's job.
 - Treat a request for a library as a request for a package name, or let the
   first example name the solution.
 - Answer "is there a <language> version of <our library>" by searching only
@@ -58,19 +58,18 @@ The result is one evidence-backed decision, not a catalog of options.
 Treat each of these as owned by something other than new custom code until the
 search shows otherwise. A diff or plan that contains one triggers this skill.
 
-| Area | Capabilities |
-| --- | --- |
-| Data in and out | parsing, decoding, serialization, schema validation, configuration loading |
-| Network | HTTP clients and servers, retries and backoff, rate limiting, timeouts, connection pooling |
-| Events | streaming, pub/sub, database notifications (such as LISTEN/NOTIFY), server-sent events, websockets, push notifications |
-| Work | background jobs, queues, scheduling, leases, concurrency primitives |
-| Identity | authentication, sessions, tokens (JWT, JOSE), password hashing, cryptography |
-| Values | decimal money and currency, dates, times and time zones, locale formatting, units |
-| Storage | database drivers, query builders, migrations, generating migrations from a declared schema, caching, file paths, temporary files, atomic replace |
-| Interfaces | command-line parsing, routing, forms, state management, UI components, icons |
-| Tests | mutation testing, per-test timing and time limits, fake time and clocks, waiting for events, fixtures and test databases, browser automation and pooling, snapshot and golden files, selecting tests and checks by changed files, per-step time limits |
-| Operations | logging, tracing, metrics, error reporting, feature flags |
-| Code | collection algorithms, text and diff utilities, code analysis and generation |
+Each item: Area, then Capabilities.
+- **Data in and out**: parsing, decoding, serialization, schema validation, configuration loading.
+- **Network**: HTTP clients and servers, retries and backoff, rate limiting, timeouts, connection pooling.
+- **Events**: streaming, pub/sub, database notifications (such as LISTEN/NOTIFY), server-sent events, websockets, push notifications.
+- **Work**: background jobs, queues, scheduling, leases, concurrency primitives.
+- **Identity**: authentication, sessions, tokens (JWT, JOSE), password hashing, cryptography.
+- **Values**: decimal money and currency, dates, times and time zones, locale formatting, units.
+- **Storage**: database drivers, query builders, migrations, generating migrations from a declared schema, caching, file paths, temporary files, atomic replace.
+- **Interfaces**: command-line parsing, routing, forms, state management, UI components, icons.
+- **Tests**: mutation testing, per-test timing and time limits, fake time and clocks, waiting for events, fixtures and test databases, browser automation and pooling, snapshot and golden files, selecting tests and checks by changed files, per-step time limits.
+- **Operations**: logging, tracing, metrics, error reporting, feature flags.
+- **Code**: collection algorithms, text and diff utilities, code analysis and generation.
 
 ## Before the code
 
@@ -90,17 +89,12 @@ search shows otherwise. A diff or plan that contains one triggers this skill.
    and lockfiles (`go.mod`, `package.json`, `Cargo.toml`, `pyproject.toml`,
    `pubspec.yaml`), relevant configuration, shared helpers and generated
    surfaces, and how the dependencies are actually used. An owner the project
-   already declared is the strongest candidate, because it has already accepted
-   that integration. If no project is available, say the existing stack was not
-   checked.
+   already declared is the strongest candidate. If no project is available,
+   say the existing stack was not checked.
 
 3. **Name the standard approach and compare it with this repository.** Name the
    library, platform feature or pattern most teams use for the stripped
-   problem, by its real name. The reference for the stack lists the usual
-   candidates: [Go](references/go.md),
-   [TypeScript and React](references/typescript.md),
-   [Flutter](references/flutter.md), [Python](references/python.md),
-   [Rust](references/rust.md). Then say what this repository
+   problem, by its real name. Then say what this repository
    does instead, and whether that is a real constraint (a comment, a recorded
    decision, a dependency or a contract proves it) or a habit nobody decided. When they
    differ, say plainly that the current direction is the wrong shape and what
@@ -164,10 +158,9 @@ Ask one focused question and stop only when an unresolved hard constraint,
 spend, a new vendor or replacing an owner the repository declared could change
 the decision. A reversible technical choice is decided, not asked.
 
-**The signal you are already on the wrong path:** a fix that aliases, stubs,
-excludes, polyfills or shims one name around a dependency, bundler or
-framework, and then reveals another of the same kind, is not one fix short of
-done. The approach was wrong at the first one. Return to step 1.
+**When a fix that aliases, stubs, excludes, polyfills or shims one name around
+a dependency, bundler or framework reveals another of the same kind,** the
+approach was wrong at the first one: return to step 1.
 
 ## After the code
 
@@ -195,9 +188,8 @@ code carries a solved capability that another owner should carry.
    repository cover the behavior. Check the API, semantics, edge cases,
    compatibility, licence and maintenance from primary sources when they affect
    the decision. A candidate absent from the manifest is a new-dependency
-   option, not an existing owner. Existence is not fit: a similarly named
-   package replaces nothing until its documented behavior matches the
-   project's constraints.
+   option, not an existing owner. A similarly named package replaces nothing
+   until its documented behavior matches the project's constraints.
 
 5. **Apply the replacement test.** Report a replacement only when the code
    performs a named standard capability, the owner covers the same behavior
@@ -215,9 +207,7 @@ code carries a solved capability that another owner should carry.
    meaning: it runs on the same inputs with the same rules. Check a linter,
    validator or parser with a probe input that breaks each rule on purpose,
    because some tools silently ignore a rule or option they do not know.
-   Also prove the replacement is the one that runs: the gate, hook or CI step
-   calls the new tool. A probe passing through a command nothing calls proves
-   nothing.
+   Also prove the gate, hook or CI step calls the new tool.
 </what-to-do>
 
 ## Answer
