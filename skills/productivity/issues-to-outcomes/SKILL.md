@@ -11,8 +11,8 @@ metadata:
 # Issues to outcomes
 
 A report of finished work answers one question for its reader: what is
-different for me now? An issue title answers what the tracker called it, and
-the reader should not need the codebase in their head to understand it.
+different for me now? The reader should not need the codebase in their head
+to understand it.
 
 ## Who the reader is
 
@@ -69,7 +69,6 @@ Each item is a bold headline, then the scenario that shows it:
 - Start from the reader's situation, never from the code. "A looped ability
   sound no longer gets stuck on forever when part of the effect fails to
   load", not "fix cue leak on partial load failure".
-- Give the before and the now in that one scenario sentence.
 - Use the words the reader uses for the product. Leave out type, function,
   file and rule names unless the reader has to open, run or search for them.
 - Report plumbing as plumbing. Don't dress a refactor as a feature or pad a

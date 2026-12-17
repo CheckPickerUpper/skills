@@ -52,10 +52,6 @@ the evidence or answer that resolved any scope ambiguity before repository
 exploration begins.
 </what-to-do>
 
-<supporting-info>
-Scope is a graph boundary, not a descriptive preface.
-</supporting-info>
-
 <what-to-do>
 ### 2. Freeze the objective inside that scope
 
@@ -65,12 +61,6 @@ Completion criterion: the target surface is broad enough to match the locked
 scope, and no issue, task, or implementation path has been selected as the
 target by itself.
 </what-to-do>
-
-<supporting-info>
-The original request supplies the goal and destination. It does not decide
-which prerequisite is foundational, and an issue number cannot define the
-capability surface.
-</supporting-info>
 
 <what-to-do>
 ### 3. Close the capability graph before ordering it

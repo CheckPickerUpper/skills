@@ -129,12 +129,9 @@ search shows otherwise. A diff or plan that contains one triggers this skill.
    - the burden or risk it brings;
    - the evidence for each of those.
 
-   Apply hard gates first: correctness and fit, security and privacy, licence
-   and compliance. Then weigh reliability, performance, total cost of
-   ownership, operational ownership, extensibility and reversibility. Count the
-   whole burden of an adopted or bought option: integration, migration,
-   monitoring, upgrades, failure handling and eventual removal. An unknown
-   stays unknown; it is never scored as zero.
+   Apply hard gates (fit, security, licence) before weighing the rest. Count
+   the whole burden of an adopted or bought option, eventual removal included.
+   An unknown stays unknown; it is never scored as zero.
 
 6. **Choose one owner:**
 
@@ -186,11 +183,8 @@ code carries a solved capability that another owner should carry.
    entry: the need, the current code, the existing project owner, the platform
    owner, a candidate library, the custom remainder, and the evidence.
 
-4. **Verify owners** in the order: declared dependency or shared helper, then
-   platform or standard library, then a library whose documentation and
-   repository cover the behavior. Check the API, semantics, edge cases,
-   compatibility, licence and maintenance from primary sources when they affect
-   the decision. A candidate absent from the manifest is a new-dependency
+4. **Verify owners** in the order of "Close the candidate set", from primary
+   sources. A candidate absent from the manifest is a new-dependency
    option, not an existing owner. A similarly named package replaces nothing
    until its documented behavior matches the project's constraints.
 

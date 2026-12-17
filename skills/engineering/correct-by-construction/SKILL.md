@@ -153,14 +153,10 @@ narrowed itself to the first visible symptom.
 
 > **Do I know who or what wrote the bad state?** If not, keep tracing.
 
-Read the code, artifact, transcript, configuration, generator, hook or
-workflow that proves how the state or behavior is created: who writes,
-constructs, persists, generates, copies or mutates it; who chooses the route;
-which transformations change it; which boundary reports or compensates for it.
-A reader, parser, importer, crash site or failing consumer is evidence about
-the result. When a reader rejects a malformed file, trace what wrote,
-truncated, templated or copied the file; when a screen hides a button, trace
-who persisted or dropped the state.
+Find who writes, constructs, persists, generates, copies or mutates the state,
+and who chooses the route. A reader, parser, importer, crash site or failing
+consumer is evidence about the result: when a reader rejects a malformed file,
+trace what wrote, truncated, templated or copied the file.
 
 Done when one concrete writer is named with the path, symbol, artifact or
 transcript line that proves it.
@@ -361,10 +357,7 @@ the state.
   mechanism that can see the property: the type checker for a property of a
   type, never a text search, which cannot tell an id from any other string;
 - any property the language cannot express is named as an unclosed residual,
-  not disguised as a brand or runtime check. Name it only with the pasted
-  compiler output of each type-level form the type-first default lists; a
-  residual without that output is a guess, and a recurring class gets a type,
-  never a new checker script.
+  with the compiler output the type-first default requires.
 
 Report the verification command, its exit code and the evidence that the old
 writer is gone. Only after this proof, look for sibling classes (references
@@ -385,22 +378,8 @@ than one when the bad state spans them. Do not hand the user a menu of these.
 
 ## Never
 
-- Stop at the component that noticed the bad state, or prescribe prevention
-  before the writer is located.
-- Classify into a named smell instead of the concrete bad state, or let the
-  incident's vocabulary donate the abstraction.
 - Call "the writer enforces it every time" prevention while callers can still
   spell the bad state as raw data.
-- Accept a runtime owner without proving the rule cannot live in the type,
-  schema, generator, constructor, parser, registry or public surface.
-- Treat an exhaustive mapping, switch, table or adapter as closure before
-  proving its two sides are different facts.
-- Keep a derived alias, label or wrapper because it cannot drift, when a higher
-  owner can delete it.
-- Say "the correct owner already exists" as the answer, or describe a bypass as
-  history without prescribing its removal.
-- Add a guard, fallback, retry, lint, comment or doc and call it prevention
-  while the old write path exists; keep the old lane beside the corrected one.
 - Add a limit, budget, counter, assertion or alarm to live code that fires if
   the bad state comes back. Once the shape makes the state unwritable, the
   proof is a static check that runs before the code lands; at run time the
@@ -421,13 +400,10 @@ than one when the bad state spans them. Do not hand the user a menu of these.
   stripped sentence and a swap-test proof.
 - Call the nearest shared helper the owner when a higher source of truth owns
   the rule.
-- Use a brand, cast, parser, clamp or evaluator as type construction, or claim
-  static closure for a property the language cannot express.
 - Run a similar-class sweep before the original class has its before-it-runs
   proof, or use one to avoid reopening a leaked path in the original class.
-- Fix one member's copy of a step every member of its family passes through,
-  or report a separate class per bug when the bugs come from one family. List
-  the family's steps instead (step 7).
+- Report a separate class per bug when the bugs come from one family. List the
+  family's steps instead (step 7).
 
 ## Report
 

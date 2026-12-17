@@ -351,13 +351,7 @@ If you cannot name a growing quantity, or the path runs once, the finding is des
 
 ### Direction one — the structure does not fit the operation
 
-The `after` is a different data structure, not a faster loop. Ask what the code asks of the collection, then name the structure that answers it in one step.
-
-- Code that repeatedly scans a list to find one item by a key wanted a map keyed by that key.
-- Code that repeatedly checks whether an item is already present wanted a set.
-- Code that repeatedly scans to find the smallest or nearest-due item wanted a heap, or a sorted structure.
-- Code that repeatedly iterates one collection inside a loop over another wanted an index built once before the loop.
-- Code that repeatedly sorts to answer a question about one element wanted a single pass.
+The `after` is a different data structure that answers what the code asks of the collection in one step, not a faster loop.
 
 Look hardest for a nested loop over the same collection: each loop reads as ordinary on its own line.
 
@@ -369,11 +363,7 @@ The same shape at a larger scale: a value derived on every read that changes onl
 
 ### Direction three — the path allocates every time it runs
 
-A fresh collection, closure, or copy is free once and expensive on a path that repeats. Three that recur:
-
-- **Rebuilding a collection to add one element.** Appending by copying the whole thing costs the whole thing every time, so adding n elements costs n squared. The `after` is a structure that appends in place, or one that does not need the intermediate copy.
-- **A closure created per call** where one created once would serve every call.
-- **A defensive copy of a value the caller already owns** and does not mutate.
+Recurring shapes: rebuilding a collection to add one element, a closure created per call where one would serve every call, and a defensive copy of a value the caller owns and does not mutate.
 
 Name what the allocation is per: per call, per element, per frame. An allocation with no repeating path is not a finding.
 
@@ -388,7 +378,7 @@ The growing quantity is the item count, and the path runs per request or per job
 
 ### Behavior-preservation
 
-Usually easy, and say so explicitly: the operation returns the same answer by a different route. Two cases where it does not, and both must be stated rather than assumed:
+State it explicitly. Two cases break it and must be checked:
 
 - **Iteration order changes.** A map or set may not preserve insertion order. If anything downstream depends on order, the change is not behaviour-preserving.
 - **Sharing replaces copying.** Removing a defensive copy is only safe when no one mutates the value. Prove it or keep the copy.

@@ -14,10 +14,10 @@ Find structural defects and check that the change keeps the requested intent and
 
 1. Establish the target file, the requested change and its source of authority. If the file is generated, find its owner and review the generated result without editing it as the source.
 2. Read the complete before and after versions when available, and account for every removed or changed instruction in the diff. A shorter file is not better, and a deletion is not intentional just because new text covers the same topic.
-3. Check Markdown structure: headings, lists, fences, blockquotes, frontmatter when used, blank lines, stray whitespace, duplicated passages, and text accidentally joined or detached from its intended section.
-4. Check semantic integrity: duplicate statements with different meanings, contradictions, vague or untestable rules, lost scope qualifiers, altered permissions, and rules moved under a heading that changes their apparent scope.
+3. Check Markdown structure, including text accidentally joined to or detached from its intended section.
+4. Check semantic integrity: duplicate statements with different meanings, contradictions, untestable rules, lost scope qualifiers, altered permissions, and rules moved under a heading that changes their apparent scope.
 5. For each material deletion or change, check whether the request authorized it and whether the requirement survives elsewhere in the authoritative instructions. Report unexplained losses; never silently restore, invent or broaden policy.
-6. If edits are authorized, fix the canonical source, then reread the whole result and its diff for omissions, duplication and unrelated changes.
+6. If edits are authorized, fix the canonical source, then review the result's diff the same way.
 
 ## Report
 

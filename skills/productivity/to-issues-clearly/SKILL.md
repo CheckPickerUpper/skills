@@ -24,8 +24,6 @@ The title and body depend on what the source is asking for. Do not force every i
 
 ## Titles that survive a cold read
 
-The title is the first test of whether the issue is understandable without the source plan.
-
 ### Whose words
 
 Write every title and body in the **verifier's language**: the words of whoever will check the work. A behavior change is verified by a product user, so its title uses domain words. A code-internal change is verified by an engineer, so its title names the code object and the operation (`Delete the empty server cue and equipment stubs`, `Split the server character type from client presentation`).
@@ -162,7 +160,7 @@ When a title fights you, reuse how you described the issue to a person: in the c
 
 ### 1. Gather the target
 
-Identify the repository and the source material. Read an existing issue, plan, or evidence file when one is supplied. Explore the codebase only when the issue needs a fact the conversation does not establish.
+Explore the codebase only when the issue needs a fact the conversation does not establish.
 
 Search existing issues for a duplicate before creating anything, by the cause the evidence names (rule identity, symbol, owner, command) as well as by words. Read the candidates: an issue asking for the opposite change is not a duplicate, and the new issue references it.
 
@@ -189,9 +187,9 @@ An issue whose only symptom is "the type permits nonsense" is a real issue. Say 
 
 ### 3. Shape the issue set — one cause, one fix
 
-**An issue is one cause with one fix.** Two reports are one issue when one change to one owner fixes both, whatever file, repository, language, rule instance or agent produced them. Add a new sighting of a filed cause to that issue's evidence and stop. Search by the cause (the rule, symbol, owner or command the evidence names) as well as the words, since a second reporter uses its own vocabulary.
+**An issue is one cause with one fix.** Two reports are one issue when one change to one owner fixes both, whatever file, repository, language, rule instance or agent produced them. Add a new sighting of a filed cause to that issue's evidence and stop; a second reporter uses its own vocabulary, so step 1's search by cause is what finds it.
 
-**A cause whose fix lands in pieces is one issue with a checklist.** When one cause needs several separately landed changes (one fix too large for one review, or each member's data row after the family step below), each piece is one checklist line with its own id, finished by the commit that says `Part of #N: <line id>`. A piece becomes a sub-issue only when a different person or agent works it in parallel, someone else owns it, or it waits on something outside the issue; name which in the sub-issue's body. A new sighting goes into the issue's evidence, never into a new issue.
+**A cause whose fix lands in pieces is one issue with a checklist.** When one cause needs several separately landed changes (one fix too large for one review, or each member's data row after the family step below), each piece is one checklist line with its own id, finished by the commit that says `Part of #N: <line id>`. A piece becomes a sub-issue only when a different person or agent works it in parallel, someone else owns it, or it waits on something outside the issue; name which in the sub-issue's body.
 
 **A change repeated across members is a family first.** When the pieces would be the same change in each member of a family (each language, client, rule or package), don't file one line per member. What really differs per member becomes one data row each; everything every member does the same way gets one shared owner, filed as one line that lands first. The proof is one test over every member. Write under `## Family` the members, the per-member data, the shared owner and the one test. Per-member lines remain only for each member's data row and fixture. A bug or gap filed against one member is a sighting of the family: point it at the shared owner's line. The method is step 7 of `correct-by-construction`.
 
@@ -307,7 +305,7 @@ Name file paths where the verifier needs them to find the check. Don't guess pat
 
 Add Evidence when the issue asserts something is broken **right now**: cite where it is, quote the code that proves it, and say which commit or day it was read on.
 
-An issue describing work that does not exist yet has no Evidence section at all. It has nothing to cite.
+An issue describing work that does not exist yet has no Evidence section.
 
 Every reported defect and every change or fix to existing behavior has `## Cause and required change`, carrying the fix-the-class result. Name where the bad state is written, not where it is noticed; name the class without the incident's nouns; and list the deletions, since a change that only adds leaves the old path open. A capability with no existing code path replaces the section with where the new behavior goes and anything it supersedes.
 

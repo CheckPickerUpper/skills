@@ -19,12 +19,8 @@ properties, each with its own proof:
 - **It runs only when its inputs change**: it fails this with reruns on unchanged code, coarse cache keys, or a second checkout rebuilding. The proof is that an unchanged rerun does zero work and one changed input redoes only its own unit.
 - **It costs only what its claim needs**: it fails this with setup rebuilt per test, sleeps, process spawns, or hardware thrown at repeats. The proof is each test's recorded time under the bar, with its slow shape removed at the owner so it cannot be written again.
 
-The break proof cannot tell a test the user wanted from one that repeats the code: a test asserting the code's own constant, seed or offset catches every change to that value and still checks nothing the user asked for. Only the user's quoted request shows a test has something to catch.
-
 Delete a check with nothing to catch, along with any dead code it guards;
-when the rule can move upstream, move it there and delete the check. A check
-that does not catch its break reports "checked" when nothing was, and a check
-missing any other property costs time for nothing. The job ends when every
+when the rule can move upstream, move it there and delete the check. The job ends when every
 check has all five, the cause of each failure is fixed so it cannot return,
 and the result reaches every checkout. Report nothing until then.
 
@@ -107,9 +103,12 @@ it) or `wait` (naming what it waits for and who owns that).
   Break the rule and look.
 - **Keep a test because it might catch something.** It catches only what its
   break shows.
-- **Keep a test because it catches its break.** A test the user never asked
-  for, or whose expected value came from the code, catches every change to
-  that value and checks nothing the user wanted. List it for deletion.
+- **Keep a test because it catches its break.** The break proof cannot tell a
+  wanted test from one that repeats the code: a test the user never asked for,
+  or whose expected value (a constant, seed or offset) came from the code,
+  catches every change to that value and checks nothing the user wanted. Only
+  the user's quoted request shows it has something to catch. List it for
+  deletion.
 - **Write a test the user did not ask for.** Ask instead, saying what the user
   would see go wrong without it and how long it takes to run.
 - **Delete a check without the break proof.** A check is redundant only when
@@ -129,8 +128,7 @@ it) or `wait` (naming what it waits for and who owns that).
   assertion, no tuning to a hair under the bar. Fix the slow algorithm, the
   slow design or the slow tool.
 - **Throw hardware at it.** Parallel subtests, more workers, more build
-  slots, more cores or a bigger machine spread the same work and remove none
-  of it. They are allowed only after every remaining unit of work is
+  slots, more cores or a bigger machine are allowed only after every remaining unit of work is
   accounted for and none repeats (step 7), and never reported as the fix.
 - **Hand-roll a mechanism this skill prescribes.** Breaking code on purpose
   is mutation testing, per-test timing and limits belong to the runner's

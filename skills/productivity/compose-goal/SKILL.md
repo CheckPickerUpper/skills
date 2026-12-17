@@ -50,17 +50,10 @@ is answered.
 
 Read [Drafting rules](#drafting-rules) below before drafting.
 
-Read the target repository's instruction files and inspect the commands that
-define its test, build, and verification surfaces. Follow those instructions
-when composing the goal.
-
-Read every live requirement source the request names:
-- For GitHub issues (when the repository uses them): read each issue's full
-  body with `gh issue view <number> --repo <owner/repo> --json number,title,state,body`.
-
-Use those sources as composer input. The drafted goal records live references
-(file paths, IDs, or issue numbers), never copied requirement bodies or copied
-acceptance criteria.
+Read the target repository's instruction files and the commands that define
+its test, build, and verification surfaces, and every live requirement source
+the request names (GitHub issues with
+`gh issue view <number> --repo <owner/repo> --json number,title,state,body`).
 
 Completion criterion: the user request, target repository, relevant
 instructions, live requirement sources, and available proof surfaces are
@@ -68,30 +61,19 @@ identified.
 
 ### 2. Establish the outcome
 
-Write the human outcome before listing implementation work. State what a person
-can do when the goal is complete, what must be true in the product, and why it
-matters.
-
-Crate counts, file migrations, deleted languages, closed issues and proof
-files may constrain or verify the work; never let them replace the outcome.
-
-Keep one goal to one coherent human outcome. If the request contains separate
-outcomes, resolve that split before drafting instead of flattening unrelated
-work into one goal.
+Write the human outcome before listing implementation work, by
+[Outcome before implementation](#outcome-before-implementation) and
+[One outcome and full scope](#one-outcome-and-full-scope). If the request
+contains separate outcomes, resolve that split before drafting.
 
 Completion criterion: the outcome can be read without opening the repository,
 and every requested behavior has a place in that outcome.
 
 ### 3. Run the traceability gate
 
-For every behavior named in the outcome, privately map four things:
-
-- the source of the requirement (user request, live file/ID, or live issue);
-- the implementation surface that is in scope to make it true;
-- the real product, API, client, or test state that proves it; and
-- the output the executing agent must show in the transcript.
-
-A verification step is traceable only when all four are present. A screen,
+For every behavior named in the outcome, build the map in
+[Traceability gate](#traceability-gate). A verification step is traceable only
+when every entry is filled. A screen,
 route, or workflow may be absent today when the goal explicitly includes
 building it. A proof-only screen is never an implementation surface.
 
@@ -107,20 +89,12 @@ surface, or the goal is held for the user's decision.
 
 ### 4. Draft the goal
 
-Follow the exact structure in [Goal shape](#goal-shape).
-
-Include:
-- the human outcome and short current-state paragraph;
-- the subagent concurrency limit chosen in Step 0;
-- any upfront-approved actions (or explicit pause points) chosen in Step 0;
-- live references to any requirement files, IDs, or issues (never copied bodies);
-- concrete `Verified by:` clauses and transcript-visible verification steps;
-- the behavioral contract and hard-blocker list from [Drafting rules](#drafting-rules).
+Follow the exact structure in [Goal shape](#goal-shape), with the Step 0
+answers in `## Execution settings`.
 
 ### 5. Output the copyable `/goal` code block
 
-Always output the goal in a fenced code block so the user can copy and paste it
-directly:
+Always output the goal in a fenced code block:
 
 - When the goal is compact, put the full `/goal ...` prompt directly inside the
   code block.

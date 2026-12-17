@@ -21,12 +21,10 @@ names and mechanisms that serve the same intent.
 
 ## 2. Strip the example's vocabulary
 
-Quarantine every word inherited from the incident (names, file names, repo
-patterns, lifecycle words, commands, screens, frameworks, mechanisms) before
-writing the rule. Add one back only after proving it defines the whole
-behavior class. A repository that happens to call its setup functions
-`install…` does not make `install` class-defining; a bad abstraction named for
-one screen is not fixed by banning that screen's name.
+Apply the protocol's step 4 before writing the rule. A repository that happens
+to call its setup functions `install…` does not make `install` class-defining;
+a bad abstraction named for one screen is not fixed by banning that screen's
+name.
 
 ## 3. Block the whole class
 

@@ -61,10 +61,8 @@ authoritative schema.
 
 ## Reshape walk
 
-Read the whole target first: every file the shape touches, and any existing
-union, enum or trait the reshape could collide with. A reshape grounded on half
-the code breaks an invariant three files away. Then follow these steps in
-order.
+Read every file the shape touches, and any existing union, enum or trait the
+reshape could collide with, before the steps.
 
 ### 1. Name the bad state concretely
 

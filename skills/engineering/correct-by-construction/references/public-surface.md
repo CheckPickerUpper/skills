@@ -54,12 +54,9 @@ explicitly unsupported, with the rule that rejects it.
 
 ## Shape rules
 
-- **`isLoading` and `hasError` can both be true**: replace them with one state: loading, success or failure. 2 flags become 1 state, so invalid combinations cannot be written.
-- **Any text can be passed as a user ID**: have one creation step accept valid identity text. Raw text becomes a validated value, so unvalidated text cannot enter.
-- **Public fields allow an incomplete payment**: have one creation operation return an accepted payment or a named rejection. Open fields become an outcome, so incomplete payments cannot circulate.
-- **The caller assembles setup, workers and cleanup**: have one operation own the sequence. 4 caller steps become 1 operation, so no step can be skipped or reordered.
-- **A runtime check guards a public bad constructor**: make the constructor private and let parsing own creation. The bad value then has no normal creation path.
-- **The caller hand-writes a lowered form and must keep it consistent with the source**: let the caller state intent and derive the lowered form. The inconsistency then has nowhere to be typed.
+- **The caller assembles setup, workers and cleanup**: have one operation own the sequence, so no step can be skipped or reordered.
+- **A runtime check guards a public bad constructor**: make the constructor private and let parsing own creation.
+- **The caller hand-writes a lowered form and must keep it consistent with the source**: let the caller state intent and derive the lowered form.
 
 ## Invalid-attempt smells in a command, flag or job surface
 

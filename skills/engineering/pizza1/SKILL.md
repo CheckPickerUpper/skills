@@ -49,7 +49,6 @@ Delete these from the next response. None of them is a reason:
 
 Never treat the amount of work, blast radius, staged migration, compatibility lane or survival of an old path as evidence that a design is correct.
 
-- Smallness is not evidence.
 - Compatibility is class-defining only when every valid instance must interoperate with an external contract.
 - A transition plan may sequence the correct change; it may not redefine the correct shape around the wrong path.
 
@@ -72,5 +71,4 @@ Correct reasoning:
 
 ## Contract
 
-- Re-derive the answer from correctness.
 - If compatibility, legacy paths, or staged migration came up, name the final correct shape first. Transition steps may follow only after correctness is established.

@@ -123,31 +123,11 @@ evidence-backed growth.
 
 Evaluate names both in context and in isolation.
 
-Run these tests:
-
-1. **Isolated-name test:** read the basename without relying on its parent
-   folder. State what the file or folder represents or owns.
-2. **Role test:** determine whether the name communicates its role, such as
-   parser, schema, client, repository, test, fixture, or view.
-3. **Domain test:** determine whether the name identifies the relevant domain
-   or feature when that distinction matters.
-4. **Convention test:** compare it with names for equivalent artifacts in the
-   repository.
-5. **Ownership test:** determine whether the name points toward the actual
-   owner rather than a generic shared location.
-6. **Collision test:** check for duplicate, near-synonymous, or collision-prone
-   names.
-
-Review for:
-
-- generic names whose purpose cannot be inferred;
-- names that rely entirely on parent-folder context;
-- inconsistent nouns, verbs, plurality, tense, or suffixes;
-- suffixes such as `Service`, `Manager`, `Handler`, `Client`, `Repository`,
-  or `Controller` used with inconsistent meaning;
-- names that conceal ownership or lifecycle;
-- names that force the reader to open the file to discover its role; and
-- names that over-specify implementation while hiding purpose.
+Read each basename without its parent folder and state what it represents or
+owns. Check its role, domain, owner, convention fit against equivalent
+artifacts, and collisions with near-synonyms. Watch for suffixes such as
+`Service`, `Manager`, `Handler`, `Client`, `Repository` or `Controller` used
+with inconsistent meaning.
 
 Recognize stable framework, language, test, generated, and repository
 conventions such as `index`, `mod`, `__init__`, and test suffixes. A shorter
@@ -244,19 +224,9 @@ whose “after” cannot be described precisely.
 
 ## Coverage dimensions
 
-Examine each applicable dimension independently. Report a dimension as clean
-with its reason; report it as unavailable with the reason it could not apply.
+Report each dimension (the phases above, plus the two below) as clean with its
+reason, or unavailable with the reason it could not apply.
 
-- **Hierarchy and nesting** — whether grouping and depth express real
-  boundaries.
-- **Naming clarity** — whether files and folders communicate purpose,
-  ownership, and role without unnecessary context.
-- **Ownership and cohesion** — whether code that changes together is grouped
-  together and each unit has a clear owner.
-- **Dependency shape** — whether imports, cycles, barrels, and boundaries
-  reflect the hierarchy.
-- **Growth readiness** — whether likely additions have natural homes without
-  speculative structure.
 - **Intent fit** — for commits and PRs, whether the structural result serves
   the stated intent without unrequested organizational scope.
 - **Correct-by-construction structure** — whether a path or boundary change
@@ -271,8 +241,6 @@ with its reason; report it as unavailable with the reason it could not apply.
   the convention still communicates the intended boundary.
 - Treat a generic folder as a finding only when its contents demonstrate
   unclear ownership, repeated placement decisions, or boundary leakage.
-- Treat a new hierarchy level as a finding only when it is redundant,
-  misleading, inconsistent, or already required by visible growth.
 
 ## Report
 
@@ -280,9 +248,5 @@ Report in the reply layout the user's instructions set, with no fixed fields, la
 
 ## Approval standard
 
-Approve cleanly when the scoped structure is coherent, names are sufficiently
-clear, boundaries are truthful, growth scenarios do not compel preparation,
-and no evidence-backed restructuring survives refutation.
-
-A manufactured finding offered as evidence of thoroughness is a failure of
+Approve cleanly when no finding survives refutation. A manufactured finding offered as evidence of thoroughness is a failure of
 this skill.

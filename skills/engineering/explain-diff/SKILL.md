@@ -36,8 +36,6 @@ writes one output file.
 - Resolve what to explain: an explicit ref or PR, else the current branch
   against its merge base (`git merge-base HEAD origin/<default>`), else the
   working tree's uncommitted changes. Say which one you picked.
-- Read the full diff, then enough of the code around it to know who calls the
-  changed code and what it calls.
 - Size it. Count changed lines that are not tests or generated files:
   - small (under ~30): Background is one paragraph or omitted; 2 quiz questions.
   - medium (~30–400): every section; 4–5 questions.
@@ -65,8 +63,8 @@ Draft these in your head or scratch notes, in this order:
    should check by hand. Say "nothing found" for an empty item.
 6. **Quiz** (unless `chat` or `none`).
 
-Voice: build from first principles, concrete example before general rule,
-define every term on first use, no hedging, no filler. Short paragraphs.
+Put the concrete example before the general rule, and define every term on
+first use.
 </what-to-do>
 
 ## 3. Write the quiz as data
