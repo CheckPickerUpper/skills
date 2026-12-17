@@ -244,29 +244,10 @@ the smallest issue nor the cheapest code change. A route that can demonstrate
 the feature while permitting a forbidden state is not an available route.
 </supporting-info>
 
-## Report facts
+## Report
 
 <what-to-do>
-Cover these facts (using the reader's standard reply format rather than a
-wide table or fixed boilerplate):
-
-- **Scope:** capability-complete or bounded slice, goal, target surface,
-  invariant, and scope decision.
-- **Usage vs. build views:** keep usage direction (`A uses B`) separate from
-  build/correctness order (`foundational leaf before higher functionality`),
-  using small diagrams when they clarify the graph.
-- **Coverage:** for every expanded surface, state what it directly uses, the
-  owner/evidence, and status (`found`, `not applicable`, `unresolved`, or
-  `gap`).
-- **Edge proofs and correctness order:** why each `uses` and `before` edge
-  holds, followed by the leaf-to-higher build order.
-- **Boundaries:** false foundations (kept separate from the target), items
-  explicitly not dependencies, unresolved items, and confirmation that no
-  implementation started.
-
-Completion criterion: a reader can verify the locked scope, complete coverage,
-both views, every edge, the leaf-to-higher order, and the stopping boundary
-without reconstructing the agent's reasoning.
+Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Cover the scope you locked, what each expanded surface directly uses and how you know, why each edge holds, the build order from foundations up, what you ruled out as a dependency, what is unresolved, and that no implementation started. Keep what uses what apart from what must be built first; a small diagram helps when the graph is large.
 </what-to-do>
 
 ## Example

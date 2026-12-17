@@ -358,29 +358,9 @@ name appears.
 - Preserve a clean approval as the correct result when no finding survives
   refutation.
 
-## Report facts
+## Report
 
-Include these domain facts (using the reader's standard reply format rather
-than a fixed template or wide table):
-
-- **Scope and context:** review mode, scope, baseline (or none), intent (or
-  unavailable), standards checked, and the current shape.
-- **Dimension coverage:** status (`clean`, `findings`, or `unavailable`) and
-  evidence or reason for all seven dimensions (hierarchy and nesting, naming
-  clarity, ownership and cohesion, dependency shape, growth readiness, intent
-  fit, correct-by-construction structure).
-- **Surviving findings:** for each survivor, give its rank and verdict,
-  location, observation, defect removed, current -> proposed change, evidence
-  and growth impact, preservation basis, blast radius, and cost/timing.
-- **Growth projection:** only evidence-backed scenarios, with current vs.
-  projected placement when a tree clarifies the decision.
-- **Verdict:** approve, approve with suggestions, block, fix now, prepare
-  later, or leave as-is, with the reason in one concise sentence or short
-  block.
-
-Completion criterion: a reader can verify the scope, current shape, complete
-dimension coverage, every surviving finding, and the verdict without
-reconstructing the agent's reasoning.
+Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Lead with whether to approve, fix now, prepare later or leave it, and why. Then say what was reviewed against what, any dimension that could not be checked, and each surviving finding worst first: where it is, what is wrong, the change from current to proposed, the evidence, what it costs to grow as-is, and what the change touches. Add a growth projection only when evidence backs it.
 
 ## Approval standard
 

@@ -69,15 +69,6 @@ design; an invented problem is a failure of this skill.
    output, a status read back from a display string, two schemas that must
    change together, and the same validation written on client and server.
 
-## Report facts
+## Report
 
-Lead with what to do. Use no scores, grades, status badges, or tables of checks
-that found nothing.
-
-- **When problems survive:** state the shape change to make before building,
-  the rule that breaks and what goes wrong if shipped as-is, and one short
-  block per surviving problem giving what sets it off, the step-by-step
-  sequence that breaks the rule and what the user sees, the current shape that
-  allows it, and the required shape that makes it impossible.
-- **When the design holds:** lead with "Build it as planned" and name what in
-  the design held up under the six checks.
+Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Lead with what to do. When problems survive, say the shape change to make before building, then one block per problem: what sets it off, the steps that break the rule and what the user sees, and the shape that makes it impossible. When the design holds, say to build it as planned and what held up.

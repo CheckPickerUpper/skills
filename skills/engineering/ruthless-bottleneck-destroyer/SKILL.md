@@ -519,22 +519,7 @@ the answer is "no repeated work found", followed by the work items checked.
 
 ## Report
 
-Report only when done, and include these facts cleanly without nested
-form-label lists:
-
-- For each test proved: `test name`, the user's request, rule, break used,
-  tests that failed, and outcome (kept, deleted as duplicate of `other test`,
-  or fixed with what changed).
-- For each deletion-list group (for approval): signal (duplicate, copied value,
-  nothing at stake), file count, line count, and recorded time. For each
-  decision-list test: its stakes and recorded time.
-- For each slow cause or repeat: the shape or repeating step with owner
-  `file:line` and count of affected tests or runs; measured before -> after
-  times from recorded runs (write "not measured" for any unmeasured number,
-  never for whether a step repeats); and the guard (deletion, cache key, or
-  rule and check keeping it from returning).
-- The slowest test and slowest check now with their times, plus any remaining
-  repeated work (or "nothing"). Explain technical terms briefly on first use.
+Report only when done. Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Cover each test proved (the request and rule it checks, the break used, and whether it was kept, deleted as a duplicate or fixed); each group proposed for deletion, with its file count and recorded time; each slow cause or repeat, with its owner, the measured before and after times ("not measured" where there is no recorded run) and what stops it returning; and the slowest test and check now, plus any repeated work left.
 
 ## Example
 
