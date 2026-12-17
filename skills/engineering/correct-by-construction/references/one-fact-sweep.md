@@ -1,5 +1,7 @@
 # One-fact sweep: find every fact with two owners
 
+Contents: What counts as two owners · The sweep · Ranking · Repair ladder · Report
+
 Load this for a sweep rather than one located bad state: "where can this
 drift", "is any fact owned twice", "what else is like this bug", after a check
 said green while the enforcer said red, before trusting a status surface, or

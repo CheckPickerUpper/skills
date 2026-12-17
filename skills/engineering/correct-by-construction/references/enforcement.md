@@ -1,5 +1,7 @@
 # Enforcement: block the intent, not the token
 
+Contents: 1 Name the intent · 2 Strip the example's vocabulary · 3 Block the whole class · 4 Run the letter check · 5 Do not pendulum · Example · Before weakening a guard
+
 Load this when the work product is enforcement itself (a hook, lint, guard,
 schema rule, type restriction, skill, rulebook or agent-behavior rule), when
 someone asks to "stop agents from X", or when a guard fired and someone wants

@@ -1,5 +1,7 @@
 # Public surface: make the valid path the only path
 
+Contents: The crime · Answer · Close the gap · Shape rules · Invalid-attempt smells · Hard-cut rule · Enforcement ladder · Rejected moves and stop reasons · Naming gate · When it is closed · Upstream issue · Example
+
 Load this when the bad state lives in a public surface (an API, domain model,
 type, module, schema, CLI, test runner, macro set, hook, generator or
 workflow) that lets callers or agents assemble an invalid design or sequence

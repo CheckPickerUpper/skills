@@ -1,5 +1,7 @@
 # Data shape: make the bad state inexpressible by shape
 
+Contents: The rule · Carve and loosen · Reshape walk (1 Name the bad state, 2 Locate what makes it expressible, 3 Classify the smell, 4 Propose the reshape, 5 Prove a reshape was considered, 6 Check nearby code)
+
 Load this once the writer is located and the bad state lives in the shape of
 one local state surface (a struct, union, enum, state object, field cluster or
 outcome type), or in a type that carves or loosens its source.
