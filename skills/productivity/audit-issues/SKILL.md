@@ -10,11 +10,10 @@ metadata:
 
 # Audit issues
 
-A tracker drifts: one cause gets filed ten times from ten sightings, issues ask
-for workarounds instead of the fix, work closes early with pieces still open,
-and old issues describe code or releases that have since moved on. An audit
-turns the tracker back into one issue per cause, each with its slices under it,
-and shows the owner the result before anything changes.
+An audit turns a drifted tracker (one cause filed from many sightings,
+issues asking for workarounds, work closed with pieces open, issues about code
+or releases that moved on) into one issue per cause with its slices under
+it, and shows the owner the result before anything changes.
 
 The script is `python3 <folder of this SKILL.md>/scripts/audit_issues.py`
 (below, `audit`). Its plan format is in
@@ -26,12 +25,9 @@ beside this one.
 Closed issues are out of scope: an audit never reopens, edits or checks a
 closed issue, whatever its body still says.
 
-1. **Scan.** Run `audit scan --repo OWNER/REPO [--milestone TITLE]`. It lists
-   open issues under a closed parent (move each as it says and rerun until it
-   exits 0), milestones with more than 10 top-level issues, groups of issues
-   that look like slices of one cause, weaker one-signal leads, and issues
-   whose asked-for fix reads like a workaround. Its groups are leads; you
-   still read the issues before calling them one cause.
+1. **Scan.** Run `audit scan --repo OWNER/REPO [--milestone TITLE]`. Act on what it
+   lists and rerun until it passes. Its groups are leads: read the issues
+   before calling them one cause.
 2. **Split the work when there is a lot of it.** Past about 100 open issues,
    write the full index with `audit index --repo R --out INDEX.tsv`, cut the
    issues into batches of about 100 by area, and give each batch to its own
@@ -87,10 +83,7 @@ closed issue, whatever its body still says.
 6. **Show the plan before changing anything.** Run
    `audit plan --repo R --plan PLAN.json [--verdicts BATCH.json ...] --page PAGE.md`
    inside a checkout of the repository (it reads landed commits, as
-   close-issues does) until it exits 0. It writes a short page: open and
-   top-level counts before and after per milestone, each cause with its slice
-   count, what closes, where each open line of a closing issue goes, and
-   every unsure issue with its check. Show the owner that page, as a page
+   close-issues does) until it passes. Show the owner the page it writes, as a page
    they can open where the client can publish one, never the plan file itself.
 7. **Apply only what they approved.** Run
    `audit apply --repo R --plan PLAN.json [--verdicts ...] --approved CODE`
@@ -99,17 +92,15 @@ closed issue, whatever its body still says.
    copies folded details in, moves or drops each closing issue's open lines,
    and closes through close-issues, deepest issues first. A failed run is safe
    to rerun; it resumes.
-8. **Report to whoever asked**, once the work is done, in their channel: the user, or the
-   conducting agent when an agent asked, never only printed
-   where nobody is looking. Lead with outcomes as counts before and after
-   ("312 open issues are now 41 causes in 4 milestones; 120 closed with
-   proof"), then the decisions waiting on the owner.
+8. **Report to whoever asked**, once the work is done, in their channel: the
+   user, or the conducting agent when an agent asked, never only printed
+   where nobody looks. Lead with counts before and after ("312 open issues
+   are now 41 causes in 4 milestones; 120 closed with proof"), then the
+   decisions waiting on the owner.
 
-Never send a progress report. Between the request and the page, the only
-message is a question the work cannot go on without; "verdicts written for a
-third" costs the owner a turn and tells them nothing they can act on. In
-every message, the page included, name every issue as a link with its title,
-never a bare number.
+Send no progress report: between the request and the page, send only a
+question the work cannot go on without. In every message, the page included,
+name every issue as a link with its title, never a bare number.
 
 Done when scan exits 0, every open issue in scope has a verdict, the owner
 approved the page, apply finished, and the person who asked has the report.

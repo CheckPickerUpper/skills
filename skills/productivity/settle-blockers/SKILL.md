@@ -10,8 +10,7 @@ metadata:
 
 # Settle blockers
 
-Waiting costs time, so every wait has to buy something. An issue is
-**blocked** only when one of these is true:
+An issue is **blocked** only when one of these is true:
 
 - **Missing**: it needs something only the blocker delivers (a function, a
   table, an API, a decision), and building that here would duplicate the
@@ -42,9 +41,7 @@ Run the check on the repository, or on the issues in question:
 python3 <folder of this SKILL.md>/scripts/blockers.py check --repo OWNER/REPO [--issue N ...]
 ```
 
-It lists every blocked-by link with no reason line, every reason line with no
-link, every line with no reason, and every blocker that has already closed.
-Add to the list any blocker someone claims in conversation ("blocked on #N")
+Add to its findings any blocker someone claims in conversation ("blocked on #N")
 and any link the owner asks you to re-judge.
 
 Done when every candidate is on one list: the check's findings plus the
@@ -97,7 +94,6 @@ python3 <folder>/scripts/blockers.py drop --repo OWNER/REPO --issue N --blocker 
 ```
 
 The reason is one sentence naming what is missing or what would be redone.
-Each command reads the issue back and fails unless the link and the line agree.
 Then run step 1's check again.
 
 Done when the check exits 0 for every issue you judged, and you have reported

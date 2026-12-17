@@ -11,26 +11,22 @@ metadata:
 # Issues to outcomes
 
 A report of finished work answers one question for its reader: what is
-different for me now? An issue number and its title answer a different one:
-what did the tracker call it? Titles are written for whoever implements the
-work. The reader of a report was not there and should not need the codebase in
-their head to understand it.
+different for me now? An issue title answers what the tracker called it, and
+the reader should not need the codebase in their head to understand it.
 
 ## Who the reader is
 
-Write for the person who uses the product and pays for the work. They notice
-two things: what the product does when they use it, and what they or their
-agents can or cannot get done while working on it. Everything in the report is
-one of those two, or it is left out.
+Write for the person who uses the product and pays for the work. Report only
+what the product does when they use it, and what they or their agents can or
+cannot get done while working on it.
 
 ## The shape
 
 Write the report in this order.
 
-1. **How much of this can you see.** Open with one honest sentence on how much
-   of the work shows up in the product. When the answer is "almost nothing",
-   say exactly that and say what the work was instead. Do not open with a
-   count of issues closed or PRs merged.
+1. **How much of this can you see.** Open with one sentence on how much of the
+   work shows in the product. If almost none does, say so and say what the
+   work was. Don't open with a count of issues closed or PRs merged.
 
 2. **What changed in the product, grouped by who notices.** One group for
    each kind of person who meets the change (the people who use the product,
@@ -47,10 +43,10 @@ Write the report in this order.
 4. **What you will still run into.** Only when something the reader will hit
    is still broken or unfinished. Leave the section out when nothing is.
 
-Never report a "not verified yet" list. Verify what can be verified before
-sending the report. Something that cannot be verified here is named once, with
-what makes it impossible, such as no machine of that system. Work that waits
-on another piece is reported as waiting on that piece.
+Verify what can be verified before sending; never send a "not verified yet"
+list. Name once anything that cannot be verified here and why, such as no
+machine of that system. Report work that waits on another piece as waiting on
+that piece.
 
 Group related work into one item. Five fixes to the same failure are one line
 about that failure, not five lines.
@@ -73,15 +69,13 @@ Each item is a bold headline, then the scenario that shows it:
 - Start from the reader's situation, never from the code. "A looped ability
   sound no longer gets stuck on forever when part of the effect fails to
   load", not "fix cue leak on partial load failure".
-- Give the before and the now in that one scenario sentence. A fix the reader
-  cannot picture before and after is not yet described.
+- Give the before and the now in that one scenario sentence.
 - Use the words the reader uses for the product. Leave out type, function,
   file and rule names unless the reader has to open, run or search for them.
-- Keep the proportions true. Plumbing is reported as plumbing. Do not dress a
-  refactor as a feature, and do not pad a short list of visible changes.
-- A reference goes at the end of its sentence, as a link, for the reader who
-  wants the detail. It never opens a line and never stands in for the
-  description.
+- Report plumbing as plumbing. Don't dress a refactor as a feature or pad a
+  short list of visible changes.
+- Put a reference at the end of its sentence, as a link. It never opens a line
+  or stands in for the description.
 
 ## Example
 
@@ -134,9 +128,7 @@ python3 <folder of this SKILL.md>/scripts/check_report.py <<'REPORT'
 REPORT
 ~~~
 
-It prints every line that opens with a tracker reference and exits non-zero
-while any remain. Rewrite those lines and run it again; send the report once
-it exits zero.
+Rewrite each line it prints and rerun until it passes.
 
 The checker cannot tell whether a line describes something the reader would
 notice. That part is your judgment: read each item as someone who has never

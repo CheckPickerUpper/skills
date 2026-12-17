@@ -12,7 +12,7 @@ metadata:
 
 Turn a plan, bug report, audit finding, or PRD into live GitHub issues that explain the outcome clearly enough for another person to implement and verify.
 
-The tracker is the publication surface. Draft in the conversation, then create or edit the issue directly with GitHub. The skill supplies judgment and a repeatable shape; GitHub supplies the issue number, labels, and relationships.
+The tracker is the publication surface. Draft in the conversation, then create or edit the issue directly with GitHub.
 
 ## Choose the issue shape before writing
 
@@ -22,8 +22,6 @@ The title and body depend on what the source is asking for. Do not force every i
 - **Reported defect or contract failure:** the issue exists to record and investigate what is wrong now. Use the observed-action-and-consequence title shape below.
 - **Wide refactor:** one mechanical change has a cross-codebase blast radius. Use the expand/migrate/contract sequence step 3a points to.
 
-Classify first. An implementation issue tells someone what behavior to build; a defect issue says what behavior is wrong now.
-
 ## Titles that survive a cold read
 
 The title is the first test of whether the issue is understandable without the source plan.
@@ -32,9 +30,9 @@ The title is the first test of whether the issue is understandable without the s
 
 Write every title and body in the **verifier's language**: the words of whoever will check the work. A behavior change is verified by a product user, so its title uses domain words. A code-internal change is verified by an engineer, so its title names the code object and the operation (`Delete the empty server cue and equipment stubs`, `Split the server character type from client presentation`).
 
-The stranger is a skilled engineer new to this repository. They understand types, adapters, imports, and checks; they do not know your names yet. Define each repo-specific noun where they first meet it — file plus one-line meaning, in prose — and never a glossary section.
+The stranger is a skilled engineer new to this repository: they know types, adapters, imports and checks, not your names. Define each repo-specific noun where they first meet it (file plus one-line meaning, in prose); never write a glossary section.
 
-Name the operation and the primary object; details live in the body. A title that needs a semicolon is two titles or a spec wearing a title's clothes — cut it.
+Name the operation and the primary object; details go in the body. A title that needs a semicolon is two titles or a spec: cut it.
 
 ### Exact words
 
@@ -57,8 +55,6 @@ reader knows without guessing.
 
 ### Behavior and defect titles
 
-Everything else here is ordinary. This part is not, because it fails constantly and always looks fine at the time.
-
 #### The shape
 
 **A behavior title has two halves: what somebody wrote, asked for, or did — then what the system did with it.**
@@ -68,14 +64,12 @@ Everything else here is ordinary. This part is not, because it fails constantly 
     A migration can declare a rollback, and it is never run
     A CLI flag can ask for JSON, and it prints a table
 
-The first half does the work. It forces you to name something a real person actually does, and you cannot write it about a mechanism, because mechanisms are not written by anyone. Most bad titles die right there — there is nothing to put in the first half.
+The first half names something a real person does; nobody writes a mechanism. When you have nothing to put in the first half, the title is wrong.
 
 When nobody wrote anything and the thing simply misbehaves, the first half is the action that sets it off:
 
     Deleting the last admin leaves the account with no owner
     Retrying a failed upload uploads it twice
-
-Not a state of affairs, and not a description of code. Something a person does, then what came of it.
 
 For a reported user-visible defect, the action must be the interaction a person can perform or the state transition they can see. Never make the selector, rule, token, cascade, or other mechanism the actor. `Hovering a primary button makes its label unreadable` is the title; the style rule that causes it belongs in the body.
 
@@ -90,7 +84,7 @@ For every defect or audit finding, write these facts before writing the issue:
 3. **Cause:** the technical reason for that result.
 4. **Prevention and proof:** the invariant, guard, fix, and evidence.
 
-Open `## Outcome` from **Observed behavior** and **Impact** (`X does Y, so ...`), then state what should be true instead. Choose the title from the issue intent: the desired outcome for a change, fix, or capability issue; **Observed behavior** and **Impact** only for a reported defect. Put **Cause** and **Prevention** in `## Cause and required change`, and **Proof** in `## Evidence`. This is a separation of facts, not a list of words to ban.
+Open `## Outcome` from **Observed behavior** and **Impact** (`X does Y, so ...`), then state what should be true instead. Title a change, fix or capability by its desired outcome, and only a reported defect by **Observed behavior** and **Impact**. Put **Cause** and **Prevention** in `## Cause and required change`, and **Proof** in `## Evidence`.
 
 Regression example:
 
@@ -101,13 +95,11 @@ Regression example:
     Bad:  A seller binds a photo to a colour, and the storefront hides it until a vision model has looked at it
     Good: Show seller-linked colour photos in the storefront before vision processing completes
 
-Before publishing, ask: **Can a stranger reproduce or observe the problem from the title alone?** If not, rewrite it around the action and observable result.
-
 #### The output check
 
 **For a behavior or defect title, write the title with your rule, then read it cold and answer: what is broken?**
 
-If the honest reaction is *ok, and?*, it has failed — even when it breaks none of the rules below. This is what catches the titles that read fine while the reasoning is still in your head.
+If the honest reaction is *ok, and?*, it fails, even when it breaks none of the rules below.
 
 These four shipped from an earlier run of this skill, and every one of them passes every ban in the next section:
 
@@ -116,23 +108,22 @@ These four shipped from an earlier run of this skill, and every one of them pass
     A formula reads from the caster or the target as part of what it is
     Suppressing a tag either works or cannot be declared
 
-Not one has a first half. Not one survives "and?". A ban list cannot catch these, because banning is a way of saying what not to write, and there is always an infinite amount left over. The shape is what closes it.
+Not one has a first half. Not one survives "and?".
 
 #### The backstop
 
 The shape and the stranger test catch most of it. These constructions still get through, so they are refused outright:
 
-| Never write | Why it fails |
-|---|---|
-| "…actually does X" | Sarcasm. Scoring a point instead of naming a defect. |
-| "…as part of what it is" | Type vocabulary in a domain costume. Says nothing. |
-| "X is the only fact Y needs" | A conclusion from reasoning the reader did not hear. |
-| "X either works or cannot be declared" | Two outcomes joined by an invisible rule. |
-| "X is an answer a caller can act on" | Abstract. Name the answer and who is stuck without it. |
-| "X forgets / remembers / knows Y" | Code personified. Code does not forget. |
-| "X never reaches / isn't passed to / isn't wired to / doesn't propagate to Y" | How the code hands a call along, which nobody using the product sees. Name what the person does and what then fails to happen. |
+Each item: Never write, then Why it fails.
+- **"…actually does X"**: Sarcasm. Scoring a point instead of naming a defect.
+- **"…as part of what it is"**: Type vocabulary in a domain costume. Says nothing.
+- **"X is the only fact Y needs"**: A conclusion from reasoning the reader did not hear.
+- **"X either works or cannot be declared"**: Two outcomes joined by an invisible rule.
+- **"X is an answer a caller can act on"**: Abstract. Name the answer and who is stuck without it.
+- **"X forgets / remembers / knows Y"**: Code personified. Code does not forget.
+- **"X never reaches / isn't passed to / isn't wired to / doesn't propagate to Y"**: How the code hands a call along, which nobody using the product sees. Name what the person does and what then fails to happen.
 
-**Code-flow verbs are refused in a behavior title.** "reaches", "passes", "hands", "routes", "dispatches", "propagates", "flows", "wired", "triggers", "fires", "emits" and "calls" describe the code's plumbing. Ask: **would someone who uses the product but never reads the code know what breaks from the title alone?** If not, name the thing they use and what they see go wrong.
+**Refuse code-flow verbs in a behavior title:** "reaches", "passes", "hands", "routes", "dispatches", "propagates", "flows", "wired", "triggers", "fires", "emits" and "calls". Someone who uses the product but never reads the code must know from the title alone what breaks: name the thing they use and what they see go wrong.
 
 **No bare abstract noun as the subject.** "Availability states the same fact four times" — availability of *what*? Name something the reader can picture.
 
@@ -161,11 +152,11 @@ These come from one game codebase. The shape does not.
     An error and a warning reach the output differently
       -> Code can report an error, and it prints exactly like a warning
 
-The last one is worth studying: it described the *desired* state as though it were the defect. A title names what is wrong now. What you want instead belongs in **Outcome**.
+The last one described the desired state as the defect. A title names what is wrong now; what you want belongs in **Outcome**.
 
 #### The good sentence is usually already written
 
-When a title fights you, look at how you described the issue in prose — in the conversation, in the Outcome section, in a commit message. That sentence is usually already in the shape, because explaining something to a person forces both halves out of you. Prefer it over anything composed against this section.
+When a title fights you, reuse how you described the issue to a person: in the conversation, the Outcome section or a commit message. That sentence usually already has both halves.
 
 
 ## Process
@@ -174,7 +165,7 @@ When a title fights you, look at how you described the issue in prose — in the
 
 Identify the repository and the source material. Read an existing issue, plan, or evidence file when one is supplied. Explore the codebase only when the issue needs a fact the conversation does not establish.
 
-Search existing issues for a duplicate before creating anything, by the cause the evidence names (rule identity, symbol, owner, command) as well as by words. **Read the candidates rather than matching on words** — an issue asking for the opposite change is not a duplicate, it is the reason this one exists, and the new issue should reference it.
+Search existing issues for a duplicate before creating anything, by the cause the evidence names (rule identity, symbol, owner, command) as well as by words. Read the candidates: an issue asking for the opposite change is not a duplicate, and the new issue references it.
 
 Reuse an existing issue when it already represents the same outcome; update it when the user asked to reshape it.
 
@@ -199,11 +190,11 @@ An issue whose only symptom is "the type permits nonsense" is a real issue. Say 
 
 ### 3. Shape the issue set — one cause, one fix
 
-**An issue is one cause with one fix.** Two reports are the same issue when one change to one owner fixes both, whatever file, repository, language, rule instance or agent produced them. A new sighting of a filed cause is evidence: add it to that issue's evidence and stop. Search for the cause (the rule, symbol, owner or command the evidence names) as well as the words, because a second reporter describes the same cause in its own vocabulary.
+**An issue is one cause with one fix.** Two reports are one issue when one change to one owner fixes both, whatever file, repository, language, rule instance or agent produced them. Add a new sighting of a filed cause to that issue's evidence and stop. Search by the cause (the rule, symbol, owner or command the evidence names) as well as the words, since a second reporter uses its own vocabulary.
 
-**A cause whose fix lands in pieces is one issue with a checklist.** When one cause needs several separately landed changes (one fix too large for one review, or each member's data row once the family check below has made everything else shared), each piece is one checklist line with its own id, finished by the commit that says `Part of #N: <line id>`. The issue is the unit someone tracks; the commits are the steps. A piece becomes a sub-issue only when a different person or agent works it in parallel, someone else owns it, or it waits on something outside the issue; name which in the sub-issue's body. A new sighting still goes into the issue's evidence, never into a new issue.
+**A cause whose fix lands in pieces is one issue with a checklist.** When one cause needs several separately landed changes (one fix too large for one review, or each member's data row after the family step below), each piece is one checklist line with its own id, finished by the commit that says `Part of #N: <line id>`. A piece becomes a sub-issue only when a different person or agent works it in parallel, someone else owns it, or it waits on something outside the issue; name which in the sub-issue's body. A new sighting goes into the issue's evidence, never into a new issue.
 
-**A change repeated across members is a family first.** When the pieces would be the same change made in each member of a family (each language, each client, each rule, each package), do not file one line per member. List what really differs per member and what every member does the same way. What differs becomes one data row per member; everything else gets one shared owner, filed as one line that lands first. The proof is one test that runs over every member. Write this in the body under `## Family`: the members, the per-member data, the shared owner, and the one test. Per-member lines remain only for each member's data row and fixture. A bug or gap already filed against one member is a sighting of the family: point it at the shared owner's line. The method is step 7 of `correct-by-construction`.
+**A change repeated across members is a family first.** When the pieces would be the same change in each member of a family (each language, client, rule or package), don't file one line per member. What really differs per member becomes one data row each; everything every member does the same way gets one shared owner, filed as one line that lands first. The proof is one test over every member. Write under `## Family` the members, the per-member data, the shared owner and the one test. Per-member lines remain only for each member's data row and fixture. A bug or gap filed against one member is a sighting of the family: point it at the shared owner's line. The method is step 7 of `correct-by-construction`.
 
 **Ask for the fix, never a workaround.** When the fix an issue would ask for is raising a timeout, adding a retry, an exceptions list, running things one at a time or one copy per language, find the cause that makes it needed and ask for that fix instead, under the issue that owns it. Keep a workaround only when it really is the fix (a documented contract, say), and write `Not a workaround: <why>` in the body.
 
@@ -211,17 +202,17 @@ An issue whose only symptom is "the type permits nonsense" is a real issue. Say 
 
 **Split into separate parent issues only for different causes.** Parts with different causes, different fixes, or different owners are separate issues, each with its own checklist if its fix lands in pieces.
 
-**Count the outcomes, not the steps.** An issue holds one outcome a person can check and would use, with as many checklist lines as its pieces need. A step toward that outcome is one of its lines, even when the step can be checked by itself: "save an answer as a note" is a line of "write a client memo from saved answers, with each quote's source", not an outcome of its own.
+**Count the outcomes, not the steps.** An issue holds one outcome a person can check and would use, with as many checklist lines as its pieces need. A step toward it is a line even when it can be checked alone: "save an answer as a note" is a line of "write a client memo from saved answers, with each quote's source".
 
-**What the user specced as one thing is one issue.** A spec, a spec page or a request the user wrote about one feature is one outcome: the user wants the whole of it, and an issue that closes with one part delivers less than they specced. Keep it one issue, with every part a checklist line, even when some part could be used alone. Split it only where the user's own spec names separate deliverables, or the user asks for the split. Work the user never specced together, whose outcomes are each worth using without the other, is different issues.
+**What the user specced as one thing is one issue.** A spec, spec page or request about one feature is one outcome: keep it one issue with every part a checklist line, even when a part could be used alone. Split only where the user's spec names separate deliverables or the user asks. Work the user never specced together, whose outcomes are each worth using alone, is different issues.
 
-**Cut each issue vertically, not by layer.** One issue is a narrow but complete path through everything it touches — the shape, the code that reads it, the callers, the tests. An issue that is only the schema change, with the callers in a second issue, cannot be verified or landed on its own.
+**Cut each issue vertically, not by layer:** one narrow, complete path through the shape, the code that reads it, the callers and the tests. A schema-only issue with its callers in another cannot be verified or landed alone.
 
-**Size each checklist line to a single fresh context window.** Someone picks it up knowing nothing about today's conversation, so each line says enough to be done alone. A cause too large for one person to hold stays one issue with more lines, not more issues.
+**Size each checklist line to one fresh context window:** each line says enough to be done by someone who knows nothing of today's conversation. A cause too large for one person stays one issue with more lines, not more issues.
 
-**Apply the atomicity and value tests before finalizing the split.** Can each issue land green on its own? If two slices only make sense together and cannot land separately, they are one issue. Then ask of each issue: would the user choose to use its result if no other issue ever shipped? Answer from the user's spec, never from the agent's guess at what could be used alone: parts of one spec fail this test. When its value comes only from a piece in another issue, or from one nobody has filed yet, they are one issue: the piece that delivers the value sets the outcome, and the rest become its checklist lines. Splitting what must land atomically adds tracking overhead without reducing risk, and splitting what is only worth using together lets a piece close while the user gets nothing from it.
+**Apply the atomicity and value tests before finalizing the split.** Two slices that cannot land green separately are one issue. Then ask of each issue, from the user's spec and never from your guess: would the user use its result if no other issue ever shipped? Parts of one spec fail this test. When an issue's value comes only from a piece in another issue, or from one nobody has filed, they are one issue: the piece that delivers the value sets the outcome, and the rest become its checklist lines.
 
-**Look for the prefactor and put it first.** *Make the change easy, then make the easy change.* When one preparatory change would make the others straightforward, it is the issue's first checklist line. When it serves several issues, it is its own issue and blocks them. Finding it after the others are written is finding it too late.
+**Look for the prefactor and put it first.** When one preparatory change would make the others straightforward, it is the issue's first checklist line; when it serves several issues, it is its own issue and blocks them. Look for it before writing the others.
 
 Use words a maintainer would recognise. Keep file paths and proposed APIs out of the title unless the user has already made that decision.
 
@@ -299,29 +290,28 @@ The verifier's language governs the body too. It is a report, not a case being a
 
 **Code names stay out of a behavior issue's Outcome and Done when.** The person checking it uses the product, so each line says what they do and what they see. Types, functions, files and the planned wiring go in `## Cause and required change`, for the implementer.
 
-**Every criterion is something the verifier can check.** For a behavior issue that means watching the product do the thing. For a code-internal issue it means an engineer-observable check: the typecheck passes, a `grep` for the deleted symbol returns nothing, the suite is green with no behavior diff. Someone must be able to close the issue by running the check and seeing the result — not by reading the diff and agreeing with it.
+**Every criterion is something the verifier can check by running it and seeing the result,** not by reading the diff. For a behavior issue, that is watching the product do the thing. For a code-internal issue, it is an engineer-observable check: the typecheck passes, a `grep` for the deleted symbol returns nothing, the suite is green with no behavior diff.
 
-| Checkable | Not checkable |
-|---|---|
-| A fighter killed by the death effect reads as holding the dead tag | Add tag handling |
-| An item marked drop-only and unselectable no longer compiles | Make availability a proper union |
-| Buying a second hour while one is running ends four hours from now, not two | Fix the extend logic |
-| No server file imports the client presentation shape | Separate the concerns properly |
-| When the thrown weapon hits, the attack that threw it goes on to its next step | Every hit is handed to the attack through a direct call |
+Each item: Checkable, then Not checkable.
+- **A fighter killed by the death effect reads as holding the dead tag**: Add tag handling.
+- **An item marked drop-only and unselectable no longer compiles**: Make availability a proper union.
+- **Buying a second hour while one is running ends four hours from now, not two**: Fix the extend logic.
+- **No server file imports the client presentation shape**: Separate the concerns properly.
+- **When the thrown weapon hits, the attack that threw it goes on to its next step**: Every hit is handed to the attack through a direct call.
 
 Three rules that catch most bad criteria:
 
 - **Name what the verifier needs to run the check.** A symbol, file, or command the check depends on belongs in the criterion; an implementation guess somebody has not chosen yet does not.
 - **One criterion, one observation.** A criterion with "and" in it is two criteria, and half of it will be skipped.
-- **Include the failure and the empty case.** "The old bad state is unreachable" is the criterion that stops an issue closing while the defect still has a back door.
+- **Include the failure and the empty case,** such as "the old bad state is unreachable", so the issue cannot close while the defect still has a back door.
 
-Name file paths where the verifier needs them to find the check. A path that guesses at code nobody has written yet rots between filing and implementing — describe the behaviour and let the implementer find the file.
+Name file paths where the verifier needs them to find the check. Don't guess paths for code nobody has written yet; describe the behaviour and let the implementer find the file.
 
-Evidence is for when the issue asserts something is broken **right now**. A claim nobody can check is worse than a path that might move, so a finding cites where it is and quotes the code that proves it. Say which commit or day it was read on — Evidence is a snapshot, not a live pointer.
+Add Evidence when the issue asserts something is broken **right now**: cite where it is, quote the code that proves it, and say which commit or day it was read on.
 
 An issue describing work that does not exist yet has no Evidence section at all. It has nothing to cite.
 
-`## Cause and required change` carries the fix-the-class result, and every reported defect and every change or fix to existing behavior has one. Name where the bad state is written, not where it is noticed; name the class without the incident's nouns; and list the deletions explicitly, because a required change that only adds leaves the old path open. A capability with no existing code path replaces the section with the place the new behavior goes and anything it supersedes.
+Every reported defect and every change or fix to existing behavior has `## Cause and required change`, carrying the fix-the-class result. Name where the bad state is written, not where it is noticed; name the class without the incident's nouns; and list the deletions, since a change that only adds leaves the old path open. A capability with no existing code path replaces the section with where the new behavior goes and anything it supersedes.
 
 #### The verifier-language rewrite pass
 
@@ -330,17 +320,17 @@ Apply this pass to every issue, and apply it especially when the source is a tec
 1. Name the actor, action, object, and consequence in the verifier's language — domain words for behavior, code words for code-internal work.
 2. Define each repo-specific noun where it first appears: file plus one-line meaning, in prose.
 3. Remove YAML keys, route-map scaffolding, and implementation guesses from the main prose. Keep a machine-readable key only when known repository automation requires it.
-4. Preserve issue links and established terms when they carry useful context; explain an unavoidable term the first time it appears.
-   Never copy a fact another issue owns, such as its scope or status; link to that issue instead, so the fact has one place to change.
-   Link only to issues and pull requests in the issue's own repository. A link or an `OWNER/REPO#N` reference to another repository's issue or pull request adds a "mentioned this" entry to that issue's timeline, naming this repository and this issue for everyone who reads it there, and editing the link out later leaves the entry in place. State what the other repository's issue taught you in words instead.
+4. Keep issue links and established terms when they carry useful context; explain an unavoidable term the first time it appears.
+   Never copy a fact another issue owns, such as its scope or status; link to that issue instead.
+   Link only to issues and pull requests in the issue's own repository: a link or `OWNER/REPO#N` reference to another repository's issue or pull request adds a "mentioned this" entry to its timeline that editing the link out never removes. State what that issue taught you in words instead.
 5. Translate competitor, reference-product, or screenshot analysis into behavior and constraints. Omit the reference brand, palette, and route-map detail unless it affects the outcome or belongs in Evidence.
 6. Add only facts grounded in the source or evidence, never an invented rule.
 
-The final draft should stand on its own. A reader should understand the verifier, the change, why it matters, and how completion will be checked without opening the source plan.
+The final draft stands on its own: a reader understands the verifier, the change, why it matters and how completion is checked without opening the source plan.
 
 ### 5. Put the breakdown to the user before publishing anything
 
-**Nothing is created until the user has seen the set.** An issue published wrong has to be edited, and a set published wrong has to be edited eleven times.
+**Create nothing until the user has seen the set.**
 
 Before showing it, settle every blocked-by edge in the set with `settle-blockers`, so each one shown is real and carries its reason. Show a numbered list. For each: **title**, **kind label** (and priority, for a bug), **blocked by** with its reason, **milestone**, and **what it delivers** in one line. Above the list, show any new milestone with its title, description, and due date, and name the existing milestones you chose, each with the line of its description that justifies it. Then show the complete draft body for each issue. A title-only breakdown is not enough for the user to review the language or scope.
 
@@ -372,7 +362,7 @@ Before each create, check the draft against the open tracker with the `audit-iss
 python3 <audit-issues folder>/scripts/audit_issues.py draft --repo OWNER/REPO --title "..." --body-file ISSUE_BODY.md [--milestone "MILESTONE TITLE"] [--parent N]
 ~~~
 
-It refuses while an open issue looks like the same cause (shared file paths, code names or error text) or the same subject (rare words its title shares with the draft's title), the draft asks for a workaround, or the draft would take its milestone past 10 causes. Act on each finding: add the sighting to that issue's body, add the draft to that issue as a checklist line, or ask for the proper fix. Only when the finding does not apply, record why where it says (`Different cause from #N: <why>` or `Not a workaround: <why>` in the body, or the reason in the milestone description), and run it again. Read the closest titles it lists after its verdict before filing; they do not block. File the issue only once it exits 0, so the tracker never takes on what an audit would have to undo.
+Act on each finding it prints: add the sighting to that issue's body, add the draft to that issue as a checklist line, or ask for the proper fix. When a finding does not apply, record why where it says and rerun. File the issue only once it passes.
 
 ~~~sh
 gh issue create --repo OWNER/REPO --title "..." --body-file ISSUE_BODY.md --label LABEL --milestone "MILESTONE TITLE"
@@ -380,23 +370,23 @@ gh issue create --repo OWNER/REPO --title "..." --body-file ISSUE_BODY.md --labe
 
 `--milestone` takes the milestone's title. To place an existing issue, use `gh issue edit NUMBER --repo OWNER/REPO --milestone "MILESTONE TITLE"`. Verify placement afterwards with `gh issue view NUMBER --repo OWNER/REPO --json milestone`.
 
-Apply the tracker's agent-pickup label (commonly `ready-for-agent`) unless told otherwise. These issues are written to be picked up cold; that is what the label says.
+Apply the tracker's agent-pickup label (commonly `ready-for-agent`) unless told otherwise.
 
-Read the repository's existing labels first and use them. **Never invent a label.** If none fits, publish without it and report the gap — the user decides whether a new label exists.
+Read the repository's existing labels first and use them. **Never invent a label.** If none fits, publish without it and report the gap for the user to decide.
 
-**The kind label follows the issue shape from step 2.** Only a reported defect that exists now gets the bug label (`kind:bug`, `bug`, or the repo's equivalent). A change, fix, or capability gets the repo's change, feature, or tech-debt label. A fix for a known bug is a change issue: the bug label on it inflates the bug count a zero-bug policy tracks. When the repository uses GitHub issue types, set the matching type with `--type` as well.
+**The kind label follows the issue shape from step 2.** Only a reported defect that exists now gets the bug label (`kind:bug`, `bug`, or the repo's equivalent). A change, fix or capability, including a fix for a known bug, gets the repo's change, feature or tech-debt label, so the bug count stays true. When the repository uses GitHub issue types, also set the matching type with `--type`.
 
 **Every bug carries a priority when the repository has a priority scheme.** Look for one in the labels (`bug:high` and `bug:low`, `priority:*`, `P0`–`P3`). When one exists, file no bug without a priority from it; when the source does not establish the priority, ask in step 5.
 
-`gh issue create` takes repeated `--label` flags. Building them in a shell loop is where they silently go missing; `read -ra` is not portable to zsh. Verify the labels landed afterwards rather than assuming.
+`gh issue create` takes repeated `--label` flags. Don't build them in a shell loop (`read -ra` is not portable to zsh), and verify afterwards that the labels landed.
 
 For an existing issue, edit it and preserve its history. Do not create a second issue because the wording changed.
 
 ### 7. Wire relationships natively — prose is not a link
 
-**Writing "Part of #189" in the body does not create a relationship.** It creates a sentence. The tracker still shows an orphan, no board groups it, no query finds it, and closing the parent does not surface the child. Every relationship you state must exist as a native GitHub edge.
+**Every relationship you state must exist as a native GitHub edge.** "Part of #189" in the body is only a sentence: no board groups it and no query finds it.
 
-So: if you write it in prose, you must also create the edge. If you cannot create the edge, say so in the report — never let a prose reference stand in for one and call the tree wired.
+If you write a relationship in prose, also create the edge. If you cannot, say so in the report; never call the tree wired.
 
 Create the edge after both issues exist, using the issue database id:
 
@@ -421,7 +411,7 @@ python3 <settle-blockers folder>/scripts/blockers.py keep --repo OWNER/REPO --is
 - One-to-one, same outcome: `gh issue close OLD --repo OWNER/REPO --duplicate-of NEW`. GitHub shows the duplicate link on both issues.
 - Split into several, or reshaped beyond the same outcome: GitHub has no "replaced by" edge. Open each replacement with `Replaces #OLD` in its body, so the old issue's timeline lists every replacement, then edit the old issue's body to open with `Replaced by #A and #B.` and close it with `gh issue close OLD --repo OWNER/REPO --reason "not planned"`. Move any sub-issues and blocked-by edges from the old issue onto the replacements.
 
-**Never close or edit a parent issue.** Wiring a child under it does not give you licence to touch it. If the parent's own text is wrong, say so in the report and let the user decide.
+**Never close or edit a parent issue.** If its own text is wrong, say so in the report and let the user decide.
 
 **Verify every edge by reading it back**, not by trusting the create call:
 
@@ -443,7 +433,7 @@ Before reporting, list every title with no other context — no body, no convers
 
 Then read every noun once more and ask whether the verifier knows it. A repo-specific noun the body never defines is a lookup you owe the reader — define it where it first appears, in prose.
 
-Any title that fails gets rewritten and the issue edited before you report. This step is where the bad ones get caught — they always read fine while the reasoning is still in your head.
+Any title that fails gets rewritten and the issue edited before you report.
 
 ## Final report
 
