@@ -8,32 +8,9 @@ metadata:
 
 # /antimatter-codebase-structure-review
 
-Pedantic structural audit of a scoped codebase surface.
-
-The review asks whether the structure is clear, cohesive, appropriately
-nested, consistently named, honestly bounded, and ready for evidence-backed
-growth. Names and hierarchy are first-class design decisions.
-
-Pedantic means exhaustive and explicit. It does not mean inventing findings
-from personal taste. A structural metric is a search prompt, never a verdict.
-
 ## Relationship to antimatter
 
-`antimatter-code-quality-review` primarily reviews code changes for
-maintainability, correctness, abstraction quality, control flow, types,
-boundaries, duplication, cost, allocation, and generalization.
-
-This skill reviews the shape surrounding that code:
-
-- where files and folders belong;
-- whether nesting communicates real ownership;
-- whether names remain clear outside their parent-folder context;
-- whether the structure is too flat, too deep, or prematurely elaborate; and
-- whether likely expansion will produce a coherent tree or a dumping ground.
-
-Use this skill alongside antimatter when a commit or PR has structural
-consequences. Keep the skills separate because their review surfaces differ.
-This skill shares antimatter's adversarial refutation standard.
+Use this skill alongside `antimatter-code-quality-review` when a commit or PR has structural consequences. It shares that skill's adversarial refutation standard.
 
 ## Scope modes
 
@@ -58,8 +35,6 @@ comparison was used.
 ## Procedure
 
 The phases run in order. Findings are provisional until the refutation phase.
-Every phase ends with a completion criterion; do not advance on a vague sense
-of understanding.
 
 ### Phase 0 — Frame the review
 
@@ -72,17 +47,11 @@ Resolve:
 - repository guidance and naming conventions; and
 - generated, vendored, temporary, and build-output exclusions.
 
-For a commit, compare the commit with its parent unless the user supplied a
-different comparison. For a branch or PR, use the merge base with the target
-branch. If the user supplied a commit, branch, tag, PR, or range, preserve it
-instead of inventing a narrower target.
-
-Before mapping the structure, read the reviewed repository's guidance for
-the active agent, the general coding rules, and any rule skills the user
-specifies. Use the repository's instructions and package manifests to
-identify the languages and libraries in scope. Load the matching rule skills
-from the available skill catalog and read guidance for the versions the
-checkout resolves. Cite the specific rule when reporting a violation and mark
+Before mapping the structure, read the repository's guidance for the active
+agent, the general coding rules and any rule skills the user names. Load the
+rule skills that match the languages and libraries in the repository's
+instructions and package manifests, and read guidance for the versions the
+checkout resolves. Cite the specific rule for each violation, and mark
 coverage unavailable when a required source could not be read.
 
 State the exact comparison, path scope, intent source, standards sources, and
@@ -107,12 +76,11 @@ Build an evidence-based map of the relevant structure:
   `components` folders.
 
 Classify relevant paths by ownership and role before judging their placement.
-Inspect the smallest surrounding context that can explain the target. Do not
-turn a scoped review into an unrelated repository tour.
+Inspect the smallest surrounding context that can explain the target.
 
 When a tree communicates the issue materially better than prose, include a
-compact current tree. A projected tree is allowed only for an evidence-backed
-growth scenario; it is not a license to invent architecture.
+compact current tree. Add a projected tree only for an evidence-backed growth
+scenario.
 
 **Complete when:** every relevant file and folder has an understood owner,
 role, grouping, and relationship to nearby structure.
@@ -269,31 +237,10 @@ Destroy a finding when:
   or
 - a stronger finding subsumes it.
 
-Every survivor needs a writable current → proposed change. A finding whose
-“after” cannot be described precisely is hand-waving and is destroyed.
+Every survivor needs a writable current → proposed change; destroy a finding
+whose “after” cannot be described precisely.
 
-**Complete when:** every provisional finding is destroyed or carries the full
-evidence required by the finding contract below.
-
-### Phase 7 — Report the result
-
-Report in this order:
-
-1. Review mode and exact scope.
-2. Fixed point and comparison, when applicable.
-3. Intent and repository standards sources.
-4. Current structural map or scoped tree.
-5. Coverage for every applicable dimension.
-6. Surviving findings ranked by blast radius and urgency.
-7. Growth scenarios and prepare-now decisions.
-8. Explicit verdict.
-
-For commit and PR reviews, partition findings into **Blocks merge** and
-**Suggestion**. For selected-area and whole-codebase reviews, partition them
-into **Fix now**, **Prepare later**, and **Leave as-is**.
-
-**Complete when:** the report states what was reviewed, what was clean, what
-survived refutation, what should change, and why.
+**Complete when:** every provisional finding is destroyed or carries its location, the current → proposed change, its evidence, its preservation basis, its blast radius and its cost.
 
 ## Coverage dimensions
 
@@ -316,31 +263,8 @@ with its reason; report it as unavailable with the reason it could not apply.
   makes a class of ownership or placement error difficult or impossible to
   represent.
 
-## Required evidence per finding
-
-Each surviving finding carries:
-
-1. **Location** — exact file, folder, path, or boundary.
-2. **Observation** — what the current structure does.
-3. **Defect removed** — the concrete ambiguity, coupling, growth failure, or
-   maintenance cost.
-4. **Current → proposed** — exact path, tree, grouping, or name change.
-5. **Evidence** — siblings, imports, consumers, history, intent, conventions,
-   or an observed expansion pattern.
-6. **Growth impact** — what future addition becomes easier or harder.
-7. **Preservation basis** — pure move, import update, type check, tests, build
-   proof, or explicitly stated migration risk.
-8. **Blast radius** — affected files, modules, consumers, and owners.
-9. **Cost** — churn, migration effort, and regression risk.
-10. **Timing** — why it should change now, later, or never.
-
-Rank by blast radius and urgency, not by how visually surprising the tree or
-name appears.
-
 ## Decision rules
 
-- Treat depth, breadth, file count, and naming length as prompts for
-  inspection, never as verdicts.
 - Prefer the minimum structure that makes ownership, placement, and growth
   clear.
 - Let explicit repository conventions inform the review, while checking that
@@ -349,14 +273,6 @@ name appears.
   unclear ownership, repeated placement decisions, or boundary leakage.
 - Treat a new hierarchy level as a finding only when it is redundant,
   misleading, inconsistent, or already required by visible growth.
-- Treat a name as a finding only when it causes a concrete ambiguity, collision,
-  ownership problem, or maintenance cost.
-- Use growth scenarios to test the current shape, not to justify architecture
-  for unsupported futures.
-- Review untouched paths only when they explain the target's structure or
-  blast radius, and state that widening.
-- Preserve a clean approval as the correct result when no finding survives
-  refutation.
 
 ## Report
 
@@ -364,10 +280,9 @@ Report in the reply layout the user's instructions set, with no fixed fields, la
 
 ## Approval standard
 
-A clean approval is valid and expected. Approve when the scoped structure is
-coherent, names are sufficiently clear, boundaries are truthful, growth
-scenarios do not compel preparation, and no evidence-backed restructuring
-survives refutation.
+Approve cleanly when the scoped structure is coherent, names are sufficiently
+clear, boundaries are truthful, growth scenarios do not compel preparation,
+and no evidence-backed restructuring survives refutation.
 
 A manufactured finding offered as evidence of thoroughness is a failure of
 this skill.

@@ -8,22 +8,17 @@ metadata:
 
 # Write tests
 
-A test exists only when the user asked for it and stated the rule it checks:
-what must hold, and in which situations, in their own words. An agent never
-decides on its own that a test is worth writing.
+Write a test only when the user asked for it and stated the rule it checks,
+in their own words: what must hold, and in which situations.
 
-A test checks the rule in every situation the rule covers, never one example
-of it. "Orders over $50 ship free" is a rule about every order total in every
-region; a test of one $60 order passes while free shipping is broken at $50.01,
-in every other region, and for every order with a coupon.
+A test checks the rule in every situation it covers, never one example: a
+test of one $60 order passes while "orders over $50 ship free" is broken at
+$50.01, in other regions and with a coupon.
 
-The reason is where the expected value comes from. When an agent writes both
-the code and the test, both are the agent's reading of what the user wants.
-The test agrees with the code because one author wrote both, and it checks
-nothing about whether that reading was right. Breaking the code on purpose
-does not expose this: a test that asserts the code's own constant fails
-whenever the constant changes, so it passes every break proof and still only
-repeats the implementation.
+When an agent writes both the code and the test, the test agrees with the code
+because one author wrote both, and checks nothing about whether that reading of
+the user was right. Breaking the code on purpose does not expose this: a test
+that asserts the code's own constant fails whenever the constant changes.
 
 ## Before writing a test
 
@@ -95,10 +90,9 @@ and lint checks, and the tests that already exist.
 - **An input expected to produce nothing is a near miss.** It shares words,
   tokens or structure with the inputs that do produce something, so it fails
   when the code matches too broadly.
-- **Name the test for the user's rule, in their words.** "A shopper who asks
-  to spend more points than they have gets what is left, with a notice"
-  describes what happens. "decideAllocate rejects with NoPoints" repeats the
-  code.
+- **Name the test for the user's rule, in their words:** "A shopper who asks
+  to spend more points than they have gets what is left, with a notice", not
+  "decideAllocate rejects with NoPoints".
 - **A case with the same entry point and setup as an existing test is a new
   row in that test.** Add it to the test's table of cases (a parametrized
   test, a table-driven loop) with its own input, expected result and name,
@@ -128,9 +122,8 @@ the user's words: each step they take and what they see after it.
   copy of its data. Replace only what "Replace only what the test cannot own"
   allows.
 - **Find each control by its role and the name the user reads:** the button
-  named "Open attachment", the text box labelled "Email". Markup, class names,
-  test ids, XPath and screen position change when the screen is restyled while
-  the user's path stays the same.
+  named "Open attachment", the text box labelled "Email". Never by markup,
+  class name, test id, XPath or screen position, which change on restyle.
 - **After each step, assert what the user sees, found the same way:** the
   heading, the row, the message, where focus moved, whether a control can be
   pressed. Two visible controls with the same name fail the test.
@@ -142,43 +135,37 @@ the user's words: each step they take and what they see after it.
   code, so path tests stay few, and run them only when a file they read
   changed.
 
-Every other interface test checks the screen apart from the path: rendering
-one component, asserting its markup, snapshotting a screen, or pressing one
-control by itself. Those break when the screen is restyled while the path
-still works, and pass while the path is broken, so the path test replaces
-them. How a screen looks and moves is judged by eye.
-
-A path test is a test like any other: it exists only when the user asked for
-it, and its steps and expected results come from the user's words.
+Any other interface test (rendering one component, asserting its markup,
+snapshotting a screen, pressing one control alone) breaks on restyle and
+passes while the path is broken; the path test replaces it. How a screen
+looks and moves is judged by eye.
 
 ## Tests agents write that check nothing
 
-| Bad test | What to write instead |
-| --- | --- |
-| Checks one situation of a rule: one order total, one region, one state | Every situation the rule covers, listed or generated |
-| Checks only the members the issue title names, when others run the same code | Every member that runs that code, read from where they are declared |
-| A proposal that says it catches a failure the test would pass on | Name only the failures some situation in its range shows |
-| A test the user never asked for | Nothing. Ask the user, with what it would catch and its run time |
-| Asserts a value copied from the code: a constant, tuning number, seed, offset or size | Nothing. Changing that value is a decision, not a regression |
-| Tests diagnostics, logging, developer-only commands, test tooling or the test runner | Nothing, unless the user asked for that test |
-| Compares new code step by step against an older version or prototype | Nothing. Once the user accepted the new code, the old version is not a spec |
-| Asserts appearance or feel: layout, animation, geometry, pacing | Nothing. The user judges those by eye |
-| Renders one component or screen, asserts its markup, or snapshots it | A path test through the running app |
-| Finds a control by markup, class name, test id, XPath or position | Its role and the name the user reads |
-| Feeds the screen a backend event the test wrote, and calls itself end-to-end | A path test against the real backend; the hand-fed test is named for the screen logic it checks |
-| Asserts a mock or spy was called | Assert the result the call was for: the payload sent, the state it left |
-| Snapshot of a constant or a config value | Nothing |
-| Re-checks what the type checker already refuses | Nothing. The compiler is the test |
-| Tests a library's own behaviour | Test your code that uses it |
-| Restates the implementation: private state, internal call order, which helper ran | Assert what a caller observes: `cart.total()`, not `cart._items.length` |
-| Asserts removed code stays gone, such as a file absent from its old path | Nothing. Bringing the code back is a decision, not a regression |
-| Needs a production hook written only for it, such as `_resetCacheForTests()` | Test through the public entry point, and delete the hook with the test |
-| Passes when the code returns its default or an empty result | Assert the value the user named, and give each failure its own variant |
-| Replaces an internal module with a fake | Use the real module; replace only the outside effect |
-| A second test for a break another test already fails on | Nothing. Keep the one at the public entry point |
-| Repeats a shared mechanism's test inside every feature that uses it | Test the mechanism once in its own suite |
-| A check that could not run, counted as a pass | Report "could not run" as its own result |
-| Sleeps for a fixed time, then checks | Wait for the event |
+- **One situation of a rule**: don't check one order total, one region or one state; check every situation the rule covers, listed or generated.
+- **Only the named members**: don't check only the members the issue title names when others run the same code; check every member that runs that code, read from where they are declared.
+- **Overclaiming proposal**: don't propose a test as catching a failure it would pass on; name only the failures some situation in its range shows.
+- **Unrequested test**: don't write a test the user never asked for. Ask the user, with what it would catch and its run time.
+- **Copied value**: don't assert a value copied from the code (a constant, tuning number, seed, offset or size). Changing that value is a decision, not a regression.
+- **Tooling tests**: don't test diagnostics, logging, developer-only commands, test tooling or the test runner, unless the user asked for that test.
+- **Old version as spec**: don't compare new code step by step against an older version or prototype. Once the user accepted the new code, the old version is not a spec.
+- **Appearance or feel**: don't assert layout, animation, geometry or pacing. The user judges those by eye.
+- **One component or screen**: don't render one component or screen, assert its markup, or snapshot it; write a path test through the running app.
+- **Control by markup**: don't find a control by markup, class name, test id, XPath or position; find it by its role and the name the user reads.
+- **Hand-fed backend event**: don't feed the screen a backend event the test wrote and call it end-to-end. Write a path test against the real backend, and name the hand-fed test for the screen logic it checks.
+- **Mock was called**: don't assert a mock or spy was called; assert the result the call was for, such as the payload sent or the state it left.
+- **Constant snapshot**: don't snapshot a constant or a config value. Write nothing.
+- **Type checker's job**: don't re-check what the type checker already refuses. The compiler is the test.
+- **Library behaviour**: don't test a library's own behaviour; test your code that uses it.
+- **Restated implementation**: don't assert private state, internal call order or which helper ran; assert what a caller observes: `cart.total()`, not `cart._items.length`.
+- **Removed code stays gone**: don't assert removed code stays gone, such as a file absent from its old path. Bringing the code back is a decision, not a regression.
+- **Test-only production hook**: don't write a test that needs a production hook written only for it, such as `_resetCacheForTests()`. Test through the public entry point, and delete the hook with the test.
+- **Default passes**: don't write a test that passes when the code returns its default or an empty result. Assert the value the user named, and give each failure its own variant.
+- **Faked internal module**: don't replace an internal module with a fake. Use the real module, and replace only the outside effect.
+- **Second test for one break**: don't add a second test for a break another test already fails on. Keep the one at the public entry point.
+- **Repeated mechanism test**: don't repeat a shared mechanism's test inside every feature that uses it. Test the mechanism once in its own suite.
+- **Could-not-run as pass**: don't count a check that could not run as a pass. Report "could not run" as its own result.
+- **Fixed sleep**: don't sleep for a fixed time and then check. Wait for the event.
 
 ## Prove the test
 
@@ -201,10 +188,6 @@ it, and its steps and expected results come from the user's words.
 3. **Undo the break** and run the module's tests again; all pass.
 </what-to-do>
 
-The break proof shows a test can fail. Only the user's stated rule shows it
-checks the right thing, so the proof never stands in for step 1 of "Before
-writing a test".
-
 Done when the test's rule is quoted from the user, it checks every situation
 the rule covers, it failed on each break, it passes on the fixed code, and it
 is the only test that failed for its breaks.
@@ -212,9 +195,9 @@ is the only test that failed for its breaks.
 ## Audit a suite
 
 <what-to-do>
-An existing test usually has no record of whether the user asked for it, and
-breaking the code once per test costs too much on a large suite. Judge
-existing tests from one run and one read instead.
+Judge existing tests from one run and one read: they rarely record whether
+the user asked for them, and breaking the code once per test costs too much
+on a large suite.
 
 1. **Run the suite once with per-test coverage,** so each test's covered lines
    are recorded: pytest-cov's `--cov-context=test` for Python, or the
@@ -242,7 +225,7 @@ existing tests from one run and one read instead.
 5. **Delete what the user approves,** along with the fixtures, helpers, build
    setup and production code only those tests used. Record the user's words
    beside each test they keep, as its request.
-6. **Run "Prove the test" and the table above** over every test that has a
+6. **Run "Prove the test" and the list above** over every test that has a
    request.
 </what-to-do>
 

@@ -11,28 +11,24 @@ metadata:
 # Be concise
 
 **This changes how you write, never what you do.** Invoking it authorizes no
-work. Invoked after one of your answers, it means: deliver that answer again
-concisely, then stop. That redelivery only cuts and rewords. It adds no fact,
-pointer, table, option or recommendation the first answer lacked, and it still
-answers the question the first answer answered. Any pending action still needs
-whatever go-ahead it needed before.
+work. Invoked after one of your answers, it means: redeliver that answer
+concisely and stop. Only cut and reword; add no fact, pointer, table, option
+or recommendation, and answer the same question. A pending action still
+needs the go-ahead it needed before.
 
-**Cut words, keep facts.** Anything in a reply that costs the reader effort
-without adding a fact, a reason or a decision they need is cut. Length is not
-the measure: a short reply that makes the reader look something up, translate
-a phrase or ask a follow-up costs more than a longer one that does not. There
-is no word, sentence or bullet target.
+**Cut words, keep facts.** Cut anything that costs the reader effort without
+adding a fact, reason or decision they need. There is no length target: a
+short reply that makes the reader look something up, translate a phrase or
+ask a follow-up costs more than a longer one.
 
 ## The rule
 
-**Every sentence serves the reader's question, never the writer's need to show
-its work.** Before writing, name what the reader asked and what they will do
-with the answer. Then cut whatever serves the writer instead: proof that it
-read and checked, grades or corrections of a source, numbers it verified,
-options it weighed and set aside, the vocabulary it picked up along the way.
-Test each sentence: does the reader need it to understand or to act? If not,
-cut it, whatever form it takes. The list below is examples of this rule, not
-its limit.
+**Every sentence serves the reader's question.** Before writing, name what
+the reader asked and what they will do with the answer. Keep a sentence only
+if the reader needs it to understand or act. Cut what serves the writer:
+proof it read and checked, grades or corrections of a source, numbers it
+verified, options it set aside, vocabulary it picked up. The list below gives
+examples, not the limit.
 
 **Keep a reference when the reader needs to open it.** Put references on one
 final Refs line. The sentences above it explain what happened and what the
@@ -74,11 +70,10 @@ reader can do.
 
 ## Choices put to the reader
 
-A choice the reader cannot judge from the reply alone costs them a round trip.
-State the question in plain words first, give each option's concrete effect and
-catch (plus what happens if declined on a yes/no ask), and state your
-recommendation with its deciding priority. Ask only what the reader can judge;
-settle everything else yourself and say what you settled.
+State the question in plain words first, give each option's concrete effect
+and catch (plus what happens if declined on a yes/no ask), and give your
+recommendation with its deciding priority. Ask only what the reader can
+judge; settle the rest yourself and say what you settled.
 
 ## Keep
 
@@ -102,5 +97,3 @@ fits. Then the decision, if there is one. For prose, follow
 `anti-ai-slop-writing`'s drafting steps. Separate distinct points with blank
 lines or headings; an unbroken wall is hard to read at any length.
 
-Every sentence serves the reader's question. Put pointers the reader needs
-to open at the end. A redelivery keeps the same answer and cuts extra words.

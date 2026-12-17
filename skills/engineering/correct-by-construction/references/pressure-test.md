@@ -8,7 +8,6 @@ Test a plan, design, architecture, API, or state machine against the ways real s
 2. **Run the six checks** below. For each, trace what the design does and note every point where one of those rules could become false.
 3. **Try to disprove each problem.** Drop it when you cannot write the step-by-step events that break the rule under real conditions, when something already in the design makes those events impossible, when it depends on a disaster outside the design (a bit flip, a datacenter fire), when it is a style preference with no broken rule, or when its example uses a value or call the design already rules out.
 4. **Fix each survivor in the design's shape.** Replace separate flags or optional fields with one type whose cases are the real states; record success only after the work it describes is done; make a repeat of the same request harmless by keying it on the request's own identity; give each fact one owner. "Add a retry", "log a warning", or "remember to check" is not a fix.
-5. **Report** the surviving problems or clean approval.
 
 ## The six checks
 
@@ -19,9 +18,7 @@ Test a plan, design, architecture, API, or state machine against the ways real s
 5. **One thing grows.** Make one collection or payload 100 or 10,000 times larger while the rest stay small. Name what grows and how often its path runs (once at startup, per request, per frame). Does cost grow faster than the data? Look for scans inside loops, allocation on every call, and queues with no limit.
 6. **Two places hold one fact.** As the system changes, where will two parts disagree about the same fact? Look for hand-kept copies of generated output, a status read back from a display string, two schemas that must change together, and the same validation written on client and server.
 
-## Report facts
+## Report
 
-Lead with what to do. Use no scores, grades, status badges, or tables of checks that found nothing.
+Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Lead with what to do. When problems survive, say the shape change to make before building, then one block per problem: what sets it off, the steps that break the rule and what the user sees, and the shape that makes it impossible. When the design holds, say to build it as planned and what held up.
 
-- **When problems survive:** state the shape change to make before building, the rule that breaks and what goes wrong if shipped as-is, and one short block per surviving problem giving what sets it off, the step-by-step sequence that breaks the rule and what the user sees, the current shape that allows it, and the required shape that makes it impossible.
-- **When the design holds:** lead with "Build it as planned" and name what in the design held up under the six checks.

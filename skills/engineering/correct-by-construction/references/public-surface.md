@@ -2,18 +2,12 @@
 
 Contents: The crime · Answer · Close the gap · Shape rules · Invalid-attempt smells · Hard-cut rule · Enforcement ladder · Rejected moves and stop reasons · Naming gate · When it is closed · Upstream issue · Example
 
-Load this when the bad state lives in a public surface (an API, domain model,
-type, module, schema, CLI, test runner, macro set, hook, generator or
-workflow) that lets callers or agents assemble an invalid design or sequence
-and depends on them to avoid it, or when repeated friction, local wrappers,
-compatibility layers or several public lanes answer one consumer intent.
-
 A **pit of success** is a public shape where the normal path leads to the
 valid design and the invalid design is absent, private, unconstructable or
 rejected by a mandatory mechanism. Instructions, warnings, runtime checks and
 tests do not close a public construction path by themselves.
 
-## The crime
+## The defect
 
 **The public design makes invalid states or sequences writable and depends on
 callers or agents to avoid them.** For a command or flag surface: it lets
@@ -60,14 +54,12 @@ explicitly unsupported, with the rule that rejects it.
 
 ## Shape rules
 
-| Bad shape | Pit-of-success shape | Net |
-| --- | --- | --- |
-| `isLoading` and `hasError` can both be true | One state: loading, success or failure | 2 flags → 1 state; invalid combinations cannot be written |
-| Any text can be passed as a user ID | One creation step accepts valid identity text | raw text → validated value; unvalidated text cannot enter |
-| Public fields allow an incomplete payment | One creation operation returns an accepted payment or a named rejection | open fields → outcome; incomplete payments cannot circulate |
-| The caller assembles setup, workers and cleanup | One operation owns the sequence | 4 caller steps → 1 operation; no step can be skipped or reordered |
-| A runtime check guards a public bad constructor | The constructor is private and parsing owns creation | the bad value has no normal creation path |
-| The caller hand-writes a lowered form and must keep it consistent with the source | The caller states intent; the lowered form is derived | the inconsistency has nowhere to be typed |
+- **`isLoading` and `hasError` can both be true**: replace them with one state: loading, success or failure. 2 flags become 1 state, so invalid combinations cannot be written.
+- **Any text can be passed as a user ID**: have one creation step accept valid identity text. Raw text becomes a validated value, so unvalidated text cannot enter.
+- **Public fields allow an incomplete payment**: have one creation operation return an accepted payment or a named rejection. Open fields become an outcome, so incomplete payments cannot circulate.
+- **The caller assembles setup, workers and cleanup**: have one operation own the sequence. 4 caller steps become 1 operation, so no step can be skipped or reordered.
+- **A runtime check guards a public bad constructor**: make the constructor private and let parsing own creation. The bad value then has no normal creation path.
+- **The caller hand-writes a lowered form and must keep it consistent with the source**: let the caller state intent and derive the lowered form. The inconsistency then has nowhere to be typed.
 
 ## Invalid-attempt smells in a command, flag or job surface
 
@@ -146,7 +138,7 @@ text`, not a list of token kinds.
 
 ## When it is closed
 
-The Fix, Can't come back and Proof bullets state: what the next user or agent experiences on the
+Say what the next user or agent experiences on the
 normal path, the before and after shape with what changes and why it matters,
 the rule now impossible to break, and the type, private API, generator,
 compile-fail case, hook or lint that proves it.

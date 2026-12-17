@@ -10,13 +10,9 @@ metadata:
 
 Justify by correctness, never by convention.
 
-## The trigger
-
-You defended a design by pointing at what the codebase already does. That is not a correctness argument. Re-derive from first principles.
-
 ## The core
 
-If a codebase named every variable `pizza1`, `pizza2`, `pizza3`, that would not make those names good. So **"it's what the codebase uses" is never a reason a design is correct.** It is incidental. Prevalence is not evidence. Transition size is not evidence.
+A codebase that named every variable `pizza1` would not make that name good. **"It's what the codebase uses" is never a reason a design is correct,** and neither is the size of the transition.
 
 ## Banned justifications
 
@@ -43,15 +39,15 @@ Delete these from the next response. None of them is a reason:
 
 ## How to handle each case
 
-- **Correct pattern:** Say why it is correct. Name the concrete failure it prevents. Assert it with confidence even when the codebase already uses it. The codebase using it is not the argument; the correctness is.
-- **Wrong pattern the codebase uses everywhere:** Call it wrong regardless of how widespread it is. Prevalence does not launder a bug; it just means the bug is grandfathered.
-- **Correct and also ergonomic/conventional:** Fine. The justification is still correctness, with ergonomics as a bonus, never the basis.
-- **Correct and also small:** Fine. The justification is still correctness. Size is incidental, not the reason to choose it.
-- **Correct and also compatible:** Fine only when compatibility belongs to a real external contract. Keeping a wrong internal path alive is preserving the bug's public route.
+- **Correct pattern:** Say why it is correct and name the concrete failure it prevents, with confidence, even when the codebase already uses it.
+- **Wrong pattern the codebase uses everywhere:** Call it wrong, however widespread.
+- **Correct and also ergonomic or conventional:** Justify it by correctness; ergonomics is a bonus, never the basis.
+- **Correct and also small:** Justify it by correctness, never by size.
+- **Correct and also compatible:** Compatibility counts only for a real external contract; keeping a wrong internal path alive keeps the bug reachable.
 
 ## Transition-size pizza1
 
-Transition-size reasoning treats the amount of work, blast radius, staged migration, compatibility lane, or old path survival as evidence that a design is correct. It is the same mistake as precedent reasoning: an implementation fact is standing in for a correctness proof.
+Never treat the amount of work, blast radius, staged migration, compatibility lane or survival of an old path as evidence that a design is correct.
 
 - Smallness is not evidence.
 - Compatibility is class-defining only when every valid instance must interoperate with an external contract.
@@ -59,7 +55,7 @@ Transition-size reasoning treats the amount of work, blast radius, staged migrat
 
 ## Hooks and lint messages
 
-A guard must say why the banned shape is wrong: the concrete bug it causes. It must not say only "this isn't how we do it here." If a deny message cannot name the failure it prevents, the hook is pizza1. Fix the message to name the failure, or drop the rule.
+A guard's deny message names the concrete bug the banned shape causes, never only "this isn't how we do it here." If it cannot name one, fix the message or drop the rule.
 
 ## Worked example
 
@@ -76,8 +72,5 @@ Correct reasoning:
 
 ## Contract
 
-1. Drop every convention, ergonomics, churn, transition-size, and scope justification from the next response.
-2. Re-derive the answer from correctness.
-3. Name the invariant preserved or the bug the alternative causes.
-4. Be confident in the correct answer, including when the codebase already happens to do it.
-5. If compatibility, legacy paths, or staged migration came up, name the final correct shape first. Transition steps may follow only after correctness is established.
+- Re-derive the answer from correctness.
+- If compatibility, legacy paths, or staged migration came up, name the final correct shape first. Transition steps may follow only after correctness is established.

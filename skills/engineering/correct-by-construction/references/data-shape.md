@@ -2,14 +2,9 @@
 
 Contents: The rule · Carve and loosen · Reshape walk (1 Name the bad state, 2 Locate what makes it expressible, 3 Classify the smell, 4 Propose the reshape, 5 Prove a reshape was considered, 6 Check nearby code)
 
-Load this once the writer is located and the bad state lives in the shape of
-one local state surface (a struct, union, enum, state object, field cluster or
-outcome type), or in a type that carves or loosens its source.
-
-The instinct to resist: a brand, guard, validator, `unreachable!()`, default or
-normalizer accepts the bad shape and puts a wall beside it. Change the shape so
-the bad state has nowhere to be written. The first question is not "how do I
-block it?" but "why does this shape allow it at all?"
+Don't accept the bad shape and put a brand, guard, validator,
+`unreachable!()`, default or normalizer beside it. Ask why the shape allows
+the bad state, and change it so the state has nowhere to be written.
 
 ## The rule
 
@@ -54,8 +49,7 @@ drift?**
   spelling: a `?` field, `Partial`, `Required`, `!`, `Optional[T]`,
   `TypedDict(total=False)`, `Any`, `Option<T>` used for "absent for now",
   `unwrap` at a boundary, a nullable column, a default-to-undefined, or any
-  helper a codebase invents that yields an optional field. A syntax rule
-  catches the tokens; this judgment catches the effect.
+  helper a codebase invents that yields an optional field.
 - **Two representations of one fact:** a hand-written type beside a runtime
   schema of the same data is step 8 of the protocol. Derive the type from the
   schema.
@@ -70,8 +64,7 @@ authoritative schema.
 Read the whole target first: every file the shape touches, and any existing
 union, enum or trait the reshape could collide with. A reshape grounded on half
 the code breaks an invariant three files away. Then follow these steps in
-order. The findings go into the main answer's blocks (Now, Where, Class, Fix,
-Can't come back, Proof), one fact per bullet.
+order.
 
 ### 1. Name the bad state concretely
 
@@ -86,19 +79,17 @@ boundary). Two or more means a disagreement between fields.
 
 ### 3. Classify the smell: pick exactly one
 
-| Smell | Shape | Example |
-| --- | --- | --- |
-| Index pointer into a collection | An index refers to an element whose state the shape does not check | `selectedIndex` beside `slots`, where `slots[selectedIndex]` may be empty |
-| Bool plus optional pair | A flag and an optional value encode one fact twice | `isError: bool` + `errorMessage: string?` |
-| Nullable as signal | Null on an internal field stands for a state | `currentUser: User?` meaning "logged out" |
-| Redundant derivable field | A field computable from others or from a source elsewhere | `isAdmin: bool` beside `roles` |
-| Parallel arrays | Two arrays meant to line up by index | `names[]` + `ages[]` |
-| String as enum | Free text with a small fixed set of valid values | `status: string` for pending, active, done |
-| Flat flags for a variant | Several flags or optionals that together encode a few variants | `isLoading` + `data?` + `error?`: 8 combinations, 3 valid |
-| Collapsing comparator | A function folds an N-variant input into a 2-variant answer, so callers re-derive the lost cases | `compareSlots(a, b): "Same" \| "Different"` over a 4-variant slot |
-| Runtime union reclassifier | A switch on a root's kind re-wraps a subset as "found" or "capable" and rejects the rest | `switch (definition.kind)` returning `Capable` for three kinds and `NotCapable` for the others |
-| Collapsed outcome | An effectful function's return type names no non-happy state, and two or more different branches leave through it | `cleanCache() -> int` returning nonzero both when a file is held open and when cleanup broke |
-| Free-text reason | A failure stores its reason as text standing in for a closed set of causes | `SourceUnavailable(detail: string)` for an unparsable manifest, a missing directory and an unknown repository |
+- **Index pointer into a collection**: an index refers to an element whose state the shape does not check. For example, `selectedIndex` beside `slots`, where `slots[selectedIndex]` may be empty.
+- **Bool plus optional pair**: a flag and an optional value encode one fact twice. For example, `isError: bool` + `errorMessage: string?`.
+- **Nullable as signal**: null on an internal field stands for a state. For example, `currentUser: User?` meaning "logged out".
+- **Redundant derivable field**: a field is computable from others or from a source elsewhere. For example, `isAdmin: bool` beside `roles`.
+- **Parallel arrays**: two arrays are meant to line up by index. For example, `names[]` + `ages[]`.
+- **String as enum**: free text has a small fixed set of valid values. For example, `status: string` for pending, active, done.
+- **Flat flags for a variant**: several flags or optionals together encode a few variants. For example, `isLoading` + `data?` + `error?` give 8 combinations, 3 valid.
+- **Collapsing comparator**: a function folds an N-variant input into a 2-variant answer, so callers re-derive the lost cases. For example, `compareSlots(a, b): "Same" | "Different"` over a 4-variant slot.
+- **Runtime union reclassifier**: a switch on a root's kind re-wraps a subset as "found" or "capable" and rejects the rest. For example, `switch (definition.kind)` returning `Capable` for three kinds and `NotCapable` for the others.
+- **Collapsed outcome**: an effectful function's return type names no non-happy state, and two or more different branches leave through it. For example, `cleanCache() -> int` returns nonzero both when a file is held open and when cleanup broke.
+- **Free-text reason**: a failure stores its reason as text standing in for a closed set of causes. For example, `SourceUnavailable(detail: string)` for an unparsable manifest, a missing directory and an unknown repository.
 
 Say which smell it is and the trait that decides it over the others.
 
@@ -134,8 +125,6 @@ step-1 example now has nowhere to be written. Typical moves:
   outside inside a field that says where it came from (`stderr`,
   `responseBody`), and keep functions that format a sentence from a named case.
   The ban is on storing the reason as text, not on rendering one.
-
-One prescription, never a menu.
 
 ### 5. Prove a reshape was considered before any wall
 

@@ -12,8 +12,6 @@ metadata:
 
 # Compose Goal
 
-Compose one executable goal with a copy-and-pastable `/goal` code block.
-
 <what-to-do>
 
 ### 0. Resolve ambiguity and ask the standard execution questions
@@ -57,7 +55,6 @@ define its test, build, and verification surfaces. Follow those instructions
 when composing the goal.
 
 Read every live requirement source the request names:
-- For local requirement, spec, or commitment files: read each file directly.
 - For GitHub issues (when the repository uses them): read each issue's full
   body with `gh issue view <number> --repo <owner/repo> --json number,title,state,body`.
 
@@ -75,9 +72,8 @@ Write the human outcome before listing implementation work. State what a person
 can do when the goal is complete, what must be true in the product, and why it
 matters.
 
-Treat crate counts, file migrations, deleted languages, closed issues, and
-proof files as means or evidence. They may constrain or verify the work, but
-they cannot replace the outcome.
+Crate counts, file migrations, deleted languages, closed issues and proof
+files may constrain or verify the work; never let them replace the outcome.
 
 Keep one goal to one coherent human outcome. If the request contains separate
 outcomes, resolve that split before drafting instead of flattening unrelated
@@ -149,13 +145,7 @@ directly:
 
 ## Drafting rules
 
-Composer-facing: this section is drafting guidance. Copy only the behavioral
-contract and hard-blocker list into a goal. Never publish this rulebook as part
-of the goal.
-
-The goal is an execution contract, not a backlog export. It tells an agent what
-a person must be able to do, how that behavior is owned, and what evidence will
-prove it.
+Copy only the behavioral contract and hard-blocker list from this section into a goal.
 
 ### Outcome before implementation
 
@@ -165,9 +155,6 @@ the current state, the failure it causes, and the state the goal creates.
 Implementation details belong in the task, constraints, or boundaries. Issue
 closure, deleted files, migrated languages, crate counts, screenshots, and
 recordings are not outcomes.
-
-A useful cold-read test is: can a person who has never opened the repository say
-what they will be able to do when the goal is complete?
 
 Example:
 
@@ -188,9 +175,6 @@ The recording, if requested, is evidence of those real actions. It is not the
 thing being built.
 ~~~
 
-The good form makes a fake page visibly insufficient because the outcome is a
-product capability, not a file or recording.
-
 ### One outcome and full scope
 
 One goal carries one coherent human outcome. Keep every requested behavior that
@@ -202,16 +186,9 @@ contributes to the same outcome. An unrelated item, a second user outcome, or a
 separate product decision needs a separate goal or one focused user decision
 first.
 
-The goal's completion test is whether the person can perform the outcome. A
-goal that can be completed by closing issues or deleting files has lost the
-product target.
-
 ### Requirements are live references
 
-Requirement files, commitment notes, and tracker issues are composer input and
-execution-time source material. Read each live source while composing so the
-outcome and traceability are grounded in the actual request. Record only the
-live references (paths, IDs, or `<owner/repo>#<number>`) in the goal:
+Record only the live references (paths, IDs, or `<owner/repo>#<number>`) in the goal:
 
 ~~~markdown
 ## Requirements in scope
@@ -220,10 +197,6 @@ Read each live source before changing files or verifying the result:
 
 - <path, ID, or owner/repo#number>
 ~~~
-
-Do not paste full requirement bodies, copied acceptance criteria, or
-paraphrased sections into the goal. That creates a second requirement store
-that bloats the goal, drifts from the source, and hides ownership.
 
 At execution time, read each live source again. If a source changed and now
 conflicts with the goal outcome, boundaries, or verification contract, report
@@ -235,36 +208,24 @@ each behavior.
 
 ### Traceability gate
 
-Build a requirement-to-proof map before drafting:
+Build a requirement-to-proof map before drafting. Each entry records four things:
 
-| Human behavior | Source | In-scope implementation | Real proof |
-| --- | --- | --- | --- |
-| the person can complete ... | user request, file/ID, or repo#N | product/API/client/test path | command and output or observed state |
+- **Human behavior**: what the person can do, written as "the person can complete ...".
+- **Source**: the user request, file or ID, or repo#N that asks for that behavior.
+- **In-scope implementation**: the product, API, client or test path that delivers it.
+- **Real proof**: the command and its output, or the observed state, that shows it works.
 
 The map may stay in scratch notes. The goal must still make the outcome,
 boundaries, live references, and proof surface explicit.
 
-Every verification step must point to a behavior in the outcome. Every behavior
-must point to a requirement source and an in-scope path that can make it true.
+A screenshot, video, GIF, fixture or report is evidence only when it records
+real product behavior, and a deliverable only when the user asks for that
+artifact as the outcome. It cannot create a missing screen, database row,
+payment, message, file or history record.
 
-A screen, route, or browser flow missing today is valid only when the goal
-includes the work that creates or repairs it. If the goal excludes that work,
-the verification step is orphaned. Hold the goal and ask one focused question
-or report the exact missing scope.
-
-A screenshot, video, GIF, fixture, or report is evidence only when it records
-real product behavior. It becomes a deliverable only when the user explicitly
-asks for that artifact as the outcome. A proof artifact cannot create a missing
-screen, database row, payment, message, file, or history record.
-
-For browser proof, each step must use the real product or API-backed
-application, perform a real user action, and leave or reveal real state. A
-static page with buttons that only update local display state proves only that
-the static page works.
-
-The executing agent must surface the relevant command output, API response,
-database state, or browser result in the transcript. Silent success and file
-existence alone are not enough when the claim is behavior.
+For browser proof, each step uses the real product or API-backed
+application, performs a real user action, and leaves or reveals real state;
+a static page whose buttons only update local display state does not count.
 
 ### Evidence rules
 

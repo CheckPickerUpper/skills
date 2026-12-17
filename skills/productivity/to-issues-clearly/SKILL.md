@@ -114,14 +114,13 @@ Not one has a first half. Not one survives "and?".
 
 The shape and the stranger test catch most of it. These constructions still get through, so they are refused outright:
 
-Each item: Never write, then Why it fails.
-- **"…actually does X"**: Sarcasm. Scoring a point instead of naming a defect.
-- **"…as part of what it is"**: Type vocabulary in a domain costume. Says nothing.
-- **"X is the only fact Y needs"**: A conclusion from reasoning the reader did not hear.
-- **"X either works or cannot be declared"**: Two outcomes joined by an invisible rule.
-- **"X is an answer a caller can act on"**: Abstract. Name the answer and who is stuck without it.
-- **"X forgets / remembers / knows Y"**: Code personified. Code does not forget.
-- **"X never reaches / isn't passed to / isn't wired to / doesn't propagate to Y"**: How the code hands a call along, which nobody using the product sees. Name what the person does and what then fails to happen.
+- **"…actually does X"**: never write it; it is sarcasm, scoring a point instead of naming a defect.
+- **"…as part of what it is"**: never write it; it is type vocabulary in a domain costume and says nothing.
+- **"X is the only fact Y needs"**: never write it; it is a conclusion from reasoning the reader did not hear.
+- **"X either works or cannot be declared"**: never write it; it joins two outcomes by an invisible rule.
+- **"X is an answer a caller can act on"**: never write it; it is abstract. Name the answer and who is stuck without it.
+- **"X forgets / remembers / knows Y"**: never write it; it personifies code, and code does not forget.
+- **"X never reaches / isn't passed to / isn't wired to / doesn't propagate to Y"**: never write it; it describes how the code hands a call along, which nobody using the product sees. Name what the person does and what then fails to happen.
 
 **Refuse code-flow verbs in a behavior title:** "reaches", "passes", "hands", "routes", "dispatches", "propagates", "flows", "wired", "triggers", "fires", "emits" and "calls". Someone who uses the product but never reads the code must know from the title alone what breaks: name the thing they use and what they see go wrong.
 
@@ -292,12 +291,11 @@ The verifier's language governs the body too. It is a report, not a case being a
 
 **Every criterion is something the verifier can check by running it and seeing the result,** not by reading the diff. For a behavior issue, that is watching the product do the thing. For a code-internal issue, it is an engineer-observable check: the typecheck passes, a `grep` for the deleted symbol returns nothing, the suite is green with no behavior diff.
 
-Each item: Checkable, then Not checkable.
-- **A fighter killed by the death effect reads as holding the dead tag**: Add tag handling.
-- **An item marked drop-only and unselectable no longer compiles**: Make availability a proper union.
-- **Buying a second hour while one is running ends four hours from now, not two**: Fix the extend logic.
-- **No server file imports the client presentation shape**: Separate the concerns properly.
-- **When the thrown weapon hits, the attack that threw it goes on to its next step**: Every hit is handed to the attack through a direct call.
+- "A fighter killed by the death effect reads as holding the dead tag" is checkable; "Add tag handling" is not.
+- "An item marked drop-only and unselectable no longer compiles" is checkable; "Make availability a proper union" is not.
+- "Buying a second hour while one is running ends four hours from now, not two" is checkable; "Fix the extend logic" is not.
+- "No server file imports the client presentation shape" is checkable; "Separate the concerns properly" is not.
+- "When the thrown weapon hits, the attack that threw it goes on to its next step" is checkable; "Every hit is handed to the attack through a direct call" is not.
 
 Three rules that catch most bad criteria:
 

@@ -34,7 +34,6 @@ design; an invented problem is a failure of this skill.
    same request harmless by keying it on the request's own identity; give
    each fact one owner. "Add a retry", "log a warning" or "remember to check"
    is not a fix.
-5. **Report** the surviving problems or clean approval.
 
 ## The six checks
 

@@ -13,40 +13,31 @@ metadata:
 A check earns what it costs. Every test, hook, gate and CI job has five
 properties, each with its own proof:
 
-| Property | Bad state | Proof |
-| --- | --- | --- |
-| **It has something to catch** | a test the user never asked for; a test whose expected value was copied from the code; a check of code nothing uses; a check repeating what a tool in the gate already refuses; a check standing in for a type, import, schema or generator that would make the bad state impossible to write | the user's request for the test, quoted, with the expected result in their words; a search of every place a user could live finds one; the break gets past every tool; a stated reason the owner upstream cannot refuse it |
-| **It catches its break** | a test that passes whether or not the behaviour happened | break the rule on purpose; the test fails |
-| **It is the only one that does** | two tests, or two stages, prove the same thing | the same break: exactly one test fails |
-| **It runs only when its inputs change** | reruns on unchanged code, coarse cache keys, a second checkout rebuilding | an unchanged rerun does zero work; one changed input redoes only its own unit |
-| **It costs only what its claim needs** | setup rebuilt per test, sleeps, process spawns, hardware thrown at repeats | each test's recorded time under the bar, with its slow shape removed at the owner so it cannot be written again |
+- **It has something to catch**: it fails this when it is a test the user never asked for, a test whose expected value was copied from the code, a check of code nothing uses, a check repeating what a tool in the gate already refuses, or a check standing in for a type, import, schema or generator that would make the bad state impossible to write. The proof is the user's request for the test, quoted, with the expected result in their words; a search of every place a user could live that finds one; a break that gets past every tool; and a stated reason the owner upstream cannot refuse it.
+- **It catches its break**: it fails this when the test passes whether or not the behaviour happened. To prove it, break the rule on purpose and watch the test fail.
+- **It is the only one that does**: it fails this when two tests, or two stages, prove the same thing. The proof is that for the same break, exactly one test fails.
+- **It runs only when its inputs change**: it fails this with reruns on unchanged code, coarse cache keys, or a second checkout rebuilding. The proof is that an unchanged rerun does zero work and one changed input redoes only its own unit.
+- **It costs only what its claim needs**: it fails this with setup rebuilt per test, sleeps, process spawns, or hardware thrown at repeats. The proof is each test's recorded time under the bar, with its slow shape removed at the owner so it cannot be written again.
 
-The break proof cannot tell a test the user wanted from one that repeats the
-code. When an agent writes both the code and the test, both are its reading
-of the user's intent: a test asserting the code's own constant, seed or offset
-fails whenever that value changes, so it catches its break and is the only one
-that does, and still checks nothing the user asked for. Only the user's quoted
-request shows a test has something to catch.
+The break proof cannot tell a test the user wanted from one that repeats the code: a test asserting the code's own constant, seed or offset catches every change to that value and still checks nothing the user asked for. Only the user's quoted request shows a test has something to catch.
 
-A check with nothing to catch is deleted, along with any dead code it guards;
+Delete a check with nothing to catch, along with any dead code it guards;
 when the rule can move upstream, move it there and delete the check. A check
-that does not catch its break says "checked" when nothing was, which is worse
-than no check. A check missing any other property is time paid for nothing.
-The job ends when every check has all five, the cause of each failure is fixed so it cannot
-return, and the result reaches every checkout. Until then there is nothing to
-report.
+that does not catch its break reports "checked" when nothing was, and a check
+missing any other property costs time for nothing. The job ends when every
+check has all five, the cause of each failure is fixed so it cannot return,
+and the result reaches every checkout. Report nothing until then.
 
 ## Before running a check
 
 Before running a test suite, build, check or review, ask: **what wrong
 behaviour does this run catch that nothing cheaper already catches?** Name the
 behaviour, the boundary the run exercises and what would make it fail. Read
-what the command really runs, nested scripts included; its name, its length or
-its presence in an old brief does not answer the question.
+what the command really runs, nested scripts included, never just its name,
+its length or its presence in an old brief.
 
-- **Run on current code.** Before a long run, check that the checkout holds
-  the development branch's latest commits. A run on a stale checkout measures
-  code that is already gone; update it first.
+- **Run on current code.** Before a long run, update the checkout to the
+  development branch's latest commits.
 - **Reuse a result that still covers the claim.** When the same commit,
   inputs, environment and dependency versions already passed, read that result
   instead of running it again. Run again only when one of those changed, and
@@ -83,29 +74,25 @@ it) or `wait` (naming what it waits for and who owns that).
   only question the job asks.
 - When the user changes the bar, change the recorded value; it applies from
   the next run.
-- The bar is a ceiling, not the goal. The goal is the floor: the fastest the
-  design allows once no work repeats. A test just under the bar that still
-  redoes unchanged work is not done.
+- The bar is a ceiling. The goal is the fastest the design allows once no
+  work repeats: a test under the bar that still redoes unchanged work is not
+  done.
 - A test's time is what it costs to run, setup included: a fixture, a server
   boot, a migration replay or a build it waits for counts against it.
-- There is no slow lane, no `slow` tag, no raised timeout and no skip. A test
-  over the bar goes through "Audit existing tests" before anyone makes it
-  fast: a flagged test is listed for deletion, and only a test with a
-  request is made fast. A declared timeout above the bar is the
-  author saying the test may take that long; treat it as a measured offender.
-- A gate or check over the bar is itself a bottleneck. Never say "while the
-  gate runs" about a gate that breaks the bar; fix it or delete what it
-  repeats.
+- No slow lane, `slow` tag, raised timeout or skip. A test over the bar goes
+  through "Audit existing tests" before anyone makes it fast: a flagged test
+  is listed for deletion, and only a test with a request is made fast. Treat a
+  declared timeout above the bar as a measured offender.
+- A gate or check over the bar is itself a bottleneck: fix it or delete what
+  it repeats, and never say "while the gate runs" about it.
 
 ## Never
 
 - **Report a weak, unfailable, duplicate or slow check and leave it.**
-  Finding it is the start of the fix. Telling another agent to stop is not a
-  fix either.
-- **Answer slow tests with a gate.** A limit that fails the run, refuses a
-  push or blocks a commit only stops slow tests from landing; the slow tests
-  still exist. The job is that none exists: make each one fast at its shared
-  cause. Never offer a gate as the response to a list of slow tests.
+  Finding it starts the fix; telling another agent to stop is not a fix.
+- **Answer slow tests with a gate.** A limit that fails a run, refuses a
+  push or blocks a commit leaves the slow tests in place. Make each one fast
+  at its shared cause.
 - **Call a cost "expensive" without naming the operation.** "Expensive
   setup" leaves the reader to guess what to remove. Name what the test does:
   starts a process, creates a repository or file tree, boots a world,
@@ -133,7 +120,7 @@ it) or `wait` (naming what it waits for and who owns that).
   collapsed the failures it should tell apart; fix the code.
 - **Fix one test at a time** when its cause is shared. Name the class first.
 - **Count an open issue as the fix.** "Issue #N already requires it" leaves
-  the slow check running. The fix lands now, as the next thing you land.
+  the slow check running; land the fix now, as the next thing you land.
 - **Queue the speed fix behind the work that pays for it.** When queued
   commits each pay a slow gate, test or landing step, the commit that makes
   it fast lands first, ahead of every one of them.
@@ -142,10 +129,9 @@ it) or `wait` (naming what it waits for and who owns that).
   assertion, no tuning to a hair under the bar. Fix the slow algorithm, the
   slow design or the slow tool.
 - **Throw hardware at it.** Parallel subtests, more workers, more build
-  slots, more cores or a bigger machine spread the same work wider and remove
-  none of it; the time comes back on a busier machine. They are allowed only
-  after every remaining unit of work is accounted for and none repeats (step
-  7), and never reported as the fix.
+  slots, more cores or a bigger machine spread the same work and remove none
+  of it. They are allowed only after every remaining unit of work is
+  accounted for and none repeats (step 7), and never reported as the fix.
 - **Hand-roll a mechanism this skill prescribes.** Breaking code on purpose
   is mutation testing, per-test timing and limits belong to the runner's
   reporter and hooks, and shared templates, locks and caches have maintained
@@ -153,7 +139,7 @@ it) or `wait` (naming what it waits for and who owns that).
   only when a search shows none fits, and say which you checked.
 - **Cut parallelism to make a repeat fit.** Fewer workers or a lower
   concurrency limit spreads the same repeated setup over more time instead of
-  removing it; it is throwing hardware at it in reverse.
+  removing it.
 - **Guard a slow shape with a slow check.** A script that walks the tree for
   the shape after the fact is more cost; make the shape unwritable at its
   owner (step 10).
@@ -232,9 +218,9 @@ deletion in making it fast.
 
 ## Audit existing tests
 
-An existing test usually has no record of whether the user asked for it, and
-breaking the code once per test costs too much on a large suite. Judge
-existing tests from one run and one read instead.
+Judge existing tests from one run and one read: they rarely record whether
+the user asked for them, and breaking the code once per test costs too much
+on a large suite.
 
 <what-to-do>
 1. **Run the suite once with per-test coverage,** so each test's covered lines
@@ -273,8 +259,7 @@ lists are settled by the user, and no file exists only for the deleted tests.
 
 Judge inputs per **unit**: each test, package, module or file, never the
 whole command. A command whose commit changed can still redo hundreds of units
-whose own inputs did not, and "no command ran twice on identical code" proves
-nothing about them.
+whose own inputs did not.
 
 - Tests and checks run on code the change did not touch: the whole
   workspace's tests for a change to one package, every test for a change to
@@ -286,12 +271,12 @@ nothing about them.
 - A check whose findings another step already produces on the same change.
 - Regenerating, reinstalling or rebuilding output whose inputs are unchanged.
 - Serial steps that each rebuild what the step before them just built.
-- A check that two stages both run, in either direction. Whichever stage runs
-  more often is the redundant one. A push check that builds every artifact,
-  installs from scratch or walks the whole product repeats what the release
-  proves on its own build; those belong to the release alone. The push proves
-  only what changed; the release proves the whole product once. A release that
-  reruns a per-unit proof every push already made repeats it.
+- A check that two stages both run, in either direction: the stage that runs
+  more often holds the redundant copy. A push check that builds every
+  artifact, installs from scratch or walks the whole product repeats the
+  release. The push proves only what changed; the release proves the whole
+  product once, and repeats work when it reruns a per-unit proof every push
+  already made.
 - The same work on the same commit in two places: the working checkout
   compiles and tests, then a gate's own folder compiles and tests that commit
   again because its cache is separate.
@@ -341,52 +326,50 @@ nothing about them.
    (a CPU profile plus a count of processes started); a fixed per-step cost
    shows up there and dominates every test.
 6. **Sweep every test file for the known causes,** not only the slow ones
-   you have read: search the whole test tree for each cause in the table
+   you have read: search the whole test tree for each cause in the list
    below. A hit marks a suspect; its cost comes from the per-test record from
    step 1, never from a new timing run. Rank the causes, and the repeats from
-   step 4, by total cost: the number of runs or tests that pay it times what
-   each pays. Fix the most expensive first. A small cost every test pays beats
-   the slowest single test. The usual causes, each with its fix:
+   step 4, by total cost (the runs or tests that pay it times what each pays)
+   and fix the most expensive first; a small cost every test pays beats the
+   slowest single test. The usual causes, each with its fix:
 
-   | Cause | Fix |
-   | --- | --- |
-   | A test that starts a process, creates a repository or file tree, boots a world, runtime or browser, or compiles a program, to check a decision that only reads values from it | Pull the decision out as a function of plain values that the real code calls after its reads, and test that function in-process. Keep exactly one test per claim about the real boundary itself |
-   | Script logic in a command file, so a test can only run it as a child process | The work is an exported function the test imports; the command file only parses arguments and prints |
-   | A blocking child process per test | One non-blocking spawn helper, wiring tests run concurrently, one per command, and a check that refuses blocking spawn calls in tests |
-   | A fixed sleep, or polling until a lock or lease clears | Wait for the event: the process exit, the written row, the listener accepting, the lock released |
-   | A small program started for every lookup (version control, path resolution, file locks) on every step | Read those facts once per run, or in-process |
-   | A new database connection, schema run or fsync per write | One prepared connection per thread, reused |
-   | Setup built again in every test: migrations replayed, a scratch repository with fixture commits, a dependency tree copied into each fixture, a whole store copied in and out | Build it once from a template keyed by its inputs, only when no template with that key exists, under a lock so concurrent runs build it once; give each test a cheap copy |
-   | A server or service (database, broker, browser, emulator) started per test file, per worker or per test | One per machine or run, started once by the runner's global setup; each file gets a copy inside it |
-   | A fresh copy per test where a rolled-back transaction would isolate it | A transaction per test, rolled back; a test whose claim needs committed data uses a separately named helper |
-   | Checks that fire only on commit (deferred constraints, commit hooks, triggers on commit), which a rolled-back test never reaches | The shared setup makes them fire right after each statement, so rollback tests still exercise them; the few tests that depend on commit timing keep their own copy |
-   | Copies or servers left behind by killed runs | Name each by its owner process; at startup, remove those whose process is gone |
-   | A test that runs on a large input to prove something a tiny one shows | Test on the smallest real input that can show the behaviour |
-   | A browser, runtime or emulator booted per test or per lookup | One per run, a fresh context per test |
-   | A cache keyed on a whole folder, or on more files than the tool reads, so a docs edit reruns everything | Key per unit, on exactly the inputs the tool reads, plus the toolchain |
-   | A test moving the cache location | Pin the cache path at process start |
-   | Rebuilding or reparsing unchanged input on every step | A content-keyed store shared by every step and checkout |
-   | Compiling and linking when only compiling proves the claim | Compile only |
-   | Code that multiplies compile work (generic wrappers instantiated per type, reflection that keeps every method alive) | Plain types at the hot boundary; typed dispatch |
-   | A wrapper or launcher whose fixed startup cost every nested step pays again | Nested steps run inside their parent's process or session |
-   | Native fixtures built per test | Built once per machine, keyed by their inputs |
-   | A slow tool where a faster one enforces the same rules | Swap it, then prove each rule still fires (step 9) |
-   | A transaction or resource with no cleanup on failure | A helper that registers the rollback or close as test cleanup, so a failure reports instead of hanging |
-   | The same check in two stages, or a full suite for a change to one unit | Delete it from the stage that runs more often; run only the tests whose imports reach the changed files |
-   | A test another test already catches | Delete it, once **Prove each test** shows the other fails for its break |
+   - **Process or world booted for a pure decision**: a test starts a process, creates a repository or file tree, boots a world, runtime or browser, or compiles a program, to check a decision that only reads values from it. Pull the decision out as a function of plain values that the real code calls after its reads, and test that function in-process. Keep exactly one test per claim about the real boundary itself.
+   - **Script logic in a command file**: a test can only run it as a child process. Make the work an exported function the test imports; the command file only parses arguments and prints.
+   - **Blocking child process per test**: use one non-blocking spawn helper, run wiring tests concurrently, one per command, and add a check that refuses blocking spawn calls in tests.
+   - **Fixed sleep, or polling until a lock or lease clears**: wait for the event: the process exit, the written row, the listener accepting, the lock released.
+   - **Small program started for every lookup**: when version control, path resolution or file locks start a program on every step, read those facts once per run, or in-process.
+   - **New database connection, schema run or fsync per write**: use one prepared connection per thread, reused.
+   - **Setup built again in every test**: when migrations are replayed, a scratch repository gets fixture commits, a dependency tree is copied into each fixture, or a whole store is copied in and out, build it once from a template keyed by its inputs, only when no template with that key exists, under a lock so concurrent runs build it once, and give each test a cheap copy.
+   - **Server or service per test file, worker or test**: start one database, broker, browser or emulator per machine or run, once, from the runner's global setup; each file gets a copy inside it.
+   - **Fresh copy where a rollback would do**: when a rolled-back transaction would isolate a test, use a transaction per test, rolled back; a test whose claim needs committed data uses a separately named helper.
+   - **Checks that fire only on commit**: deferred constraints, commit hooks and triggers on commit never fire in a rolled-back test. Make the shared setup fire them right after each statement, so rollback tests still exercise them; the few tests that depend on commit timing keep their own copy.
+   - **Copies or servers left behind by killed runs**: name each by its owner process, and at startup remove those whose process is gone.
+   - **Large input where a tiny one shows it**: test on the smallest real input that can show the behaviour.
+   - **Browser, runtime or emulator booted per test or per lookup**: boot one per run, with a fresh context per test.
+   - **Cache keyed too coarsely**: when a cache is keyed on a whole folder, or on more files than the tool reads, so a docs edit reruns everything, key per unit, on exactly the inputs the tool reads, plus the toolchain.
+   - **Test moving the cache location**: pin the cache path at process start.
+   - **Unchanged input rebuilt or reparsed on every step**: use a content-keyed store shared by every step and checkout.
+   - **Linking when compiling proves the claim**: compile only.
+   - **Code that multiplies compile work**: generic wrappers instantiated per type, or reflection that keeps every method alive, give way to plain types at the hot boundary and typed dispatch.
+   - **Wrapper or launcher startup paid by every nested step**: run nested steps inside their parent's process or session.
+   - **Native fixtures built per test**: build them once per machine, keyed by their inputs.
+   - **Slow tool where a faster one enforces the same rules**: swap it, then prove each rule still fires (step 9).
+   - **Transaction or resource with no cleanup on failure**: use a helper that registers the rollback or close as test cleanup, so a failure reports instead of hanging.
+   - **Same check in two stages, or a full suite for a change to one unit**: delete it from the stage that runs more often, and run only the tests whose imports reach the changed files.
+   - **Test another test already catches**: delete it, once **Prove each test** shows the other fails for its break.
 
 7. **Fix the cause at its owner,** once, for every test or run that has it:
    the shared helper, the fixture, the runner, the cache key, the build step,
-   the check's own entry point. The fix changes the measured cause and nothing
-   else: a new script, hook, service or check that measures or guards the slow
-   thing is not a speed fix, and is built only when the user asks for it.
+   the check's own entry point. Change only the measured cause: a new script,
+   hook, service or check that measures or guards the slow thing is not a
+   speed fix, and is built only when the user asks for it.
    - **First ask whether the step needs to exist.** When another step proves
-     what it proves, earlier or later (a release that runs after the push
-     counts), delete it from the stage that runs more often, together with any
-     agent rule that requires it. Prove it with a break: breaking the rule
-     must still fail the step that stays. "A bug could slip through" is not a
-     reason to keep a step whose proof already exists. A stored result is only
-     for a step that must stay.
+     what it proves, earlier or later (a release after the push counts),
+     delete it from the stage that runs more often, with any agent rule that
+     requires it. Prove it with a break: breaking the rule must still fail the
+     step that stays. "A bug could slip through" is no reason to keep a step
+     whose proof already exists. A stored result is only for a step that
+     must stay.
    - **Remove work before spreading it.** Account for every unit of work the
      slow test or step still does (each process started, each file judged,
      each build, each boot) and remove each one that repeats: reuse a stored
@@ -394,16 +377,14 @@ nothing about them.
      once per process. When the product already stores such results, the
      test goes through that store rather than around it. Prove it: an
      unchanged rerun does zero units, and one changed input redoes exactly its
-     own unit. Only then may the remaining, justified units run in parallel.
+     own unit. Only then may the remaining units run in parallel.
    - **Put each piece of setup at the widest scope its inputs allow,** and
      give each test the cheapest isolation that still proves its claim:
 
-     | Scope | What lives there | Keyed by |
-     | --- | --- | --- |
-     | Machine | servers and services: a database, broker, browser, emulator, runtime | tool version and config |
-     | Run | prepared state: migrated schema, seeded data, built fixtures | the files that make it |
-     | File or worker | a cheap copy of the prepared state | its owner process |
-     | Test | isolation inside that copy, undone at the end | nothing |
+     - **Machine**: servers and services (a database, broker, browser, emulator, runtime) live here, keyed by tool version and config.
+     - **Run**: prepared state (migrated schema, seeded data, built fixtures) lives here, keyed by the files that make it.
+     - **File or worker**: a cheap copy of the prepared state lives here, keyed by its owner process.
+     - **Test**: isolation inside that copy lives here, undone at the end and keyed by nothing.
 
      Isolation, cheapest first: a transaction rolled back at the end; a copy
      of a template (a template database, a copy-on-write file or folder, a
@@ -416,16 +397,15 @@ nothing about them.
      public interface of dependencies, shared by every caller and checkout. A
      stored result beats a background process; a prose rule or a new manual
      step is never the fix.
-   - **A repeat that has been found is never paid again, by anyone.** The
-     first commit is the smallest change that stops it, touching nothing that
-     would set it off, and everything else waits for it. Stop a slow run in
-     progress rather than wait it out. Before any commit, yours or another
-     agent's, check it against the table from step 4: a change that touches
-     every package sets off the most, and waits until the repeat it would set
-     off is stopped. Tell everyone working in the repository what the repeat
-     is and to hold changes that would set it off. A plan's time for a fix is
-     the edit alone; a plan whose time includes a repeat pays it, so reorder
-     it until no step does.
+   - **A repeat that has been found is never paid again, by anyone.** Land
+     the smallest change that stops it first, touching nothing that would set
+     it off; everything else waits for it. Stop a slow run in progress rather
+     than wait it out. Check every commit, yours or another agent's, against
+     the table from step 4: a change that touches every package sets off the
+     most, and waits until the repeat it would set off is stopped. Tell
+     everyone working in the repository what the repeat is and to hold
+     changes that would set it off. A plan counts only the edit as a fix's
+     time; reorder it until no step pays a repeat.
 8. **Name what must invalidate each stored result:** toolchain, plugin or
    config versions; ambient or global types; dependents through other files;
    generated files; staged contents rather than the working folder; separate
@@ -464,9 +444,8 @@ nothing about them.
     never a new script that walks the tree. Then write the shape and its
     owner into the repository's agent rules (`AGENTS.md` or its equivalent)
     in the same commit as the fix.
-11. **Make every checkout get it.** A speed-up that lands only on the
-    development branch while other worktrees and branches keep the slow code
-    is not done: every checkout gets it with no extra work from anyone.
+11. **Make every checkout get it.** Every worktree and branch gets the
+    speed-up with no extra work from anyone, not only the development branch.
 12. **When several agents work in parallel,** each works in a worktree of its
     own, each shared or generated file is changed by exactly one of them so
     their landings never conflict, and standing answers go in the shared brief.
@@ -486,8 +465,8 @@ has the fixes.
 ## When work lands slowly
 
 When the user asks why work takes so long to land, from an issue to a pushed
-commit or a feature the user can use, the answer is the repeated work on that
-path. The red herrings above stay out of it.
+commit or a feature the user can use, answer with the repeated work on that
+path, leaving out the red herrings above.
 
 1. **List the work** in the window the user names: the issues closed or still
    open and their commits. Read the history (`git log`, the issue timeline,
@@ -507,15 +486,7 @@ path. The red herrings above stay out of it.
 4. **Fix that step** so the repeat cannot happen again, using
    `correct-by-construction` for a bug's class, then report.
 
-Report one item per repeat, bullets only:
-
-- **What repeated:** the issues and commits, each as a link with its title,
-  and how many times it happened.
-- **Why it came back:** the step that let it, with `file:line` or the rule.
-- **Stop:** the fix, and the check or rule that keeps it from returning.
-
-Then "Left:" with repeats not yet fixed, or "nothing". When nothing repeated,
-the answer is "no repeated work found", followed by the work items checked.
+Report in the reply layout the user's instructions set, covering for each repeat the issues and commits (linked by title) and how many times it happened, the step that let it back in (`file:line` or the rule), and the fix with what keeps it from returning; then the repeats not yet fixed. When nothing repeated, say "no repeated work found" and list the work items checked.
 
 ## Report
 
@@ -581,34 +552,13 @@ Right:
   `creates_product_from_scrape`, which checks the same price at the public
   entry point.
 
-- **Cause:** 41 tests ran the CLI as a blocking child process, because its
-  logic lived in the command file (`src/commands/export.ts:12`).
-- **Before → after:** 9–14 s each → 0.2–0.8 s; the suite 6 min → 40 s.
-- **Guard:** "Scripts and their tests" rule in `AGENTS.md`; a lint refuses
-  `spawnSync` in test files.
+- 41 tests ran the CLI as a blocking child process, because its logic lived in the command file (`src/commands/export.ts:12`). Each went from 9–14 s to 0.2–0.8 s and the suite from 6 min to 40 s; the "Scripts and their tests" rule in `AGENTS.md` and a lint refusing `spawnSync` in test files keep it from returning.
 
-- **Cause:** `judges_all_fixtures` judged all 66 fixtures from scratch on
-  every run, bypassing the stored verdicts the product keys by what each
-  judgement read (`tests/judge_fixtures_test.go:30`).
-- **Before → after:** 46 s → 0.3 s unchanged (zero fixtures judged); one
-  edited fixture re-judges only its own row, 0.4 s.
-- **Guard:** "Tests go through the verdict store" rule in `AGENTS.md`; the
-  test asserts an unchanged rerun starts zero judgements.
+- `judges_all_fixtures` judged all 66 fixtures from scratch on every run, bypassing the stored verdicts the product keys by what each judgement read (`tests/judge_fixtures_test.go:30`). An unchanged rerun went from 46 s to 0.3 s with zero fixtures judged, and one edited fixture re-judges only its own row in 0.4 s; the "Tests go through the verdict store" rule in `AGENTS.md` and the test's assertion that an unchanged rerun starts zero judgements keep it there.
 
-- **Cause:** the push gate compiles the whole workspace, builds both apps and
-  walks the shop (`scripts/gate.sh:40`), all of which the release runs again.
-- **Before → after:** not measured → the push runs format and the changed
-  units' tests only.
-- **Guard:** deleted from the gate after breaking the price rule failed the
-  release's shop walk; the release keeps the full build.
+- The push gate compiled the whole workspace, built both apps and walked the shop (`scripts/gate.sh:40`), all of which the release runs again. Breaking the price rule still failed the release's shop walk, so those steps left the gate: the push now runs format and the changed units' tests only (not measured before), and the release keeps the full build.
 
-- **Cause:** the compile cache is keyed on a hash of the whole source folder
-  (`build/cache.ts:18`), so any edit rebuilds everything.
-- **Before → after:** 124 full compiles in 12 hours, about 1.5 min each →
-  one file's recompile per edit.
-- **Guard:** the store is keyed per file by its contents, the toolchain and
-  its imports' public types; the compile, type check and single-file check all
-  read it.
+- The compile cache was keyed on a hash of the whole source folder (`build/cache.ts:18`), so any edit rebuilt everything: 124 full compiles in 12 hours, about 1.5 min each. The store is now keyed per file by its contents, the toolchain and its imports' public types, and the compile, type check and single-file check all read it, so an edit recompiles one file.
 
 Slowest test now: `migrates_orders`, 1.1 s. Slowest check: the full check,
 7 s. Left after these fixes: nothing.

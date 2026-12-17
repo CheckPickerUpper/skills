@@ -59,13 +59,11 @@ If a stranger cannot guess it from the name, the name is wrong.
 
 Make an invalid combination fail in the shape of the data: a sum type for
 mutually exclusive states, a product type for data that exists together, a
-closed public surface. To place a field, ask whether it means something for
-every case, or whether a value on the wrong case is nonsense: the first stays
-a plain shared field, the second goes only on the cases that have it. Every
-enemy has health, so health is shared; a goblin with rage is nonsense, so
-rage lives only on the kinds that rage. A validator leaves the raw value forgeable and every
-caller wondering whether validation ran. Runtime validation can enforce
-behavior, but it does not close the class. Source: `correct-by-construction`.
+closed public surface. A field that means something for every case stays
+shared; a field that is nonsense on some cases goes only on the cases that
+have it. Every enemy has health, so health is shared; only the kinds that rage
+have rage. A validator leaves the raw value forgeable and every caller unsure
+it ran. Source: `correct-by-construction`.
 
 ### 2. A shape is better than a check, and a check is better than a comment.
 
@@ -125,20 +123,16 @@ spelled. Source: `correct-by-construction`.
 
 Branch on the case at one boundary, then hand each function the narrower
 piece it needs: the parsed value, the variant's payload, the capability. A
-function that takes the whole value and switches on it again re-asks a
-question its caller already answered, still accepts the cases it cannot use,
-and breaks again when a case is added. When the function takes only the piece,
-a case without that piece cannot be passed in, and a new case breaks only the
-boundary. Source: `correct-by-construction`.
+function that takes the whole value and switches on it again still accepts
+cases it cannot use and breaks when a case is added; one that takes only the
+piece cannot be passed a case without it. Source: `correct-by-construction`.
 
 ### 10. Return the thing, not whether you have it.
 
-A yes/no that guards data it does not hold can disagree with that data: the
-check says yes and the value is missing, or says no while the value is there,
-and the value stays reachable to callers who skip the check. Return the data,
-or a named outcome that carries it, and let the caller's yes/no come from that
-outcome's tag. Never hand-build a value-and-flag pair. Source:
-`correct-by-construction`.
+A yes/no that guards data it does not hold can disagree with that data.
+Return the data, or a named outcome that carries it, and take the caller's
+yes/no from that outcome's tag. Never hand-build a value-and-flag pair.
+Source: `correct-by-construction`.
 
 ### 11. The first instance is evidence, not the owner.
 
@@ -177,10 +171,9 @@ concrete difference named. Source: `antimatter-code-quality-review`.
 
 ### 16. Prevalence is not proof.
 
-An existing pattern earns reuse by being correct and fitting the requirement.
-"The codebase already does it this way" justifies nothing, and a defect
-repeated ten times is still a defect, not a precedent. Source:
-`antimatter-code-quality-review`.
+An existing pattern earns reuse only by being correct and fitting the
+requirement; "the codebase already does it this way" justifies nothing.
+Source: `antimatter-code-quality-review`.
 
 ### 17. Read the definition, not the name.
 
@@ -212,14 +205,12 @@ verdicts. Source: `antimatter-codebase-structure-review`.
 ### 21. Every finding must survive its refutation.
 
 Before reporting a problem, try to destroy it: it falls if it cannot be proven,
-has no concrete before-and-after, or would change behavior. Findings inflated
-to look rigorous bury the real ones. Sources: `antimatter-code-quality-review`,
-`antimatter-codebase-structure-review`.
+has no concrete before-and-after, or would change behavior. Sources:
+`antimatter-code-quality-review`, `antimatter-codebase-structure-review`.
 
 ### 22. A clean approval is a real answer.
 
-When nothing survives refutation, approve without qualification. A finding
-manufactured to look thorough is a failure of the review. Sources:
+When nothing survives refutation, approve without qualification. Sources:
 `antimatter-code-quality-review`, `antimatter-codebase-structure-review`.
 
 ### 23. If the rules can derive it, do not ask it.
@@ -232,11 +223,9 @@ callers. Source: `correct-by-construction`.
 ### 24. A restatement is a copy, and copies drift.
 
 Line 6 carried into prose. History belongs to version control, behavior to
-the code, and settings to the config file. A comment that narrates a change,
-describes what the next line does, or copies a setting is a second record
-that stops being true at the next edit. Comments carry only the reason the
-code cannot show; anything else written twice is deleted or generated from
-its one source.
+the code, and settings to the config file. Comments carry only the reason the
+code cannot show. Delete, or generate from its one source, a comment that
+narrates a change, describes what the next line does or copies a setting.
 
 ### 25. A decision is a statement, not a value.
 

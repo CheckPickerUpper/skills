@@ -2,16 +2,8 @@
 
 Contents: What counts as two owners · The sweep · Ranking · Repair ladder · Report
 
-Load this for a sweep rather than one located bad state: "where can this
-drift", "is any fact owned twice", "what else is like this bug", after a check
-said green while the enforcer said red, before trusting a status surface, or
-to find several places across a target where construction can replace checks.
-
 A fact drifts when two places both claim to author it and nothing reconciles
-them. The failure always has the same shape: the copy someone reads stays green
-while the copy that decides goes red, and an incident finds the gap instead of
-a check. The sweep finds those pairs first. Each finding is then closed by the
-protocol's steps 8 and 9.
+them. Find those pairs, then close each with the protocol's steps 8 and 9.
 
 ## What counts as two owners
 
@@ -88,18 +80,5 @@ A repair of "be careful" is no repair.
 
 ## Report
 
-Lead with the solution in one sentence: the single owner, the mechanism that
-applies it, and the check that prevents drift, naming the concrete file,
-command or gate, never a rung name. Then cover:
+Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Lead with the fix: the one owner of the fact, what writes or enforces every copy, and the check that fails on any difference, naming the file, command or gate. Then say which copies and manual steps the change deletes, and the evidence behind each finding. When the findings share no cause, say so and lead with the worst one's repair.
 
-1. the single owner (the file or source authoring the fact);
-2. how it is applied (the command, generator or sync that writes or enforces
-   copies);
-3. how drift is caught (the check or gate that fails on any difference);
-4. every redundant copy, workflow, ruleset or manual lane deleted in the same
-   change;
-5. each finding's evidence: fact, owners, reconciler (or none), rank and rung.
-
-When the findings share no root cause, say so, then lead with the
-highest-ranked finding's repair followed by the rest. Never lead with a bare
-inventory.

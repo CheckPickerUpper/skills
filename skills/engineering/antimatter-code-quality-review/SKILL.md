@@ -11,19 +11,15 @@ metadata:
 # /antimatter-code-quality-review
 
 <supporting-info>
-Total annihilation: no finding survives unless it survives refutation.
 
 ## Lineage
 
-Antimatter draws from Cursor's [Thermo-Nuclear Code Quality Review](https://github.com/cursor/plugins/blob/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md), Matt Pocock's [skills](https://github.com/mattpocock/skills), especially his [code-review skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md), and Ozzy's correctness-first design philosophy. The result is an elevated correctness-oriented code-quality review: ambitious about structure, but unwilling to report anything it cannot prove.
+Antimatter draws from Cursor's [Thermo-Nuclear Code Quality Review](https://github.com/cursor/plugins/blob/main/cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md), Matt Pocock's [skills](https://github.com/mattpocock/skills), especially his [code-review skill](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md), and Ozzy's correctness-first design philosophy.
 
 ## Overview
 
-This skill performs the strictest available structural read of a change. It targets the ambitious restructurings a conventional review omits — simplifications that preserve behavior while collapsing whole categories of complexity — and reports them with zero tolerance for false positives.
+Severity theater is inventing or inflating findings to look strict; it buries real signal.
 
-The standard is not aggression. The dominant failure mode of a strict review is **severity theater**: findings invented or inflated to satisfy a "be harsh" instruction, which buries real signal and degrades trust. The standard here is annihilation. A finding is reported only if it survives an adversarial refutation pass, carries a concrete before→after, and is shown to preserve behavior. Everything that fails any of those is destroyed before output.
-
-The report is short, ranked, and entirely load-bearing. A review incapable of returning a clean approval is itself defective.
 </supporting-info>
 
 <what-to-do>
@@ -31,7 +27,7 @@ The report is short, ranked, and entirely load-bearing. A review incapable of re
 
 The review surface is the diff against a fixed point. If the user supplied a commit, branch, tag, PR, or range, use that. Otherwise infer the canonical base from the checked-out branch or remote default branch, state the fixed point, and continue. Search outside the diff for implementations of capabilities the change introduces or materially changes, and inspect relevant definitions and callers. Widen further only to establish a finding's blast radius. State the comparison paths and each widening; keep unrelated untouched code outside the review.
 
-Load the applicable coding rules in Phase 0. The Tests and checks dimension summarizes the procedure in `ruthless-bottleneck-destroyer` for proving and speeding up checks. Review and propose changes. Get authorization before implementing them.
+The Tests and checks dimension summarizes the procedure in `ruthless-bottleneck-destroyer` for proving and speeding up checks. Review and propose changes. Get authorization before implementing them.
 
 ## Excluded
 
@@ -65,7 +61,7 @@ Inventory local standards before applying generic taste:
 - Let documented repo standards override generic smell prompts, while checking the behavior they require. An existing pattern earns reuse through correctness and fit; prevalence alone does not justify it.
 
 ### Phase 1 — Definition-first, then per-dimension review (provisional)
-Read the definition before you write the finding. For every file, type, function, or field a finding will name, open that file and read the definition at the line you will cite: the struct's fields, the enum's variants, the function's body and callers. Do this before writing a single word of the finding. Cite the line you read. Never infer what a thing is from its name, its file name, a docstring, a comment, a PR body, or an issue body; those are claims about the code, and the definition is the code. When the name and the definition disagree, the disagreement is itself a finding (see Naming truth).
+Before writing a finding, open every file, type, function or field it will name and read the definition at the line you will cite: the struct's fields, the enum's variants, the function's body and callers. Cite that line. Never infer what a thing is from its name, its file name, a docstring, a comment, a PR body or an issue body. When the name and the definition disagree, that disagreement is itself a finding (see Naming truth).
 
 Each dimension below is examined independently. A silently skipped dimension is a defect; a dimension with no finding is reported as clean with its reason, never omitted.
 
@@ -77,16 +73,17 @@ For every capability introduced or materially changed, complete this comparison 
 2. **Find existing ways to do it.** Search repository code and relevant documentation by behavior, domain concepts, operations, and callers. Follow candidate definitions and call sites even when their names or code differ. A search for the new function's name alone is insufficient. Record the search scope and terms; distinguish a pre-existing implementation from one added by this diff.
 3. **Compare requirements.** Read each relevant candidate's implementation. Compare inputs, results, failures, side effects, state transitions, lifecycle, and ownership where applicable. State the shared guarantee and the differences that affect correctness. Similar spelling is not proof of shared behavior; different spelling is not proof of different behavior.
 4. **Choose the resulting shape.** Use a correct existing capability when it fits. Extend it when the new requirement is a real variation of the same behavior. Generalize when a shared operation is trapped in a feature-specific implementation or name; apply the [Generalization lens](#generalization-lens) before judging that proposal. Keep implementations separate when a concrete requirement or boundary makes unification incorrect, and name that difference. If the existing pattern is wrong, describe the corrected shared shape and its affected consumers rather than recommending another copy of the defect.
-5. **Record the result.** Include the comparison table below, including clean results. When no relevant implementation is found, report where and how you searched. Still examine whether the changed code expresses a reusable operation confined to its first instance; consumer count does not settle that question. Mark incomplete searches as unavailable with the concrete missing access or evidence.
+5. **Record the result.** Cover each capability with the four points below, including clean results. When no relevant implementation is found, report where and how you searched. Still examine whether the changed code expresses a reusable operation confined to its first instance; consumer count does not settle that question. Mark incomplete searches as unavailable with the concrete missing access or evidence.
 
-| Capability and changed paths | Existing implementation or search scope | Shared guarantee and necessary differences | Decision and evidence |
-|---|---|---|---|
-| ... | ... | ... | reuse / extend / generalize / separate / correct the pattern; definition and caller locations, or search evidence and resulting decision when no existing match is found |
+- **Capability and changed paths**: name the capability and the paths the diff changes for it.
+- **Existing implementation or search scope**: name the existing implementation, or the scope searched when none was found.
+- **Shared guarantee and necessary differences**: state what both must guarantee and which differences correctness requires.
+- **Decision and evidence**: say reuse, extend, generalize, separate or correct the pattern, backed by definition and caller locations, or by the search evidence and resulting decision when no existing match is found.
 
-**Complete when:** every introduced or materially changed capability has a comparison row supported by inspected definitions or a recorded search. For a change with no behavioral capability to compare, report predictability as not applicable and state why. A completed search is coverage, not an automatic finding. Findings still need a concrete defect, a behavior-preserving proposal, and Phase 2 refutation.
+**Complete when:** every introduced or materially changed capability has a comparison supported by inspected definitions or a recorded search. For a change with no behavioral capability to compare, report predictability as not applicable and state why. A completed search is coverage, not an automatic finding. Findings still need a concrete defect, a behavior-preserving proposal, and Phase 2 refutation.
 
 ### Phase 2 — Refutation gate (annihilation)
-Each provisional finding is subjected to an adversarial pass whose objective is to refute it, defaulting to rejection unless the evidence compels otherwise. A finding is destroyed when it:
+Try to refute each provisional finding, and reject it unless the evidence compels otherwise. A finding is destroyed when it:
 
 - lacks a concrete before→after that can be written,
 - cannot be shown to preserve behavior,
@@ -96,7 +93,7 @@ Each provisional finding is subjected to an adversarial pass whose objective is 
 Survivors are real. The remainder is destroyed without comment.
 
 ### Phase 3 — Rank and report
-Survivors are ranked by blast radius and partitioned into *Blocks merge* and *Suggestion*. Include the predictability comparison, then close with the dimension coverage map and an explicit verdict: approve, approve with suggestions, or block.
+Rank survivors by blast radius and mark each as blocking the merge or a suggestion. Report in the reply layout the user's instructions set, covering the fixed point and diff command, the predictability comparison, each survivor with its evidence and cost, every dimension's coverage, and whether the change can merge.
 
 ## Dimensions
 
@@ -135,13 +132,11 @@ Use these as search prompts only. They are never findings by themselves, and eac
 
 ## Route a survivor to its lens
 
-A survivor usually has a shape with a known procedure behind it. Apply the matching lens, at the end of this file, and fold its result into the finding's before → after. Reuse the generalization analysis already performed during Phase 1.
+Apply the matching lens at the end of this file to each survivor, and fold its result into the finding's before → after. Reuse the generalization analysis already performed during Phase 1.
 
-| Apply | When the survivor is |
-|---|---|
-| [Construction lens](#construction-lens) | a state the code can be told to be in and should not be able to be: a redundant field, a union arm that means nothing, a check standing where a shape belongs |
-| [Generalization lens](#generalization-lens) | an instance-bound operation, competing implementations of shared behavior, or invented variation |
-| [Performance lens](#performance-lens) | an operation whose cost grows faster than it needs to, or work allocated on a path that repeats |
+- Apply the [Construction lens](#construction-lens) when the survivor is a state the code can be told to be in and should not be able to be: a redundant field, a union arm that means nothing, a check standing where a shape belongs.
+- Apply the [Generalization lens](#generalization-lens) when the survivor is an instance-bound operation, competing implementations of shared behavior, or invented variation.
+- Apply the [Performance lens](#performance-lens) when the survivor is an operation whose cost grows faster than it needs to, or work allocated on a path that repeats.
 
 Construction and performance lenses apply to survivors. The generalization lens also applies during Phase 1 when the comparison or abstraction review requires it; its analysis remains provisional until Phase 2.
 
@@ -149,7 +144,7 @@ Construction and performance lenses apply to survivors. The generalization lens 
 
 Each surviving finding carries:
 
-1. **Before → after.** A concrete restructuring. A finding whose "after" cannot be written is hand-waving and is destroyed.
+1. **Before → after.** A concrete restructuring. A finding whose "after" cannot be written is destroyed.
 2. **Defect removed.** The specific complexity or bug the change eliminates — what fails today that would not.
 3. **Behavior-preservation.** The basis for equivalence: pure move, test coverage, or type check. A change whose equivalence cannot be guaranteed is downgraded to a flagged risk.
 4. **Blast radius.** The call sites and modules affected. This determines rank. A performance finding ranks by what grows and how often its path runs, not by how many call sites it has: one line on a per-frame path outranks a wide but cold change.
@@ -159,11 +154,11 @@ For predictability findings, cite both the changed implementation and the existi
 
 ## File size
 
-Crossing approximately 1,000 lines triggers examination, never a verdict. The governing invariant is cohesion: a generated table or flat data file of any size is acceptable; a 300-line file with six reasons to change is not. The reported finding is the missing decomposition, not the line count. The threshold initiates the investigation; it does not conclude it.
+Crossing approximately 1,000 lines triggers examination, never a verdict. The governing invariant is cohesion: a generated table or flat data file of any size is acceptable; a 300-line file with six reasons to change is not. The reported finding is the missing decomposition, not the line count.
 
 ## Approval
 
-A clean approval is a valid and expected outcome. When a change introduces no structural regression, omits no plausible simplification, and leaks across no boundary, it is approved without qualification. A manufactured finding offered as evidence of thoroughness is the severity theater this skill exists to eliminate.
+A clean approval is a valid and expected outcome. When a change introduces no structural regression, omits no plausible simplification, and leaks across no boundary, it is approved without qualification.
 </what-to-do>
 
 <supporting-info>
@@ -181,23 +176,9 @@ A change adds a third `if (feature === 'x')` branch inside a shared `renderRow` 
 - **Severity:** Blocks merge — the established shape compounds.
 </supporting-info>
 
-<what-to-do>
-## Contract
-
-1. Pin and state the fixed point, diff command, and commit range before reviewing.
-2. Identify intent and standards sources; state when either is absent.
-3. Review the diff surface; state comparison searches and widenings needed to establish blast radius.
-4. Complete the predictability comparison for every introduced or materially changed capability.
-5. Examine every applicable dimension; report clean dimensions as clean and unavailable dimensions as unavailable.
-6. Destroy every finding that fails refutation, lacks a before→after, or cannot be shown behavior-preserving.
-7. Route each survivor whose shape matches a lens through that lens before writing its before → after.
-8. Rank survivors by blast radius; partition blocks-merge from suggestion; attach cost to each.
-9. Approve cleanly when the change is clean. Report every clean dimension by name, including the ones that found nothing.
-</what-to-do>
-
 ## Construction lens
 
-A finding says the code is wrong. The upgrade says the wrong thing cannot be written. Take the upgrade whenever it is available: it retires the finding's whole class instead of the one instance, and it is the highest-value survivor a review produces.
+Take the upgrade whenever it is available: it makes the finding's whole class unwritable instead of fixing one instance.
 
 ### Procedure
 
@@ -227,7 +208,7 @@ If the `after` you can write is a check rather than a shape, say so and report t
 
 ### Do not pendulum
 
-Construction is precision, not a bigger type. A shape so tight it makes a legitimate state unspellable is its own defect, and it trains the next author to add an escape hatch beside it, which reopens every route. Leave the honest state reachable.
+A shape so tight it makes a legitimate state unspellable is its own defect: the next author adds an escape hatch beside it, which reopens every route. Leave the honest state reachable.
 
 ## Generalization lens
 
@@ -356,7 +337,7 @@ correctness or maintenance defect.
 
 ## Performance lens
 
-This is where severity theater is easiest to commit. "That is quadratic" sounds like a finding at every size, including sizes where it is free. Refute harder here than anywhere else.
+Refute performance findings harder than any other: "that is quadratic" sounds like a finding even at sizes where it is free.
 
 ### The bar a performance finding must clear
 
@@ -372,15 +353,13 @@ If you cannot name a growing quantity, or the path runs once, the finding is des
 
 The `after` is a different data structure, not a faster loop. Ask what the code asks of the collection, then name the structure that answers it in one step.
 
-| The code does this repeatedly | The structure it wanted |
-|---|---|
-| scans a list to find one item by a key | a map keyed by that key |
-| checks whether an item is already present | a set |
-| scans to find the smallest or nearest-due item | a heap, or a sorted structure |
-| iterates one collection inside a loop over another | an index built once before the loop |
-| sorts to answer a question about one element | a single pass |
+- Code that repeatedly scans a list to find one item by a key wanted a map keyed by that key.
+- Code that repeatedly checks whether an item is already present wanted a set.
+- Code that repeatedly scans to find the smallest or nearest-due item wanted a heap, or a sorted structure.
+- Code that repeatedly iterates one collection inside a loop over another wanted an index built once before the loop.
+- Code that repeatedly sorts to answer a question about one element wanted a single pass.
 
-A nested loop over the same collection is the loudest of these and the easiest to miss, because each loop reads as ordinary on its own line.
+Look hardest for a nested loop over the same collection: each loop reads as ordinary on its own line.
 
 ### Direction two — the work repeats and the answer does not change
 
@@ -400,7 +379,7 @@ Name what the allocation is per: per call, per element, per frame. An allocation
 
 ### Direction four — the path waits on another machine once per item
 
-A loop that sends one database statement, HTTP request or subprocess per item pays a round trip per item. A remote round trip costs more than any in-memory work around it, so the item count times the round trip is the path's time. Two shapes recur:
+A loop that sends one database statement, HTTP request or subprocess per item pays a round trip per item, which outweighs any in-memory work around it. Two shapes recur:
 
 - **One statement per row.** Inserting, updating or looking up rows one at a time in a loop. The `after` is one set-based statement per batch: a multi-row insert, `json_each`, `unnest` or `IN` over the whole batch, with `RETURNING` when the code needs to know which rows were new. The statement count per run becomes fixed, whatever the row count.
 - **Independent waits taken one after another.** Fetching several pages, boards or files whose requests do not depend on each other, in sequence. The `after` runs them concurrently under a bound, then handles the results in their original order, so the run waits for the slowest request instead of the sum of all of them.

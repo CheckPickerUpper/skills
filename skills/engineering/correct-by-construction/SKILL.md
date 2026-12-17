@@ -8,11 +8,10 @@ metadata:
 
 # /correct-by-construction
 
-A bug is a state the design lets someone write. The fix is not a check beside
-it; it is a design in which the state cannot be written at all, owned by the
-earliest place that knows the rule, with every other route to the state
-removed. One fact has one owner; every other copy is derived from it or
-deleted.
+Fix a bug by making its state unwritable, owned by the earliest place that
+knows the rule, with every other route to the state removed; never with a
+check beside it. One fact has one owner; derive every other copy from it or
+delete it.
 
 "By construction" means the next caller receives a valid value, contract or
 route without relying on memory, a final defensive check or a workaround. For a
@@ -29,11 +28,11 @@ mechanism that enables the behavior, then close the whole class.
 ## Type-first default
 
 <what-to-do>
-"Class" is a routing signal, not a phrase the user must say. If the request
-names a family of invalid states, variants, combinations or cases, begin with
-the target language's types. Use sum types, product types, generic indices,
-literal types, tuples and closed public surfaces so the bad composition fails
-static checking before considering runtime code.
+When the request names a family of invalid states, variants, combinations or
+cases, whether or not it says "class", begin with the target language's types.
+Use sum types, product types, generic indices, literal types, tuples and
+closed public surfaces so the bad composition fails static checking before
+considering runtime code.
 </what-to-do>
 
 <supporting-info>
@@ -46,9 +45,9 @@ Never say the type system cannot express a rule until you have written the
 type-level forms and pasted the compiler output for each: a parameter typed as
 the domain object instead of its id, a non-string type for a value that must
 not be printed, a tagged template or function whose parameter types refuse the
-bad value, a generic constraint, a closed union. A claimed residual with no
-pasted compiler output is a guess. A residual never licenses a custom checker
-per finding: if the class recurs, the fix is a type, not a new script.
+bad value, a generic constraint, a closed union. A residual never licenses a
+custom checker per finding: if the class recurs, the fix is a type, not a new
+script.
 </supporting-info>
 
 ## Operating stance
@@ -59,7 +58,6 @@ per finding: if the class recurs, the fix is a type, not a new script.
   the writer.
 - **Follow the causal chain** before changing code:
   `writer → transformations and boundaries → invalid state → observed failure`.
-  A fix written before the chain is known is a guess.
 - **Correct the promise.** Find the false one (unbounded cost treated as
   bounded, raw value as valid, state as ready, rule as enforced, one fact as
   two classifications) and change the owner so it is true or cannot be made.
@@ -218,11 +216,10 @@ enough, in this order:
 
 A **judge** is whatever refuses an artifact before a human must notice: a
 compiler, type checker, linter, schema validator, owning generator, or a test
-or CI job that runs on every change. A checklist is not a judge. Unrepresentable
-beats refused: once the class has been witnessed more than once, a judge
-outranks any lower manual fix, because recurrence proves site fixes are not
-holding, but never outranks a type or source of truth that removes the state.
-When no judge covers a recurring class, that gap is the finding.
+or CI job that runs on every change. A checklist is not a judge. Once a class
+has been witnessed more than once, a judge outranks any lower manual fix, but
+never a type or source of truth that removes the state. When no judge covers a
+recurring class, that gap is the finding.
 
 **An existing owner is evidence, not closure.** Answer all four:
 
@@ -251,8 +248,7 @@ or loose record.
 When a new site of a class you are already fixing turns up partway through
 (from a reviewer, a worker, a test or your own search), your can't-come-back
 proof has failed. Stop fixing sites. Go back to this step and move the rule to
-an earlier owner before the next site is fixed. Fixing a list of sites is
-never the response to a new site.
+an earlier owner before the next site is fixed.
 
 Done when one earliest owner is named, both tests pass, and any judge has a
 demonstrated refusal.
@@ -363,8 +359,7 @@ the state.
   the proof is the static check above, never a test the agent chose to write;
 - a sweep finds no old symbol, raw shape, mapping or lane. The sweep uses a
   mechanism that can see the property: the type checker for a property of a
-  type. A text search proves nothing about types: it cannot tell an id from
-  any other string;
+  type, never a text search, which cannot tell an id from any other string;
 - any property the language cannot express is named as an unclosed residual,
   not disguised as a brand or runtime check. Name it only with the pasted
   compiler output of each type-level form the type-first default lists; a
@@ -380,15 +375,13 @@ below).
 Load the matching reference and fold its result into the one answer. Load more
 than one when the bad state spans them. Do not hand the user a menu of these.
 
-| Load | When the bad state is |
-| --- | --- |
-| [`references/data-shape.md`](references/data-shape.md) | a local data shape or a type that carves or loosens its source: a struct, union, enum, field cluster, outcome type, optional field, `Pick`/`Omit`, cast |
-| [`references/public-surface.md`](references/public-surface.md) | a public surface that lets callers assemble an invalid design or sequence: an API, CLI, test runner, macro set, generator, workflow, or several public lanes for one intent |
-| [`references/unit-cohesion.md`](references/unit-cohesion.md) | a boundary between units of delivery: one whole split by aspect, independent wholes fused under one name, or a shared capability placed under its first caller |
-| [`references/enforcement.md`](references/enforcement.md) | the work product is enforcement (a hook, lint, guard, schema rule, skill or agent-behavior rule), or a guard fired and someone wants to weaken it |
-| [`references/one-fact-sweep.md`](references/one-fact-sweep.md) | a sweep rather than one located bad state: where can facts drift, which facts have two owners, where can construction replace checks across a target |
-| [`references/similar-classes.md`](references/similar-classes.md) | the original class is closed and the user asks where else the same shape can happen |
-| [`references/pressure-test.md`](references/pressure-test.md) | a plan, design, architecture, API or state machine before building ('pressure test this', 'poke holes in this', 'what are the edge cases', 'will this hold up'), including mid-step interruption and 100x growth checks |
+- Load [`references/data-shape.md`](references/data-shape.md) when the bad state is a local data shape or a type that carves or loosens its source: a struct, union, enum, field cluster, outcome type, optional field, `Pick`/`Omit`, cast.
+- Load [`references/public-surface.md`](references/public-surface.md) when the bad state is a public surface that lets callers assemble an invalid design or sequence: an API, CLI, test runner, macro set, generator, workflow, or several public lanes for one intent.
+- Load [`references/unit-cohesion.md`](references/unit-cohesion.md) when the bad state is a boundary between units of delivery: one whole split by aspect, independent wholes fused under one name, or a shared capability placed under its first caller.
+- Load [`references/enforcement.md`](references/enforcement.md) when the work product is enforcement (a hook, lint, guard, schema rule, skill or agent-behavior rule), or a guard fired and someone wants to weaken it.
+- Load [`references/one-fact-sweep.md`](references/one-fact-sweep.md) for a sweep rather than one located bad state: where can facts drift, which facts have two owners, where can construction replace checks across a target.
+- Load [`references/similar-classes.md`](references/similar-classes.md) when the original class is closed and the user asks where else the same shape can happen.
+- Load [`references/pressure-test.md`](references/pressure-test.md) for a plan, design, architecture, API or state machine before building ('pressure test this', 'poke holes in this', 'what are the edge cases', 'will this hold up'), including mid-step interruption and 100x growth checks.
 
 ## Never
 
@@ -409,10 +402,9 @@ than one when the bad state spans them. Do not hand the user a menu of these.
 - Add a guard, fallback, retry, lint, comment or doc and call it prevention
   while the old write path exists; keep the old lane beside the corrected one.
 - Add a limit, budget, counter, assertion or alarm to live code that fires if
-  the bad state comes back. It presumes the class is still open, and when it
-  fires it blocks real work. Once the shape makes the state unwritable, the
-  proof is a static check that runs before the code lands; at run
-  time the code only records facts, and nothing fails or blocks on them.
+  the bad state comes back. Once the shape makes the state unwritable, the
+  proof is a static check that runs before the code lands; at run time the
+  code only records facts, and nothing fails or blocks on them.
 - List patch-versus-root options when one option leaves the bad state writable.
 - Call a check, judge or mechanism real and stop there. A real need still
   needs an owner for its code: before keeping custom code, check existing
@@ -437,36 +429,7 @@ than one when the bad state spans them. Do not hand the user a menu of these.
   or report a separate class per bug when the bugs come from one family. List
   the family's steps instead (step 7).
 
-## Report facts
+## Report
 
-<what-to-do>
-Lead with one bold sentence answering the question, then give one short block
-per distinct class covering:
+Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Lead with one sentence answering the question, then one block per class: what happens today and the writer that causes it, the class, the earliest owner and each change that makes the bad state unwritable (never a limit, counter or runtime assertion), and the proof, or what is still unproved. For a family, say only what differs per member, the shared owner of every other step, and the one test over every member.
 
-- what happens today (with the decisive measurement or value) and the writer
-  creating the bad state (path and symbol);
-- the class sentence from step 4;
-- the earliest owner, each structural change (with every bypass removed), and
-  what makes the bad state unwritable statically (never a limit, budget,
-  counter, or runtime assertion);
-- the verification proof (command, exit code, and evidence the old writer is
-  gone, or what remains open and missing proof).
-
-When step 7 found a family, summarize only what differs per member (declared as
-data), the shared owner taking every other step, and the single test over every
-member. Add a class block only for a step that needs its own writer or proof;
-never list each member's copy of a shared step. Add a small code shape only
-when it clarifies the bad or fixed shape.
-</what-to-do>
-
-<supporting-info>
-Example:
-
-**Replays send notifications twice, and server code builds client pieces.**
-
-**1. Replays send duplicate notifications**
-Replaying an order's history re-sends its "shipped" notification because the rebuild emits through the public notifier keyed by a newly allocated handle (internal reconstruction can publish external events under temporary identities). Keep replay side effects private and key published events by the order's stable id. The notifier now accepts only the stable-id key type; passing a temporary handle fails the type check.
-
-**2. Server construction needs client presentation**
-Server code passes no-op presentation stand-ins to build a player because the server aggregate's constructor requires presentation adapters (an authoritative server aggregate depends on client-only presentation). Split shared presence from server behavior and client presentation, remove presentation from the server constructor, and delete the stand-ins. The server package cannot import the presentation package, enforced by a static import check; the server compiles against its own interface.
-</supporting-info>

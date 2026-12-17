@@ -1,10 +1,5 @@
 # Unit cohesion: exactly one whole per unit
 
-Load this when the bad state is a boundary between units of delivery: one
-whole split across sibling units, independent wholes fused under one name, a
-proposed unit whose name is an existing unit's name plus an aspect, or a shared
-capability placed under its first caller.
-
 A unit of delivery is anything a consumer adopts as one thing: one install
 call, one API client, one command, one schema, one manifest entry, one change.
 Cohesion means it contains exactly one whole: everything that cannot exist
@@ -25,9 +20,8 @@ without the rest, and nothing that can.
   Name the invariant form, move the mechanism to the shared boundary, leave the
   caller's choice with the caller, and remove the upward dependency.
 
-The aspect split is the common agent failure: the second aspect arrives later,
-extending the existing unit feels like scope creep, and a sibling gets minted.
-The sibling's name confesses it: the existing name plus an aspect qualifier.
+Watch for the aspect split when a second aspect arrives later: the sibling's
+name is the existing name plus an aspect qualifier.
 
 ## The name test: run it first
 
@@ -72,7 +66,6 @@ solve size with internal helpers behind one public unit.
 3. For each group of more than one: aspects → aspect split, with the fold (one
    merged name, what dedupes, which callers collapse to one call).
 4. For each single unit: independent wholes inside → grab bag, with the split.
-5. At write time, run the name test before the code exists.
 
 Report each whole in the main answer's blocks, one fact per bullet: what
 breaks today and what the fold or split lets the consumer do; the whole the
@@ -81,8 +74,7 @@ aspect split, grab bag or false seam) with the existence test both ways; the
 consumer's calls today against the one it should need; and the merged or
 extracted unit, naming any platform boundary that forces a split.
 
-Do not pendulum: two units that are each meaningful alone stay separate.
-Cohesion is exactly one whole per unit, not fewer units.
+Keep two units that are each meaningful alone separate.
 
 ## Example
 

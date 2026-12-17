@@ -10,20 +10,13 @@ metadata:
 
 # Dependency trace
 
-Dependency trace is the leading word for finding the complete correctness road
-from foundational contracts to higher behavior.
-
 <what-to-do>
-Enter dependency-trace mode when the user asks for dependency order,
-foundations, the correct road, a lowest-to-highest flow, what a feature uses,
-or what its dependencies use. Run the scope gate before searching the
-repository or naming an issue.
+Run the scope gate before searching the repository or naming an issue.
 </what-to-do>
 
 <supporting-info>
-Ordinary planning asks what can be built first. Dependency trace first closes
-the complete capability surface, then asks what must exist for that surface to
-be correct. Those are different orders.
+Close the complete capability surface first, then ask what must exist for it
+to be correct, not what can be built first.
 </supporting-info>
 
 ## Procedure
@@ -31,11 +24,11 @@ be correct. Those are different orders.
 <what-to-do>
 ### 1. Clarify and lock scope
 
-Read the preceding conversation before choosing the target. Preserve the
-user's quantifiers and constraints. “Every,” “all,” “full,” “complete,”
-“proper,” and “system-wide” establish capability-complete scope. A request for
-“what next” inherits the established scope; it does not narrow it to the
-nearest issue or first runnable path.
+Read the preceding conversation before choosing the target. Keep the user's
+quantifiers and constraints: “every,” “all,” “full,” “complete,” “proper,” and
+“system-wide” mean capability-complete scope. “What next” inherits the
+established scope and never narrows it to the nearest issue or first runnable
+path.
 
 When the conversation leaves the scope open and the choice would change the
 graph, ask one focused clarification before tracing. Use the host's native
@@ -60,24 +53,13 @@ exploration begins.
 </what-to-do>
 
 <supporting-info>
-The skill failed when “make every ability possible” became “make one key press
-activate one ability.” Scope is a graph boundary, not a descriptive preface.
+Scope is a graph boundary, not a descriptive preface.
 </supporting-info>
 
 <what-to-do>
 ### 2. Freeze the objective inside that scope
 
-Begin with this header:
-
-```text
-Mode: dependency trace
-Scope: {capability-complete or bounded slice}
-Goal: {user's requested outcome}
-Target surface: {the complete capability surface in that scope}
-Invariant: {what must never be false when it is complete}
-Deliverable: {dependency graph and topological order}
-Work state: analysis only
-```
+State the scope, the user's requested outcome, the complete target surface in that scope, and the invariant that must never be false once it is complete. The work is analysis only.
 
 Completion criterion: the target surface is broad enough to match the locked
 scope, and no issue, task, or implementation path has been selected as the
@@ -214,11 +196,7 @@ listed as incidental sequencing, or rejected as a false foundation.
 <what-to-do>
 ### 8. Stop at the analysis boundary
 
-Report the scope, coverage, both diagrams, edge proofs, build order, false
-foundations, incidental sequencing, and unresolved branches. A dependency
-trace ends at analysis. If implementation is explicitly requested in the same
-instruction, report the completed trace first and keep implementation as a
-separate phase.
+A dependency trace ends at analysis. If implementation is explicitly requested in the same instruction, report the completed trace first and keep implementation as a separate phase.
 
 Completion criterion: the final line states whether analysis is complete and
 whether implementation started.
@@ -227,10 +205,10 @@ whether implementation started.
 ## Ordering guardrails
 
 <what-to-do>
-Use correctness as the ordering criterion. Preserve capability-complete scope
-when that is what the user requested. Cost, existing wiring, issue size,
-shortest path, first playable result, MVP, and fastest implementation do not
-break ties unless the user explicitly requests that optimization.
+Order by correctness. Keep capability-complete scope when the user asked for
+it. Cost, existing wiring, issue size, shortest path, first playable result,
+MVP and fastest implementation break no ties unless the user asks for that
+optimization.
 
 Call a semantic edge a dependency only when the upstream concept is actually
 used. Call a build edge a dependency only when its absence makes a downstream

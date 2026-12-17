@@ -58,7 +58,6 @@ The result is one evidence-backed decision, not a catalog of options.
 Treat each of these as owned by something other than new custom code until the
 search shows otherwise. A diff or plan that contains one triggers this skill.
 
-Each item: Area, then Capabilities.
 - **Data in and out**: parsing, decoding, serialization, schema validation, configuration loading.
 - **Network**: HTTP clients and servers, retries and backoff, rate limiting, timeouts, connection pooling.
 - **Events**: streaming, pub/sub, database notifications (such as LISTEN/NOTIFY), server-sent events, websockets, push notifications.
@@ -121,10 +120,14 @@ Each item: Area, then Capabilities.
    depends on facts that change. Mark a fact `unknown after checking` when the
    evidence is unavailable.
 
-5. **Map coverage and burden.** One row per requirement:
+5. **Map coverage and burden.** For each requirement, write down:
 
-   | Need | Owner | Covered by | Custom remainder | Burden or risk | Evidence |
-   | --- | --- | --- | --- | --- | --- |
+   - the need itself;
+   - the owner that would hold it;
+   - what that owner covers;
+   - the custom remainder left to write;
+   - the burden or risk it brings;
+   - the evidence for each of those.
 
    Apply hard gates first: correctness and fit, security and privacy, licence
    and compliance. Then weigh reliability, performance, total cost of
@@ -177,7 +180,7 @@ code carries a solved capability that another owner should carry.
    language and platform capabilities. Name each source checked, and say so
    when a manifest is absent.
 
-3. **Partition the surface** into standard capabilities (the table above) and
+3. **Partition the surface** into standard capabilities (the list above) and
    project-owned behavior: domain policy, orchestration, integration glue, and
    adapters an external contract requires. Each changed custom block is one
    entry: the need, the current code, the existing project owner, the platform

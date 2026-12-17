@@ -2,28 +2,19 @@
 
 Contents: 1 Name the intent · 2 Strip the example's vocabulary · 3 Block the whole class · 4 Run the letter check · 5 Do not pendulum · Example · Before weakening a guard
 
-Load this when the work product is enforcement itself (a hook, lint, guard,
-schema rule, type restriction, skill, rulebook or agent-behavior rule), when
-someone asks to "stop agents from X", or when a guard fired and someone wants
-to weaken, exempt or disable it.
-
-The protocol makes a bad code state unwritable. Enforcement aims one level up:
-it makes a banned behavior unreachable, by blocking the intent the behavior
-serves rather than the one spelling that was seen. Nobody can list every wrong
-move one token at a time; the next agent always finds the next route. Block the
-intent once and every route to it closes together.
+Enforcement makes a banned behavior unreachable: block the intent the behavior
+serves, not the one spelling that was seen, so every route to it closes
+together.
 
 ## 1. Name the intent, not the token
 
 State what the caller or agent is trying to get away with, at the highest
 level that is still true. The token is one symptom.
 
-| Door you saw | Intent to block |
-| --- | --- |
-| `any`, an escape cast, an ignore directive | making the type lie so the compiler stops checking |
-| a phrase such as "out of scope" | deflecting a correctness issue on a non-correctness ground |
-| one unwrapped call inside a supervising loop | the lifeline sharing a fate with the work it supervises |
-| a screen-, lifecycle- or feature-named helper | the first consumer owning a capability shared by others |
+- Behind `any`, an escape cast or an ignore directive, the intent to block is making the type lie so the compiler stops checking.
+- Behind a phrase such as "out of scope", the intent to block is deflecting a correctness issue on a non-correctness ground.
+- Behind one unwrapped call inside a supervising loop, the intent to block is the lifeline sharing a fate with the work it supervises.
+- Behind a screen-, lifecycle- or feature-named helper, the intent to block is the first consumer owning a capability shared by others.
 
 These are examples, not a token list. Search for other spellings, routes,
 names and mechanisms that serve the same intent.
@@ -57,17 +48,15 @@ Before shipping, write out, in sentences: the incident's words; the rule with
 those words removed; each word added back and the proof that the whole class
 needs it; and the routes still open, or that none remain at this layer. If the
 rule blocks the token while the intent is reachable another way, it is a patch:
-widen it, or say exactly which lower layer must own the rest. A guard that
-quietly blocks one door reads as "covered" when it is not.
+widen it, or say exactly which lower layer must own the rest.
 
 ## 5. Do not pendulum
 
-Precision is part of correctness. A rule so broad it blocks a legitimate use (a
-declared `any` at a real wire boundary, a `# type: ignore` with its stated
-reason) enforces a token ("never `any`") instead of the intent ("do not lie").
-Leave the honest, declared, boundary-justified use reachable with its reason
-or domain type; over-blocking trains people to disable the guard, which reopens
-every door.
+A rule so broad it blocks a legitimate use (a declared `any` at a real wire
+boundary, a `# type: ignore` with its stated reason) enforces a token ("never
+`any`") instead of the intent ("do not lie"). Leave the honest, declared,
+boundary-justified use reachable with its reason or domain type;
+over-blocking trains people to disable the guard.
 
 ## Example
 

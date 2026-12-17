@@ -1,11 +1,5 @@
 # Similar classes: where else the same shape can happen
 
-Load this only after the original class is closed, with its stripped class
-sentence, its rule, its owner, its before-it-runs barrier and its proof, or
-when the user asks where else the same bug can happen. If any of those is
-missing, or the original bad state can still be written, return to the
-protocol first: this is not a way to climb one more level on the same bug.
-
 ## Protocol
 
 1. **Freeze the original class.** Restate its stripped sentence and say what
@@ -32,10 +26,7 @@ protocol first: this is not a way to climb one more level on the same bug.
 
 ## Report
 
-In full sentences, after restating the original class, its rule, its owner
-and its barrier: what belongs to the original class and what does not, then
-each candidate with its verdict, the evidence (the file, surface or proof, or
-why the rule does not apply), and the next step.
+Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Restate the original class, its rule, owner and barrier, then say what belongs to the class and what does not, with the evidence for each candidate and the next step.
 
 ## Never
 
