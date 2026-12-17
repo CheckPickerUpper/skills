@@ -31,7 +31,7 @@ The skill has three moves. A census leads into design; a review of one diff stan
 
 2. Read the code for the buried facts no search shows: runs of branches keyed by a literal, branches whose bodies differ only in a constant, two functions that differ only in a name, and a shared append-list (registry, module list, schema list, chained command) that every change edits.
 3. Group the leads by what they mean, in domain words: "calls that pause the thread", "retry libraries", not the rule or file that holds them. A meaning found at two sites already has two owners; name both sites in its group: one of them must become the owner and the other read from it.
-4. Decide each group: it moves into a table, it already is the shared table, or it stays code because its variation has no real form (see the counter-test below). Write one line per group in the issue body or the task's decision log: its meaning, its sites and the decision, with the reason for code that stays code.
+4. Decide each group: it moves into a table, it already is the shared table, or it stays code because its variation has no real form (see the counter-test below).
 
 The census is done when every lead belongs to a group and every group has a decision.
 
@@ -50,12 +50,14 @@ Design is done when every group moving into a table names its key, storage, read
 
 ## Review of one diff
 
-1. Run the three census searches over the lines the diff adds: pipe `git diff -U0 <base> -- <paths> | rg '^\+'` into each search in place of `<paths>`.
+1. Run the three census searches over the files the diff changes, `$(git diff --name-only <base>)` in place of `<paths>`, and keep the matches on lines the diff adds.
 2. For each lead, and for each new case the diff handles, ask: **can the next case be added as a row with no edit to logic?**
-   - Yes: the change is declarative; report it clean.
-   - No, and a table for this meaning exists: the diff wrote a second owner around it. The finding is to add the case to that table.
-   - No, and no table exists: the finding names the table the fact belongs in, its key and its completeness check.
-3. A lead stays in the logic only when the counter-test holds; quote its one-line reason in the review.
+   - Yes: nothing to change.
+   - No, and a table for this meaning exists: add the case to that table.
+   - No, and no table exists: design the table as above.
+3. A lead stays in the logic only when the counter-test holds.
+
+Report in the reply layout the user's instructions set.
 </what-to-do>
 
 <supporting-info>
