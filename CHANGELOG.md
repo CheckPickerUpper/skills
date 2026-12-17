@@ -1,5 +1,17 @@
 # checkpickerupper-skills
 
+## 4.3.1
+
+### Patch Changes
+
+- [`8586916`](https://github.com/CheckPickerUpper/skills/commit/858691682f7b4d53840481bc11e69584687d0808) **`correct-by-construction`** and **`ruthless-bottleneck-destroyer`** descriptions fit the 1,024-character limit.
+
+  Both descriptions ran past the limit clients enforce, so a client could cut off the triggers at the end. Each now keeps the same triggers in fewer words, and each `correct-by-construction` reference file opens with a list of its sections.
+
+- [`ecbaaa3`](https://github.com/CheckPickerUpper/skills/commit/ecbaaa3f33ec7138a418574a744760b024057b43) **`antimatter-code-quality-review`** and **`compose-goal`** load in one read.
+
+  The review's construction, generalization and performance lenses, and the goal composer's drafting rules, now sit in each skill's `SKILL.md` instead of separate reference files, so an agent that loads the skill has every rule it applies without opening another file.
+
 ## 4.3.0
 
 ### Minor Changes
