@@ -31,7 +31,7 @@ The report is short, ranked, and entirely load-bearing. A review incapable of re
 
 The review surface is the diff against a fixed point. If the user supplied a commit, branch, tag, PR, or range, use that. Otherwise infer the canonical base from the checked-out branch or remote default branch, state the fixed point, and continue. Search outside the diff for implementations of capabilities the change introduces or materially changes, and inspect relevant definitions and callers. Widen further only to establish a finding's blast radius. State the comparison paths and each widening; keep unrelated untouched code outside the review.
 
-Use the repository's available search, file-reading, and version-control tools. Load the applicable coding rules in Phase 0. The Tests and checks dimension summarizes the procedure in `ruthless-bottleneck-destroyer` for proving and speeding up checks. Review and propose changes. Get authorization before implementing them.
+Load the applicable coding rules in Phase 0. The Tests and checks dimension summarizes the procedure in `ruthless-bottleneck-destroyer` for proving and speeding up checks. Review and propose changes. Get authorization before implementing them.
 
 ## Excluded
 
