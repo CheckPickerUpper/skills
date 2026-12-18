@@ -27,11 +27,12 @@ Walk every category. For each hit, record the fact, its source, every saved
 copy, and every generator or check that exists to keep a copy equal to the
 source.
 
-1. **Copy plus guard.** A saved file rebuilt from a source (a guide listing
-   lint rules, generated decoders, folder lists, recorded versions, a copied
-   size limit) with a generator, a push check or a CI step that fails when the
-   file is out of date. Each layer was added to fix the last one's symptom.
-   The finding is the copy, its generator and its check together.
+1. **Copy plus guard.** A committed file that a command can rebuild from other
+   files in the repository, plus whatever fails when it falls behind. List
+   every command that writes a committed file, then every check, hook or CI
+   step that compares a file with a fresh rebuild or with the facts it was
+   built from. Each pair is a finding: the copy, its generator and its check
+   together.
 2. **Check versus enforcer.** Pair every pre-flight check (`--check`, lint,
    dry run, status command) with the gate that actually refuses (publish,
    deploy, install). List the gate's refusal causes and match each to a
