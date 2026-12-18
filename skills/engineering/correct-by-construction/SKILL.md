@@ -10,8 +10,9 @@ metadata:
 
 Fix a bug by making its state unwritable, owned by the earliest place that
 knows the rule, with every other route to the state removed; never with a
-check beside it. One fact has one owner; derive every other copy from it or
-delete it.
+check beside it. One fact has one owner; every reader reads it or computes
+from it when it reads. A saved copy no outside tool reads from disk is
+deleted with its generator and its sync check.
 
 "By construction" means the next caller receives a valid value, contract or
 route without relying on memory, a final defensive check or a workaround. For a
@@ -372,7 +373,7 @@ than one when the bad state spans them. Do not hand the user a menu of these.
 - Load [`references/public-surface.md`](references/public-surface.md) when the bad state is a public surface that lets callers assemble an invalid design or sequence: an API, CLI, test runner, macro set, generator, workflow, or several public lanes for one intent.
 - Load [`references/unit-cohesion.md`](references/unit-cohesion.md) when the bad state is a boundary between units of delivery: one whole split by aspect, independent wholes fused under one name, or a shared capability placed under its first caller.
 - Load [`references/enforcement.md`](references/enforcement.md) when the work product is enforcement (a hook, lint, guard, schema rule, skill or agent-behavior rule), or a guard fired and someone wants to weaken it.
-- Load [`references/one-fact-sweep.md`](references/one-fact-sweep.md) for a sweep rather than one located bad state: where can facts drift, which facts have two owners, where can construction replace checks across a target.
+- Load [`references/one-fact-sweep.md`](references/one-fact-sweep.md) for a sweep rather than one located bad state, and before adding a generator, sync step or check that keeps a saved copy equal to its source: where facts are stored twice, which copies only a generator and its check keep current, where construction can replace checks across a target.
 - Load [`references/similar-classes.md`](references/similar-classes.md) when the original class is closed and the user asks where else the same shape can happen.
 - Load [`references/pressure-test.md`](references/pressure-test.md) for a plan, design, architecture, API or state machine before building ('pressure test this', 'poke holes in this', 'what are the edge cases', 'will this hold up'), including mid-step interruption and 100x growth checks.
 
