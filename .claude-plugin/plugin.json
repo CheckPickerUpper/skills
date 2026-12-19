@@ -1,6 +1,6 @@
 {
   "name": "checkpickerupper-skills",
-  "version": "4.3.1",
+  "version": "5.0.0",
   "skills": [
     "./skills/engineering/antimatter-code-quality-review",
     "./skills/engineering/antimatter-codebase-structure-review",

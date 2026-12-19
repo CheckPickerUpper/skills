@@ -1,5 +1,41 @@
 # checkpickerupper-skills
 
+## 5.0.0
+
+### Major Changes
+
+- [`b5d2c8e`](https://github.com/CheckPickerUpper/skills/commit/b5d2c8e7f82126f469b559f4ffef4a5bc09234ce) **`facts-as-data`** finds its leads with three ripgrep searches instead of its `buried_facts.py` script.
+
+  The census runs three searches the skill writes out: names joined in a regex alternation, comparisons against literals joined by `||` or `or`, and literal lists of names. Runs of branches keyed by a literal are now read by hand with the other shapes no search shows. It reports its groups and decisions in the user's own reply layout instead of a census file.
+
+  - Upgrade: calls to `scripts/buried_facts.py`, including `--record` and `--since`, stop working. Use the searches in the skill.
+
+- [`a5e2e11`](https://github.com/CheckPickerUpper/skills/commit/a5e2e1119e7764cf249e09c066d953229710b6de) **`correct-by-construction`** deletes a saved copy of a fact, together with the generator and check that kept it current, instead of recommending them.
+
+  When a fact is stored twice, the one-fact sweep used to offer generating the copy, or keeping both with a check that fails when they disagree. Agents took those rungs, so each drift fix left a saved file, a generator and a push check that cost time on every change and blocked unrelated work. The sweep now treats the copy, its generator and its check as one finding and deletes all three. Readers read the source, or compute from it when they read.
+
+  - A saved copy stays only when a tool outside the repository reads that file from disk. The build writes it, and nothing compares it with its source.
+  - A new first category, copy plus guard, finds saved files kept current by a generator and a check.
+  - The report names what the change deletes, not a check that compares copies.
+
+  Upgrade: a sweep that used to propose a reconciling check now lists that check for deletion along with its copy.
+
+### Patch Changes
+
+- [`dec8251`](https://github.com/CheckPickerUpper/skills/commit/dec82515126aec12784ed8b4bee67568d2ffb22b) **`antimatter-code-quality-review`** drops a line telling the reviewer to use its own search and file tools; the review does the same as before.
+
+- [`80834bc`](https://github.com/CheckPickerUpper/skills/commit/80834bc390c1cdbe6488d806e315f06095097d24) **`antimatter-codebase-structure-review`**, **`ruthless-bottleneck-destroyer`** and **`dependency-trace`** report in the user's own reply layout.
+
+  Each skill used to set its own report form: labelled fields, verdict words and fixed lists. Each now says which facts its report covers and leaves the layout to the reply rules the user's instructions set.
+
+- [`b5d2c8e`](https://github.com/CheckPickerUpper/skills/commit/b5d2c8e7f82126f469b559f4ffef4a5bc09234ce) **`issues-to-outcomes`**, **`to-issues-clearly`**, **`audit-issues`**, **`settle-blockers`** and **`close-issues`** stop restating what their scripts print.
+
+  Each skill says when to run its script and what to do with the findings, and leaves the list of what the script checks to the script's own output.
+
+- [`26a900c`](https://github.com/CheckPickerUpper/skills/commit/26a900ca25e06b24870c767abac4cd6c924f0120) **`anti-ai-slop-writing`**, **`ruthless-bottleneck-destroyer`**, **`antimatter-code-quality-review`**, **`correct-by-construction`** and the other published skills read as plain lists, with filler cut.
+
+  Tables became bulleted lists whose items say what each column said, so an agent reads one sentence per rule instead of decoding columns. Rules padded with restatement were rewritten shorter, keeping every fact, link and example. Each skill does what it did before.
+
 ## 4.3.1
 
 ### Patch Changes
