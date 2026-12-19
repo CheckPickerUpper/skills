@@ -109,6 +109,7 @@ ornamental uses; a precise technical term keeps its meaning and spelling.
 - **Summary endings**: don't write In summary, In conclusion, Overall, Ultimately, To sum up; a Conclusion or Key takeaways section; or a closing line restating the paragraph. End on the last fact.
 - **Filler words**: don't use "already" and "nobody" as filler. State the fact without them.
 - **Disconnected short sentences**: don't write a paragraph of subject-verb-object statements that could be shuffled without changing the argument ("I did X. I added Y. I built Z."), a bullet list with its bullets removed, or prose left choppy by cutting filler sentence by sentence. Rewrite the paragraph around how the ideas relate. Use cause, condition, contrast or continuation where that relation is true, joining closely related clauses. Let sentence length follow those relationships; adding transition words or alternating sentence lengths is not a repair.
+- **Verbless noun-list fragment**: don't drop a bare comma-separated noun list as its own sentence for cadence ("kache, sccache, Hakari, crate splitting."). Fold it into a sentence with a subject and verb.
 - **Third person for yourself**: don't write "a human" or "humans" for the writer's own actions in first-person text. Write "I" for the writer, and "you" only for what the reader experiences.
 - **False witness**: don't write "You saw that..." to someone who was not there. State the fact.
 - **Recruiter phrasing**: don't write "I bring strong X on day one", "Would love to connect", or "I'd love to talk about the role" inside a cover letter or form answer. Say what you built. A closing line belongs to an email.
@@ -129,7 +130,8 @@ elevate, bolster, poised, reshaping, revolutionize, unleash, unveil,
 illuminate, resonate, weave, grapple, exemplify, transcend, kaleidoscope,
 beacon, testament, profound, poignant, unwavering, additionally, align with,
 deep dive, enduring, enhance, garner, highlight (verb), valuable, prioritize,
-quietly, steady, universally, dependable, echoed, clearer, practical,
+quietly, steady, universally, dependable, echoed, clearer, practical, vital,
+occurrence, impact (when vague; name the actual effect),
 "this matters", key (as filler), challenge (as filler).
 
 Never, in any text: record, records, ledger, ledgers. Write the plain name of what
