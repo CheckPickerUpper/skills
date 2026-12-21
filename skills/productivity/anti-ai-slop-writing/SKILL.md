@@ -1,6 +1,6 @@
 ---
 name: anti-ai-slop-writing
-description: "Load before every reply to the owner, without being asked, and whenever writing or editing prose for people to read: website and landing-page copy, articles, blog posts, documents, READMEs, emails, replies, comments, docstrings, reviews, release notes, cover letters, bios, and any rewrite or edit of existing text. Bans every sign of AI writing, including answering a different question, windup openers, padded lists of three, puffed-up significance, promotional tone, corporate verbs such as owning or spearheading, 'not X but Y', privatives, abstraction laundering, AI vocabulary, em dashes, trailing -ing clauses, signpost transitions, choppy disconnected sentences, chatbot talk, notes to the writer, placeholders and summary endings."
+description: "Load before every reply, without being asked, and whenever writing or editing prose for people to read: website and landing-page copy, articles, blog posts, documents, READMEs, emails, replies, comments, docstrings, reviews, release notes, cover letters, bios, and any rewrite or edit of existing text. Bans every sign of AI writing, including answering a different question, windup openers, padded lists of three, puffed-up significance, promotional tone, corporate verbs such as owning or spearheading, 'not X but Y', privatives, abstraction laundering, AI vocabulary, em dashes, trailing -ing clauses, signpost transitions, choppy disconnected sentences, chatbot talk, notes to the writer, placeholders and summary endings."
 short_description: "Write prose with none of the signs of AI writing."
 allow_implicit_invocation: true
 metadata:
@@ -19,17 +19,71 @@ Write **specific facts in exact words.** Every sign below puts a vague, safe cla
 2. **Draft** one developing thought per paragraph. Start with its point, then
    show how the evidence supports it or what follows from it. Use the field's
    standard terms and the real names. Let sentence length follow the
-   reasoning; never force short sentences for "punchy" or "concise".
+   reasoning; never force short sentences for "punchy" or "concise". This
+   paragraph style applies to prose documents (articles, docs, READMEs,
+   emails); short chat replies follow the user's reply layout with concise
+   1-sentence bullets instead of prose paragraphs.
 3. **Sweep the draft** against every list below, sign by sign, and rewrite
-   each hit. Swapping a banned phrase for its neighbour in the same row is
-   still a hit. Check every closing sentence, pull quote and callout against
-   the delete test in "Abstraction laundering".
+   each hit. When a prose linter such as Vale is configured for the project,
+   run it on prose files (`.md`, `.mdx`, articles, docs, READMEs) to catch
+   exact banned words, em dashes, filler phrases, and verbless comma-list
+   fragments; skip it on ordinary chat replies. Swapping a banned phrase for
+   its neighbour in the same row is still a hit. Check every closing sentence,
+   pull quote and callout against the delete test in "Abstraction laundering".
 4. **Done** when a full sweep finds nothing. When editing someone else's text,
    the same sweep applies to every sentence you touch, and the change note
    follows the "Edit notes" list.
 
 Quotes and code keep their own wording. Vocabulary warnings concern vague or
 ornamental uses; a precise technical term keeps its meaning and spelling.
+
+## Editing someone's own voice
+
+When an agent rewrites a person's draft into smooth, number-packed prose, AI
+detectors flag it heavily (for example, 89% AI vs 7% AI on a human rewrite of
+the same facts). Follow these rules whenever editing someone else's voice:
+
+- **Keep the writer's own words and qualifiers.** Never paraphrase dictated or
+  drafted prose into smoothed thesis statements (`"haven't formally benchmarked
+  this, but I feel as though..."` keeps its qualifier; `"cheeky little quirk"`
+  stays `"cheeky little quirk"`). Fix only typos or the exact flagged word.
+- **No spec-sheet parenthetical dumps or number spam.** Don't stuff filenames,
+  line counts, crate lists, or a pile of benchmarks inside nested parentheses
+  of a 70-word sentence. Use plain English and keep only the few numbers that
+  prove the point (five minutes, a 46 GB cache, more RAM than free, instead of
+  14 separate file, line, and module counts). Use code in prose only where it
+  concretely shows the idea.
+- **End an example with its point, not a summary.** Say what the story meant
+  for the writer (`"None of that made the app better. It was all work to keep
+  the Rust build tolerable."`). Never end on `"Here is what that looks like in
+  a real codebase"` windups or balanced summary closers.
+- **Vary sentence shape naturally.** Don't rewrite every sentence into a
+  20–30 word line pivoted on one comma (`while`, `so`, `which`, `but`).
+
+Before (89% AI):
+
+> Here is what that looks like in a real codebase. In a desktop dictation app
+> whose Rust workspace had grown to 21 crates, moving a single 21-line ID type
+> (`TranscriptionJobId`, renamed to `DictationId`) out of `dictation-worker` so
+> callers could share it without pulling the worker's dependency graph meant
+> creating a new dependency-free `dictation-id` crate and touching 24 files
+> (`Cargo.toml`, `Cargo.lock`, three crate manifests, and callers across the
+> workspace). Renaming the ID type was the only domain change; the new crate
+> existed only to keep the dependency graph acyclic and keep compile times
+> down.
+
+After (7% AI):
+
+> This rears its ugly head in many ways. A personal project I've been working
+> on is a desktop dictation app, currently just for me and some friends,
+> potentially for others. The workspace had grown to about 21 crates. Because
+> of this, moving a single 21-line ID type ended up meaning I had to create a
+> new dependency-free dictation crate. Further, a week later, unifying
+> dependency feature flags across those 21 crates with Hakari touched 28
+> files across every crate and a generated `workspace-hack` crate to boot. So
+> zero domain changes cost me all that, solely to keep Cargo from compiling the
+> same dependencies multiple times. None of that made the app better. It was
+> all work to keep the Rust build tolerable.
 
 ## Answering
 
@@ -108,7 +162,7 @@ ornamental uses; a precise technical term keeps its meaning and spelling.
 - **Detached qualifications**: don't drop a status, privacy detail or limitation between related sentences as an afterthought, or write "it's worth noting". Put a needed qualification in the clause it qualifies, using parentheses for a secondary detail. Give it a separate sentence when it changes what the reader can conclude or do.
 - **Summary endings**: don't write In summary, In conclusion, Overall, Ultimately, To sum up; a Conclusion or Key takeaways section; or a closing line restating the paragraph. End on the last fact.
 - **Filler words**: don't use "already" and "nobody" as filler. State the fact without them.
-- **Disconnected short sentences**: don't write a paragraph of subject-verb-object statements that could be shuffled without changing the argument ("I did X. I added Y. I built Z."), a bullet list with its bullets removed, or prose left choppy by cutting filler sentence by sentence. Rewrite the paragraph around how the ideas relate. Use cause, condition, contrast or continuation where that relation is true, joining closely related clauses. Let sentence length follow those relationships; adding transition words or alternating sentence lengths is not a repair.
+- **Disconnected short sentences**: in prose documents (articles, docs, READMEs, emails), don't write a paragraph of subject-verb-object statements that could be shuffled without changing the argument ("I did X. I added Y. I built Z."), a bullet list with its bullets removed, or prose left choppy by cutting filler sentence by sentence. Rewrite the paragraph around how the ideas relate. Use cause, condition, contrast or continuation where that relation is true, joining closely related clauses. Let sentence length follow those relationships; adding transition words or alternating sentence lengths is not a repair. Short chat replies are exempt and use scannable 1-sentence bullets instead of prose paragraphs.
 - **Verbless noun-list fragment**: don't drop a bare comma-separated noun list as its own sentence for cadence ("kache, sccache, Hakari, crate splitting."). Fold it into a sentence with a subject and verb.
 - **Third person for yourself**: don't write "a human" or "humans" for the writer's own actions in first-person text. Write "I" for the writer, and "you" only for what the reader experiences.
 - **False witness**: don't write "You saw that..." to someone who was not there. State the fact.
@@ -154,7 +208,7 @@ thereof, whereby, therein, conversely.
 - **Template headings**: don't give most headings one shape ("Topic: Sub-slogan"), or put a `---` rule before every heading. Write headings that name their section's subject plainly.
 - **"X and Y" headings**: don't write Awards and recognition, Challenges and legacy, or History and background. Give each heading one subject; fold recognition into the history it belongs to.
 - **Bold scattered in prose**: don't bold several "key terms" in one paragraph. Use at most one bold phrase per paragraph, for a term being defined.
-- **Inline-header lists**: don't write `- **Location:** central` or `1. Historical Context:`. Write bullets that are plain sentences, or prose.
+- **Inline-header lists**: don't write `- **Location:** central` or `1. Historical Context:` in prose documents (articles, docs, READMEs, emails). Write bullets that are plain sentences, or prose. Short chat replies following a user's structured reply layout are exempt when they use short labelled lines for visual hierarchy.
 - **Emoji as formatting**: don't put emoji before headings or bullets, or sign off with something like "Happy editing! 🚀". Use none.
 - **Walls of text**: don't bury lists, steps, options or comparisons in a paragraph. Put lists and steps in bullets and comparisons in a table. Reasoning stays in prose.
 - **Sectioned replies**: don't split a short reply or comment into titled sections. Write plain paragraphs, with headings only in documents long enough to navigate.

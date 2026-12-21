@@ -31,8 +31,10 @@ verified, options it set aside, vocabulary it picked up. The list below gives
 examples, not the limit.
 
 **Keep a reference when the reader needs to open it.** Put references on one
-final Refs line. The sentences above it explain what happened and what the
-reader can do.
+final Refs line. Include only paths, IDs, links, or commits the reader needs to
+open or act on; omit files read internally and omit Refs when nothing needs
+opening. The sentences above it explain what happened and what the reader can
+do.
 
 ## Cut
 
@@ -44,7 +46,16 @@ reader can do.
   have". The corrected work is the reply.
 - **The question or complaint restated** before it is answered.
 - **The same point twice,** including a story that only repeats a claim
-  already made, and a closing summary of what was just said.
+  already made, a closing summary of what was just said, or stating the same
+  gap once in a status report and again in a proposal's current-state field.
+- **Empty-field filler.** Omit optional fields (such as cost, risk, or
+  leftovers) when there is nothing real to report; never pad them with "none",
+  "no breaking changes", "needs your go-ahead", or internal git/tool mechanics.
+- **Facts the reader stated.** Don't re-argue why an option is bad or
+  restate context the reader gave you.
+- **Vague compression.** When shortening a reply, cut prose padding and keep
+  concrete specifics in short 1-sentence bullets; never collapse a list of real
+  gaps into a vague summary label that forces a follow-up question.
 - **Arguments for what the reader already holds,** such as quoting their own
   rules back at them.
 - **Phrases that must be translated back into facts.** "Lifecycle debt",
@@ -73,7 +84,11 @@ reader can do.
 State the question in plain words first, give each option's concrete effect
 and catch (plus what happens if declined on a yes/no ask), and give your
 recommendation with its deciding priority. Ask only what the reader can
-judge; settle the rest yourself and say what you settled.
+judge; settle the rest yourself and say what you settled. Every option must be
+a real, defensible path that serves the reader's goal: never invent an
+anti-pattern, obvious wrong answer, unrequested scope pivot, or filler third
+option to pad a list. When only one sound path exists, propose that single path
+directly.
 
 ## Keep
 
@@ -83,9 +98,10 @@ judge; settle the rest yourself and say what you settled.
 - Every limit or gap the reader needs: what was not checked, what nothing
   enforces, what is still open.
 - The reasoning itself when the reader asked how a conclusion was reached.
-- The connections between facts: a cause, a condition, a consequence. Edit a
-  paragraph as a whole; shortening each sentence on its own drops the links
-  the reader then has to rebuild.
+- The connections between facts: a cause, a condition, a consequence. In prose
+  documents, edit a paragraph as a whole; shortening each sentence on its own
+  drops the links the reader then has to rebuild. In chat replies, keep each
+  fact in a short 1-sentence bullet instead of a multi-sentence paragraph.
 
 Cutting a reason or a finding to look short is the opposite failure: the
 reader can no longer judge the answer.
