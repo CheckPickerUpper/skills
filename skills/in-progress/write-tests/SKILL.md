@@ -20,6 +20,17 @@ because one author wrote both, and checks nothing about whether that reading of
 the user was right. Breaking the code on purpose does not expose this: a test
 that asserts the code's own constant fails whenever the constant changes.
 
+**A throwaway script that checks the code is a test.** Don't write a script,
+in a scratch folder or inline in a shell command, that drives the app and
+judges the result: clicking through a screen, sampling an animation frame by
+frame, counting matches, printing pass or fail. Never committing it changes
+nothing. Without the user's request, run the compile, type and lint checks,
+then open the changed screen for the user to judge. For example, an agent
+that had changed a page fade wrote a browser script measuring both pages'
+opacity on every frame, and the user asked, "what's making you write tests I
+didn't ask for?" Opening the page by hand, or running a command the project
+already has, is not a test.
+
 ## Before writing a test
 
 <what-to-do>
