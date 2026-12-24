@@ -48,9 +48,9 @@ do.
 - **The same point twice,** including a story that only repeats a claim
   already made, a closing summary of what was just said, or stating the same
   gap once in a status report and again in a proposal's current-state field.
-- **Empty-field filler.** Omit optional fields (such as cost, risk, or
-  leftovers) when there is nothing real to report; never pad them with "none",
-  "no breaking changes", "needs your go-ahead", or internal git/tool mechanics.
+- **Empty-field filler.** Omit optional fields (such as cost or risk) when
+  there is nothing real to report; never pad them with "none", "no breaking
+  changes", "needs your go-ahead", or internal git/tool mechanics.
 - **Facts the reader stated.** Don't re-argue why an option is bad or
   restate context the reader gave you.
 - **Vague compression.** When shortening a reply, cut prose padding and keep
@@ -95,8 +95,7 @@ directly.
 - Every reason that shows why a claim is true, stated once and plainly.
 - One concrete example where a claim is abstract.
 - Every fact and number the reader acts on. Paths, exact names, IDs and links go in Refs.
-- Every limit or gap the reader needs: what was not checked, what nothing
-  enforces, what is still open.
+- Every failure, and every part of the request that was not done.
 - The reasoning itself when the reader asked how a conclusion was reached.
 - The connections between facts: a cause, a condition, a consequence. In prose
   documents, edit a paragraph as a whole; shortening each sentence on its own
