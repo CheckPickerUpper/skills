@@ -144,7 +144,7 @@ Construction and performance lenses apply to survivors. The generalization lens 
 
 Each surviving finding carries:
 
-1. **Before → after.** A concrete restructuring. A finding whose "after" cannot be written is destroyed.
+1. **Before → after.** A concrete restructuring. A finding whose "after" cannot be written is destroyed. When showing a pair, label the existing code **🔴 BEFORE** and the proposed code **🟢 AFTER**. Repeat the labels for each change so the pair reads independently.
 2. **Defect removed.** The specific complexity or bug the change eliminates — what fails today that would not.
 3. **Behavior-preservation.** The basis for equivalence: pure move, test coverage, or type check. A change whose equivalence cannot be guaranteed is downgraded to a flagged risk.
 4. **Blast radius.** The call sites and modules affected. This determines rank. A performance finding ranks by what grows and how often its path runs, not by how many call sites it has: one line on a per-frame path outranks a wide but cold change.
@@ -168,7 +168,7 @@ A change adds a third `if (feature === 'x')` branch inside a shared `renderRow` 
 
 - **Provisional finding (Phase 1):** feature-specific branching in a shared helper.
 - **Refutation (Phase 2):** the helper is confirmed shared — four callers, one branch-dependent. The finding survives.
-- **Before → after:** the feature-specific rendering is lifted into the single caller that requires it; `renderRow` accepts a rendered cell rather than a feature flag.
+- **🔴 BEFORE** `renderRow` takes a feature flag. **🟢 AFTER** The only caller that needs the feature renders the cell and passes it to `renderRow`.
 - **Defect removed:** the shared helper otherwise accumulates one branch per feature indefinitely, and every unrelated caller carries logic it never uses.
 - **Behavior-preservation:** a pure move of the branch body into the caller; types check; the other three callers are untouched.
 - **Blast radius:** four call sites, one modified.

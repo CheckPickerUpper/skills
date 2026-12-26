@@ -488,6 +488,8 @@ Report in the reply layout the user's instructions set, covering for each repeat
 
 ## Report
 
+When comparing timings, keep each pair together with **🔴 BEFORE** by the baseline and **🟢 AFTER** by the new measurement. The colors identify versions even when the new run is slower.
+
 Report only when done. Report in the reply layout the user's instructions set, with no fixed fields, labels or tables of your own. Cover each test proved (the request and rule it checks, the break used, and whether it was kept, deleted as a duplicate or fixed); each group proposed for deletion, with its file count and recorded time; each slow cause or repeat, with its owner, the measured before and after times ("not measured" where there is no recorded run) and what stops it returning; and the slowest test and check now, plus any repeated work left.
 
 ## Example

@@ -118,7 +118,7 @@ contents (built from your `<h2>`s), and the quiz UI. Write only the body:
 `<script>`, or external links to assets. Use these classes for figures:
 
 - **Flow of steps or data**: write `<div class="flow"><div class="box">Request</div><div class="arrow">→</div><div class="box hl">cache.get</div></div>`. Add `<span class="label">` inside an arrow to label it.
-- **Before / after**: write `<div class="compare"><div><h4>Before</h4>…</div><div><h4>After</h4>…</div></div>`.
+- **Before / after**: repeat `<div class="compare"><div><h4>BEFORE</h4>…</div><div><h4>AFTER</h4>…</div></div>` for each change. The template puts red BEFORE first and green AFTER second, including when stacked on mobile. In Markdown, use **🔴 BEFORE** and **🟢 AFTER** above the corresponding examples. Give independent alternatives neutral names.
 - **Key idea, edge case, warning**: write `<div class="callout">`, `<div class="callout edge">` or `<div class="callout warn">` respectively.
 - **Code**: write `<pre><code>…</code></pre>` with `<`, `>`, `&` escaped.
 - **Toy data**: write a normal `<table>`.

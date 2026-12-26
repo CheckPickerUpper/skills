@@ -54,6 +54,9 @@ th { background: var(--code-bg); font-family: system-ui, sans-serif; }
 .arrow .label { font-size: .75rem; }
 .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0; }
 .compare > div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; min-width: 0; }
+.compare > div > h4:first-child { margin: -12px -12px 12px; border-radius: 7px 7px 0 0; padding: .4rem .75rem; font-weight: 800; text-align: center; print-color-adjust: exact; }
+.compare > div:first-child > h4:first-child { color: var(--card); background: var(--warn); }
+.compare > div:nth-child(2) > h4:first-child { color: var(--card); background: var(--ok); }
 @media (max-width: 600px) { .compare { grid-template-columns: 1fr; } body { font-size: 16px; } }
 .quiz .q { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 16px 0; }
 .quiz .q p.stem { margin: 0 0 10px; font-weight: 600; }
