@@ -1,5 +1,17 @@
 # checkpickerupper-skills
 
+## 5.0.1
+
+### Patch Changes
+
+- [`d6c5b74`](https://github.com/CheckPickerUpper/skills/commit/d6c5b74f7c4ca1eef3b7e46f1164d3945bc69f0a) **`explain-diff`**, **`antimatter-code-quality-review`** and **`ruthless-bottleneck-destroyer`** label each comparison with red BEFORE and green AFTER.
+
+  The headings stay with their examples in a two-column view, on a narrow screen and in Markdown. The words identify each version even when the reader can't distinguish the colors.
+
+- [`4d38f43`](https://github.com/CheckPickerUpper/skills/commit/4d38f437c66c8fa80c3bc8188004f03c3c3fac1f) **`anti-ai-slop-writing`** and **`be-concise`** separate document-prose rules from compact chat replies and tighten guidance against filler, number spam, and weak Choices.
+
+  `anti-ai-slop-writing` scopes prose-linter, multi-clause prose, and inline-header rules to documents while adding voice-preservation guidance against spec-sheet number spam. `be-concise` trims internal reference dumps, bans duplicate sections and empty-field filler, preserves concrete specifics when shortening a reply, and rejects anti-pattern or filler options in Choices. It also keeps only real failures and undone parts of a request, where it used to keep every unchecked item, which filled replies with reminders the reader already knew.
+
 ## 5.0.0
 
 ### Major Changes
